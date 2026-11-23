@@ -83,7 +83,7 @@ export const TimelinePendingApprovalRow = memo(function TimelinePendingApprovalR
         )
       }
     >
-      <div className="ms-7.5 flex min-w-0 flex-col gap-1 pb-1 text-xs">
+      <div className="ms-7.5 mt-1 flex min-w-0 flex-col gap-2 rounded-lg border border-warning/50 border-l-4 border-l-warning bg-warning-surface p-3 text-xs motion-safe:animate-approval-glow">
         {pushHooks ? <PushHooksApprovalDetails pushHooks={pushHooks} /> : null}
         {approval.appName ? (
           <span className="text-muted-foreground wrap-anywhere">{approval.appName}</span>
@@ -91,32 +91,42 @@ export const TimelinePendingApprovalRow = memo(function TimelinePendingApprovalR
         {approval.reason ? (
           <span className="text-muted-foreground select-text wrap-anywhere">{approval.reason}</span>
         ) : null}
-        <div className="flex flex-wrap items-center gap-x-2 gap-y-1">
+        <div className="flex flex-wrap items-center gap-x-2 gap-y-2">
           {canRespond ? (
             <>
-              <span className="inline-flex items-center gap-1 text-warning">
-                <ShieldIcon aria-hidden className="size-3 shrink-0" />
-                <T>Waiting for approval</T>
+              <span className="inline-flex items-center gap-2 font-semibold text-warning-foreground">
+                <span className="relative flex size-7 shrink-0 items-center justify-center rounded-md bg-warning/20">
+                  <span
+                    aria-hidden
+                    className="absolute inset-0 rounded-md bg-warning/25 motion-safe:animate-status-ping"
+                  />
+                  <ShieldIcon aria-hidden className="relative size-4 shrink-0" />
+                </span>
+                <span className="text-sm font-bold">
+                  <T>Waiting for approval</T>
+                </span>
               </span>
               {onRespondToApproval ? (
-                <>
-                  <span aria-hidden className="text-muted-foreground">
-                    ·
-                  </span>
-                  <ComposerPendingApprovalActions
-                    presentation="inline"
-                    requestId={approval.requestId}
-                    disabled={!canOperateThread}
-                    isResponding={respondingRequestIds.includes(approval.requestId)}
-                    canRespond={canRespond}
-                    options={approval.options}
-                    onRespondToApproval={onRespondToApproval}
-                  />
-                </>
+                <ComposerPendingApprovalActions
+                  presentation="composer"
+                  requestId={approval.requestId}
+                  disabled={!canOperateThread}
+                  isResponding={respondingRequestIds.includes(approval.requestId)}
+                  canRespond={canRespond}
+                  options={approval.options}
+                  onRespondToApproval={onRespondToApproval}
+                />
               ) : null}
             </>
           ) : (
-            <span className="text-warning">
+            <span className="inline-flex items-center gap-2 text-sm font-bold text-warning-foreground">
+              <span className="relative flex size-7 shrink-0 items-center justify-center rounded-md bg-warning/20">
+                <span
+                  aria-hidden
+                  className="absolute inset-0 rounded-md bg-warning/25 motion-safe:animate-status-ping"
+                />
+                <ShieldIcon aria-hidden className="relative size-4 shrink-0" />
+              </span>
               <T>Provider process is gone. Interrupt or restart the run to respond.</T>
             </span>
           )}

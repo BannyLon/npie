@@ -1,3 +1,4 @@
+import { resolveLocale } from "@t3tools/client-runtime/locales";
 import * as Context from "effect/Context";
 import * as Effect from "effect/Effect";
 import * as FileSystem from "effect/FileSystem";
@@ -8,12 +9,23 @@ import * as Ref from "effect/Ref";
 import * as Schema from "effect/Schema";
 
 import * as ElectronApp from "../electron/ElectronApp.ts";
+import { DEFAULT_LOCALE, onLocaleChange, SUPPORTED_LOCALES } from "../i18n/messages.ts";
+import * as DesktopClientSettings from "../settings/DesktopClientSettings.ts";
 import * as DesktopAssets from "./DesktopAssets.ts";
 import * as DesktopEnvironment from "./DesktopEnvironment.ts";
 import * as DesktopUserData from "./DesktopUserData.ts";
 
 const COMMIT_HASH_PATTERN = /^[0-9a-f]{7,40}$/i;
 const COMMIT_HASH_DISPLAY_LENGTH = 12;
+
+/**
+ * The product name follows the in-app UI language, not the OS locale: an English UI on a
+ * Chinese mac must read「T3 Npie」in the menu bar, window title, About panel and sidebar.
+ */
+const APP_BASE_NAME_EN = "T3 Npie";
+const APP_BASE_NAME_ZH = "T3 嗯哌";
+const localizedBaseName = (locale: string): string =>
+  /^zh\b/i.test(locale) ? APP_BASE_NAME_ZH : APP_BASE_NAME_EN;
 
 const AppPackageMetadata = Schema.Struct({
   t3codeCommitHash: Schema.optional(Schema.String),
@@ -39,13 +51,21 @@ const normalizeCommitHash = (value: string): Option.Option<string> => {
 };
 
 /** @public */
+type AppIdentityRuntimeServices =
+  | ElectronApp.ElectronApp
+  | DesktopClientSettings.DesktopClientSettings;
+
 export const make = Effect.gen(function* () {
   const assets = yield* DesktopAssets.DesktopAssets;
   const electronApp = yield* ElectronApp.ElectronApp;
   const environment = yield* DesktopEnvironment.DesktopEnvironment;
   const fileSystem = yield* FileSystem.FileSystem;
+  const clientSettings = yield* Effect.serviceOption(DesktopClientSettings.DesktopClientSettings);
   const userDataContext = yield* Effect.context<FileSystem.FileSystem | Path.Path>();
+  const runtimeContext = yield* Effect.context<AppIdentityRuntimeServices>();
+  const runFork = Effect.runForkWith(runtimeContext);
   const commitHashCache = yield* Ref.make<Option.Option<Option.Option<string>>>(Option.none());
+  const aboutVersion = yield* Ref.make("unknown");
 
   const resolveEmbeddedCommitHash = Effect.gen(function* () {
     const packageJsonPath = environment.path.join(environment.appRoot, "package.json");
@@ -89,17 +109,42 @@ export const make = Effect.gen(function* () {
     Effect.provide(userDataContext),
   );
 
+  /**
+   * Resolve the active UI locale the same way `applyLanguage` does: a saved explicit language
+   * wins; only "system" falls back to the OS preferred languages. This keeps the product name
+   * in sync with the language the user actually sees in the interface.
+   */
+  const applyBrandName = Effect.gen(function* () {
+    const preferred = yield* electronApp.preferredSystemLanguages;
+    const saved = Option.isSome(clientSettings)
+      ? yield* clientSettings.value.get.pipe(Effect.orElseSucceed(() => Option.none()))
+      : Option.none();
+    const language = Option.flatMap(saved, (settings) =>
+      typeof settings.language === "string" && settings.language.trim() !== ""
+        ? Option.some(settings.language)
+        : Option.none(),
+    );
+    const locale = resolveLocale(
+      Option.getOrElse(language, () => "system"),
+      preferred,
+      SUPPORTED_LOCALES,
+      DEFAULT_LOCALE,
+    );
+    const baseName = localizedBaseName(locale);
+    // Electron strips spaces but keeps parentheses in its User-Agent token, breaking Turnstile
+    // in preview sessions, so keep the "T3 Npie Dev" space-separated form here.
+    yield* electronApp.setName(`${baseName} ${environment.branding.stageLabel}`);
+    yield* electronApp.setAboutPanelOptions({
+      applicationName: `${baseName} (${environment.branding.stageLabel})`,
+      applicationVersion: environment.appVersion,
+      version: yield* Ref.get(aboutVersion),
+    });
+  }).pipe(Effect.withSpan("desktop.appIdentity.applyBrandName"));
+
   const configure = Effect.gen(function* () {
     const commitHash = yield* resolveAboutCommitHash;
-    // Electron strips spaces but keeps parentheses in its User-Agent token, breaking Turnstile in preview sessions.
-    yield* electronApp.setName(
-      `${environment.branding.baseName} ${environment.branding.stageLabel}`,
-    );
-    yield* electronApp.setAboutPanelOptions({
-      applicationName: environment.displayName,
-      applicationVersion: environment.appVersion,
-      version: Option.getOrElse(commitHash, () => "unknown"),
-    });
+    yield* Ref.set(aboutVersion, Option.getOrElse(commitHash, () => "unknown"));
+    yield* applyBrandName;
 
     if (environment.platform === "win32") {
       yield* electronApp.setAppUserModelId(environment.appUserModelId);
@@ -114,6 +159,12 @@ export const make = Effect.gen(function* () {
       });
     }
   }).pipe(Effect.withSpan("desktop.appIdentity.configure"));
+
+  // Renaming mid-session must follow a language switch in Settings, not wait for a relaunch.
+  // Register once at service construction (configure runs twice during startup).
+  yield* Effect.sync(() => {
+    onLocaleChange(() => runFork(applyBrandName.pipe(Effect.ignore)));
+  });
 
   return DesktopAppIdentity.of({
     resolveUserDataPath: userDataPath,

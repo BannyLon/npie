@@ -123,6 +123,89 @@ it("draws an agent's reasoning as bars and keeps its mode out of the levels", as
   await expect.element(page.getByRole("menuitemradio")).not.toBeInTheDocument();
 });
 
+// Shaped like the five-step Claude ladder: the longest label is "Extra High".
+const fiveLevelModels: ReadonlyArray<ServerProviderModel> = [
+  {
+    slug: "fable",
+    name: "Fable 5.2",
+    isCustom: false,
+    capabilities: createModelCapabilities({
+      optionDescriptors: [
+        {
+          id: "reasoning_effort",
+          label: "Reasoning",
+          type: "select",
+          role: "reasoning",
+          currentValue: "max",
+          options: [
+            { id: "low", label: "Low" },
+            { id: "medium", label: "Medium" },
+            { id: "high", label: "High" },
+            { id: "extra-high", label: "Extra High" },
+            { id: "max", label: "Max" },
+          ],
+        },
+      ],
+    }),
+  },
+];
+
+function FiveLevelColumn(props: { readonly railWidth: number | "max-content" }) {
+  const [options, setOptions] = useState<ReadonlyArray<ProviderOptionSelection>>([]);
+  const traits: TraitsSelectionInput = {
+    provider: ProviderDriverKind.make("acpRegistry"),
+    instanceId: ProviderInstanceId.make("fable"),
+    models: fiveLevelModels,
+    model: "fable",
+    modelOptions: options,
+    onModelOptionsChange: (next) => setOptions(next ?? []),
+  };
+  // The table-driven rail width stands in for the picker's `w-max min-w-56` / old `w-48`: the
+  // browser project renders no Tailwind utilities, so the width has to be stated directly.
+  return (
+    <div
+      data-model-picker-effort
+      className="flex flex-col"
+      style={{ width: props.railWidth, minWidth: props.railWidth === "max-content" ? 224 : 0 }}
+    >
+      <ComposerEffortColumn traits={traits} />
+    </div>
+  );
+}
+
+it("widens the effort column to fit five levels on one row", async () => {
+  await using screen = await render(<FiveLevelColumn railWidth="max-content" />, {
+    router: false,
+  });
+  const scale = screen.getByRole("radiogroup", { name: "Reasoning" });
+  await expect.element(scale).toBeInTheDocument();
+
+  const element = scale.element();
+  const labels = [...element.querySelectorAll("button")];
+  expect(labels.map((label) => label.textContent)).toEqual([
+    "Low",
+    "Medium",
+    "High",
+    "Extra High",
+    "Max",
+  ]);
+  const column = element.closest("[data-model-picker-effort]");
+  expect(column).not.toBeNull();
+  expect(column!.getBoundingClientRect().width).toBeGreaterThan(224);
+  expect(element.scrollWidth).toBeLessThanOrEqual(element.clientWidth + 1);
+});
+
+it("keeps the five-level ladder on one row even in the old narrow rail", async () => {
+  // 12rem is now only a floor: the labels overflow the rail instead of parking "Extra High"
+  // and "Max" on a second row.
+  await using screen = await render(<FiveLevelColumn railWidth={192} />, { router: false });
+  const element = screen.getByRole("radiogroup", { name: "Reasoning" }).element();
+  const labels = [...element.querySelectorAll("button")];
+  expect(labels).toHaveLength(5);
+  // Guard the guard: without the V9 stylesheet this is a block of inline buttons, which also
+  // sits on one line — the flex display is what makes offsetTop a real wrap probe.
+  expect(getComputedStyle(element).display).toBe("flex");
+  expect(new Set(labels.map((label) => label.offsetTop)).size).toBe(1);
 it("focuses a reasoning level by its first letter without selecting it", async () => {
   await using screen = await render(<Column />, { router: false }); // no routes involved
   await userEvent.tab();

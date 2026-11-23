@@ -1,0 +1,240 @@
+/* Ported SessionStats styles. Tokens follow the active host theme so the dock stays
+   readable in both light and dark themes (hard-coded light tokens made it invisible on dark). */
+.sess-stats-scope,
+[data-v9-stats-cluster],
+[data-session-stats-popup] {
+  --v9-spring: cubic-bezier(0.3, 0.7, 0.2, 1);
+  --v9-fill: color-mix(in srgb, var(--foreground, #1d1d1f) 8%, transparent);
+  --v9-fg: var(--foreground, #1d1d1f);
+  --v9-fg-2: var(--muted-foreground, #6e6e73);
+  --v9-line: color-mix(in srgb, var(--foreground, #000) 14%, transparent);
+  --v9-hair: color-mix(in srgb, var(--foreground, #000) 9%, transparent);
+  --v9-ac: var(--primary, #ff5a1f);
+  --v9-ok: #34c759;
+  --v9-ok-bg: rgba(52, 199, 89, 0.16);
+  --v9-ac-soft: color-mix(in srgb, var(--primary, #ff5a1f) 14%, transparent);
+  --v9-glass-strong: var(--popover, #fff);
+}
+
+[data-v9-stats-cluster] {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  gap: 2px;
+  padding: 2px 4px;
+  border-radius: 999px;
+}
+
+[data-v9-stats-dock-pill] {
+  position: absolute;
+  top: 2px;
+  height: calc(100% - 4px);
+  left: 0;
+  width: 0;
+  border-radius: 999px;
+  background: var(--v9-fill);
+  opacity: 0;
+  pointer-events: none;
+  transition:
+    transform 280ms var(--v9-spring),
+    width 280ms var(--v9-spring),
+    opacity 180ms ease;
+}
+
+[data-v9-stats-trig] {
+  position: relative;
+  z-index: 1;
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  height: 26px;
+  padding: 0 9px;
+  border-radius: 999px;
+  font-size: 11.5px;
+  line-height: 1.4;
+  color: var(--v9-fg-2);
+  white-space: nowrap;
+  font-variant-numeric: tabular-nums;
+  background: transparent;
+  border: 0;
+  cursor: pointer;
+  transition: color 160ms ease;
+}
+
+[data-v9-stats-trig]:hover,
+[data-v9-stats-trig][data-popup-open] {
+  color: var(--v9-fg);
+}
+
+[data-v9-stats-dot] {
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  flex-shrink: 0;
+  background: var(--v9-ok);
+}
+
+[data-v9-stats-dot][data-running="true"] {
+  background: var(--v9-ac);
+}
+
+[data-v9-stats-sep] {
+  width: 1px;
+  height: 11px;
+  background: var(--v9-line);
+  margin: 0 2px;
+  flex-shrink: 0;
+}
+
+/* Narrow (<460px) stats labels */
+[data-v9-stats-narrow] {
+  display: none;
+}
+
+@container stats-bar (max-width: 460px) {
+  [data-v9-stats-wide] {
+    display: none;
+  }
+
+  [data-v9-stats-narrow] {
+    display: inline;
+  }
+}
+
+/* Stats Glass Popover (V9 .stats-popover) */
+html:root [data-slot="popover-popup"][data-session-stats-popup],
+html:root[data-theme-id="apple"] [data-slot="popover-popup"][data-session-stats-popup] {
+  width: 306px;
+  max-width: calc(100vw - 44px);
+  background: var(--v9-glass-strong);
+  backdrop-filter: blur(12px) saturate(1.4);
+  -webkit-backdrop-filter: blur(12px) saturate(1.4);
+  border-radius: 16px;
+  box-shadow: var(--v9-shadow-float);
+  border: 0.5px solid var(--v9-line);
+  padding: 14px 16px;
+  color: var(--v9-fg);
+  transform-origin: bottom center;
+  opacity: 1;
+  transform: scale(1) translateY(0);
+  transition:
+    transform 220ms var(--v9-spring),
+    opacity 160ms ease;
+}
+
+html:root [data-slot="popover-popup"][data-session-stats-popup][data-starting-style],
+html:root[data-theme-id="apple"]
+  [data-slot="popover-popup"][data-session-stats-popup][data-starting-style] {
+  opacity: 0;
+  transform: scale(0.94) translateY(6px);
+}
+
+html:root [data-slot="popover-popup"][data-session-stats-popup][data-ending-style],
+html:root[data-theme-id="apple"]
+  [data-slot="popover-popup"][data-session-stats-popup][data-ending-style] {
+  opacity: 0;
+  transform: scale(0.94) translateY(6px);
+  transition:
+    transform 140ms var(--v9-ease-exit),
+    opacity 120ms ease;
+}
+
+html:root [data-slot="popover-popup"][data-session-stats-popup] > [data-slot="popover-viewport"] {
+  padding: 0;
+  border-radius: 0;
+  overflow: visible;
+}
+
+[data-v9-stats-head] {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 8px;
+  margin-bottom: 8px;
+}
+
+[data-v9-stats-head] [data-slot="popover-title"] {
+  font-size: 13px;
+  font-weight: 700;
+  line-height: 1.3;
+  color: var(--v9-fg);
+}
+
+[data-v9-badge] {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  height: 21px;
+  padding: 0 8px;
+  border-radius: 999px;
+  font-size: 11px;
+  font-weight: 600;
+  white-space: nowrap;
+  font-variant-numeric: tabular-nums;
+}
+
+[data-v9-badge="ok"] {
+  background: var(--v9-ok-bg);
+  color: var(--v9-ok);
+}
+
+[data-v9-badge="ac"] {
+  background: var(--v9-ac-soft);
+  color: var(--v9-ac);
+}
+
+[data-v9-badge="muted"] {
+  background: var(--v9-fill);
+  color: var(--v9-fg-2);
+}
+
+[data-v9-stats-grid] {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 10px;
+}
+
+[data-v9-stats-grid][data-bordered="true"] {
+  padding-bottom: 10px;
+  border-bottom: 0.5px solid var(--v9-hair);
+}
+
+[data-v9-stats-kpi-label] {
+  font-size: 11px;
+  line-height: 1.4;
+  color: var(--v9-fg-2);
+}
+
+[data-v9-stats-kpi-value] {
+  font-size: 18px;
+  font-weight: 700;
+  line-height: 1.3;
+  color: var(--v9-fg);
+  font-variant-numeric: tabular-nums;
+}
+
+[data-v9-stats-kpi-value] small {
+  font-size: 11px;
+  font-weight: 500;
+  color: var(--v9-fg-2);
+}
+
+[data-v9-stats-foot] {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 8px;
+  font-size: 11.5px;
+  line-height: 1.4;
+  color: var(--v9-fg-2);
+  margin-top: 8px;
+  font-variant-numeric: tabular-nums;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html:root [data-slot="popover-popup"][data-session-stats-popup],
+  [data-v9-stats-dock-pill] {
+    transition: none;
+    animation: none;
+  }
+}

@@ -11,7 +11,9 @@ import {
   PALETTE_MESSAGE_LIMIT,
   pickedQuery,
   rankMessageMatches,
+  scoreThreadSearch,
 } from "@t3tools/shared/paletteSearch";
+import { requestSpotlightMatch } from "./chat/spotlightMatchBus";
 import type { EnvironmentId, ThreadId } from "@t3tools/contracts";
 import { useAtomValue } from "@effect/atom-react";
 import { useNavigate } from "@tanstack/react-router";
@@ -39,6 +41,7 @@ import { buildThreadRouteParams } from "../threadRoutes";
 import { formatRelativeTimeLabel } from "../timestampFormat";
 import type { SidebarThreadSummary } from "../types";
 import { buildThreadActionItems, ITEM_ICON_CLASS } from "./CommandPalette.logic";
+import type { CommandPaletteActionItem } from "./CommandPalette.logic";
 import { useEnvironmentLookups, useProjectLookups } from "./CommandPaletteLookups";
 import { ThreadCommandSubtitle } from "./ThreadCommandSubtitle";
 import {
@@ -281,11 +284,132 @@ export function useCommandPaletteThreadItems(input: {
     .slice(0, order.shown)
     .flatMap((value) => messageItemByValue.get(value) ?? []);
 
+  // Spotlight: one row per conversation that matched by title or by a message,
+  // scored so every group ranks together, and tagged with its conversation so
+  // the palette can fold a thread's turns and subtasks under one row.
+  const spotlightQuery = foldSearchQuery(threadSearchQuery);
+  const bestMessageByKey = new Map<string, EnvironmentThreadSearchMatch>();
+  for (const match of messageSearch.matches) {
+    const key = scopedThreadKey(scopeThreadRef(match.environmentId, match.threadId));
+    const best = bestMessageByKey.get(key);
+    if (!best || searchRank(match) > searchRank(best)) bestMessageByKey.set(key, match);
+  }
+  const shellByKey = new Map(
+    threads.map((thread) => [
+      scopedThreadKey(scopeThreadRef(thread.environmentId, thread.id)),
+      thread,
+    ]),
+  );
+  const familyByRoot = new Map<string, Array<(typeof threads)[number]>>();
+  for (const thread of threads) {
+    const rootKey = `${thread.environmentId}:${thread.lineage?.rootThreadId ?? thread.id}`;
+    const members = familyByRoot.get(rootKey);
+    if (members) members.push(thread);
+    else familyByRoot.set(rootKey, [thread]);
+  }
+  const threadItemsForSearch: CommandPaletteActionItem[] = threadItems.flatMap((item) => {
+    const ref = item.threadRef;
+    if (!ref) return [];
+    const key = scopedThreadKey(ref);
+    const titleMatch =
+      spotlightQuery.length > 0 && item.threadSearch
+        ? scoreThreadSearch(spotlightQuery, item.threadSearch, now, { typos: true })
+        : null;
+    const messageMatch = bestMessageByKey.get(key);
+    if (!titleMatch && !messageMatch) return [];
+    const shell = shellByKey.get(key);
+    const rootThreadId = shell?.lineage?.rootThreadId ?? ref.threadId;
+    const familyKey = `${ref.environmentId}:${rootThreadId}`;
+    const root = shellByKey.get(scopedThreadKey(scopeThreadRef(ref.environmentId, rootThreadId)));
+    const related: CommandPaletteActionItem[] = (familyByRoot.get(familyKey) ?? [])
+      .filter((member) => member.id !== ref.threadId)
+      .toSorted((left, right) => searchRecencyOf(right) - searchRecencyOf(left))
+      .slice(0, 5)
+      .map((member) => ({
+        kind: "action",
+        value: `thread:${member.environmentId}:${member.id}`,
+        threadRef: { environmentId: member.environmentId, threadId: member.id },
+        searchTerms: [member.title],
+        title: member.title,
+        description: projectByKey.get(`${member.environmentId}:${member.projectId}`)?.title ?? "",
+        icon: <MessageSquareIcon className={ITEM_ICON_CLASS} />,
+        run: async () => {
+          await navigate({
+            to: "/$environmentId/$threadId",
+            params: buildThreadRouteParams(scopeThreadRef(member.environmentId, member.id)),
+          });
+        },
+      }));
+    const find =
+      messageMatch?.messageId && messageSearch.query
+        ? findForMessageMatch(messageMatch, messageSearch.query)
+        : null;
+    // A title match outranks a snippet match of the same quality, so "New thread"
+    // stays a conversation hit and not only a message one.
+    const titleScore =
+      titleMatch === null
+        ? 0
+        : titleMatch.quality * 1000 + (titleMatch.pickedAt === undefined ? 0 : 250);
+    const messageScore =
+      messageMatch === undefined
+        ? 0
+        : (messageMatch.quality ?? 1) * 900 + Math.min(messageMatch.hits ?? 1, 9) * 10;
+    return [
+      {
+        ...item,
+        searchScore: Math.max(titleScore, messageScore),
+        searchRecency: searchRecencyOf(shell),
+        searchFamilyKey: familyKey,
+        ...(root === undefined || related.length === 0 ? {} : { searchFamilyTitle: root.title }),
+        ...(shell?.lineage?.relationshipToParent === "subagent" ? { searchSubagent: true } : {}),
+        ...(related.length === 0 ? {} : { searchRelatedItems: related }),
+        ...(messageMatch === undefined
+          ? {}
+          : {
+              threadContentMatch: {
+                source: messageMatch.source,
+                snippet: messageMatch.snippet,
+                query: messageSearch.query,
+              },
+            }),
+        // Opens the thread with find on the word at the matched message, so the
+        // hit is in view rather than merely the conversation.
+        ...(find === null
+          ? {}
+          : {
+              run: async () => {
+                requestSpotlightMatch({
+                  thread: ref,
+                  query: find.query,
+                  ...(find.start === undefined ? {} : { start: find.start }),
+                });
+                await item.run();
+              },
+            }),
+      },
+    ];
+  });
+
   return {
     threadItems,
+    threadItemsForSearch,
     threadMessageItems,
     now,
     isSearchPending: messageSearch.isPending,
     isSearchFailed: messageSearch.failed,
   };
+}
+
+/** A message match's worth: whole words first, then how many messages match. */
+function searchRank(match: EnvironmentThreadSearchMatch): number {
+  return (match.quality ?? 1) * 100 + Math.min(match.hits ?? 1, 9);
+}
+
+/** When a conversation last moved, so equal matches list the freshest first. */
+function searchRecencyOf(
+  thread: { readonly updatedAt?: string; readonly latestUserMessageAt?: string | null } | undefined,
+): number {
+  if (!thread) return 0;
+  const at = Date.parse(thread.latestUserMessageAt ?? thread.updatedAt ?? "");
+  return Number.isFinite(at) ? at : 0;
 }

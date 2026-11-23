@@ -1,4 +1,8 @@
-import type { TextGeneratorKind, TextGeneratorModel } from "@t3tools/contracts";
+import type {
+  ProviderOptionSelections,
+  TextGeneratorKind,
+  TextGeneratorModel,
+} from "@t3tools/contracts";
 import * as Effect from "effect/Effect";
 import * as Schema from "effect/Schema";
 import {
@@ -28,6 +32,7 @@ export interface TextGeneratorDriver {
     connection: TextGeneratorConnection,
     model: string,
     prompt: string,
+    options?: ProviderOptionSelections,
   ) => Effect.Effect<string, TextGeneratorRequestError, HttpClient.HttpClient>;
   readonly listModels: (
     connection: TextGeneratorConnection,
@@ -62,6 +67,28 @@ const describeStatus = (label: string, status: number, message: string | undefin
 
 const endpoint = (connection: TextGeneratorConnection, path: string) =>
   `${connection.baseUrl.replace(/\/+$/, "")}${path}`;
+
+/**
+ * Ollama reasons by default on thinking models, and that reasoning can spend the whole generation
+ * budget before an answer appears. Its OpenAI-compatible endpoint takes "none" to skip it; a model
+ * selection that names a level still wins.
+ */
+const reasoningEffortFor = (
+  connection: TextGeneratorConnection,
+  options: ProviderOptionSelections | undefined,
+): string | undefined => {
+  const chosen = Array.isArray(options)
+    ? options.find((option) => option.id === "reasoningEffort")
+    : undefined;
+  const selected = typeof chosen?.value === "string" ? chosen.value.trim() : "";
+  if (selected.length > 0) return selected;
+  try {
+    const url = new URL(connection.baseUrl);
+    return url.port === "11434" || url.hostname.includes("ollama") ? "none" : undefined;
+  } catch {
+    return undefined;
+  }
+};
 
 /** Sends a request and decodes a 2xx JSON body; anything else becomes a readable error. */
 const sendJson = Effect.fn("TextGenerator.sendJson")(function* <S extends Schema.Top>(
@@ -137,10 +164,15 @@ const OpenAIModelList = Schema.Struct({
 
 const openAICompatible: TextGeneratorDriver = {
   kind: "openaiCompatible",
-  generate: (connection, model, prompt) => {
+  generate: (connection, model, prompt, options) => {
     const { label } = connection;
+    const reasoningEffort = reasoningEffortFor(connection, options);
     let request = HttpClientRequest.post(endpoint(connection, "/chat/completions")).pipe(
-      HttpClientRequest.bodyJsonUnsafe({ model, messages: [{ role: "user", content: prompt }] }),
+      HttpClientRequest.bodyJsonUnsafe({
+        model,
+        messages: [{ role: "user", content: prompt }],
+        ...(reasoningEffort === undefined ? {} : { reasoning_effort: reasoningEffort }),
+      }),
     );
     if (connection.apiKey) request = HttpClientRequest.bearerToken(request, connection.apiKey);
     return sendJson(label, request, ChatCompletion).pipe(

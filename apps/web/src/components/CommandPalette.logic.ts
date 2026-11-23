@@ -11,6 +11,7 @@ import {
   type ThreadSearchSubject,
 } from "@t3tools/shared/paletteSearch";
 import { threadSearchSubject } from "@t3tools/client-runtime/state/thread-search";
+import { buildSpotlightGroups } from "./CommandPalette.spotlight";
 import type { CommandPaletteLinkedThreads } from "../commandPaletteBus";
 import type { DraftId } from "../composerDraftStore";
 import {
@@ -214,6 +215,17 @@ export interface CommandPaletteItem {
   readonly threadRef?: ScopedThreadRef;
   /** Shown in place of the description when the match is not in the title. */
   readonly matchHint?: SearchMatchHint;
+  /** Spotlight: how well the row matches, so results from every group rank together. */
+  readonly searchScore?: number;
+  /** Spotlight: when the row last moved, to break ties between equal matches. */
+  readonly searchRecency?: number;
+  /** Spotlight: rows sharing this key are one conversation (turns, subtasks) and collapse. */
+  readonly searchFamilyKey?: string;
+  readonly searchFamilyTitle?: string;
+  /** Spotlight: a subtask row, listed under its conversation rather than beside it. */
+  readonly searchSubagent?: boolean;
+  /** Spotlight: the conversation's other turns, most recent first. */
+  readonly searchRelatedItems?: ReadonlyArray<CommandPaletteActionItem>;
   readonly icon: ReactNode;
   readonly disabled?: boolean;
   readonly titleLeadingContent?: ReactNode;
@@ -584,6 +596,10 @@ function scorePaletteItem(
 export function filterCommandPaletteGroups(
   input: {
     activeGroups: ReadonlyArray<CommandPaletteGroup>;
+    /** Root search ranks everything by relevance and folds one conversation's rows together. */
+    spotlight?: boolean;
+    /** Spotlight lists projects above the conversation results, best match first. */
+    topProjectItems?: ReadonlyArray<CommandPaletteActionItem>;
     query: string;
     isInSubmenu: boolean;
     /** Submenu options join the root search, and a submenu with no match falls back to it. */
@@ -617,6 +633,19 @@ export function filterCommandPaletteGroups(
   const isActionsFilter = input.query.startsWith(">");
   const searchQuery = isActionsFilter ? input.query.slice(1) : input.query;
   const normalizedQuery = foldSearchQuery(searchQuery);
+
+  // Spotlight answers a keyword with relevance-ranked conversation rows instead of
+  // per-group hits. A query nothing answers falls through to the usual pipeline, so
+  // commands stay reachable by name ("new thread") without the ">" prefix.
+  if (input.spotlight && !input.isInSubmenu && !isActionsFilter && normalizedQuery.length > 0) {
+    const spotlightGroups = buildSpotlightGroups({
+      activeGroups: input.activeGroups,
+      query: input.query,
+      projectItems: input.topProjectItems ?? input.projectSearchItems,
+      threadItems: input.threadSearchItems,
+    });
+    if (spotlightGroups.length > 0) return spotlightGroups;
+  }
 
   if (normalizedQuery.length === 0) {
     if (isActionsFilter) {

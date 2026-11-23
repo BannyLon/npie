@@ -25,6 +25,7 @@ import * as Option from "effect/Option";
 import * as Path from "effect/Path";
 import * as Schema from "effect/Schema";
 import * as Semaphore from "effect/Semaphore";
+import * as SqlClient from "effect/sql/SqlClient";
 import { HttpClient, HttpClientResponse } from "effect/http";
 
 import { writeFileStringAtomically } from "@t3tools/shared/atomicWrite";
@@ -48,9 +49,15 @@ import {
 import {
   createOverrideRateTable,
   isUnlistedModel,
+  lookupRate,
   parseRateTable,
   type RateTable,
 } from "./usagePricing.ts";
+import {
+  readUsageThroughput,
+  THROUGHPUT_SETTLE_MS,
+  type ToolIntervalCache,
+} from "./UsageThroughput.ts";
 import {
   DESKTOP_HOST_SCOPE_ENV,
   listTranscriptFiles,
@@ -85,6 +92,37 @@ const MAX_HOURLY_WINDOW_MS = 24 * 60 * 60 * 1000;
 const STALE_TEMP_DIRECTORY_MS = 60 * 60 * 1000;
 
 const TRANSCRIPT_READ_CONCURRENCY = 4;
+
+// Retention for the tool-throughput cache, independent of the user-facing history setting.
+const CACHE_RETENTION_DAYS = 92;
+
+const providerByDriver = new Map<string, UsageProviderKind>(
+  BUILT_IN_USAGE_DRIVERS.flatMap((driver) =>
+    driver.usage === undefined
+      ? []
+      : [
+          [driver.driverKind, driver.usage.provider] as const,
+          [driver.usage.provider, driver.usage.provider] as const,
+        ],
+  ),
+);
+
+const MODEL_UNIT_PRICE_PREFIXES = [
+  "anthropic/",
+  "openai/",
+  "gemini/",
+  "google/",
+  "xai/",
+  "deepseek/",
+  "mistral/",
+  "meta/",
+  "openrouter/",
+] as const;
+
+function isPublishableUnitPriceKey(key: string): boolean {
+  if (!key.includes("/")) return true;
+  return MODEL_UNIT_PRICE_PREFIXES.some((prefix) => key.startsWith(prefix));
+}
 
 const transcriptReaders = BUILT_IN_USAGE_DRIVERS.flatMap((driver) =>
   driver.usage?.kind === "transcripts" ? [{ driver, reader: driver.usage }] : [],
@@ -161,11 +199,24 @@ const decodeCachedSources = Schema.decodeUnknownOption(
   }),
 );
 
+const THROUGHPUT_CACHE_FILE_NAME = "usage-throughput-cache-v1.json";
+const ThroughputCacheFile = Schema.Struct({
+  turns: Schema.Record(
+    Schema.String,
+    Schema.Tuple([Schema.Number, Schema.Array(Schema.Tuple([Schema.Number, Schema.Number]))]),
+  ),
+});
+const decodeThroughputCache = Schema.decodeUnknownEffect(
+  Schema.fromJsonString(ThroughputCacheFile),
+);
+const encodeThroughputCache = Schema.encodeEffect(Schema.fromJsonString(ThroughputCacheFile));
+
 export class UsageService extends Context.Service<
   UsageService,
   {
     readonly readSummary: (input: UsageSummaryInput) => Effect.Effect<UsageSummary, UsageReadError>;
     readonly refreshRates: Effect.Effect<UsagePricing>;
+    readonly modelRates: (models: readonly string[]) => Effect.Effect<ReadonlyMap<string, number>>;
   }
 >()("t3/usage/UsageService") {}
 
@@ -195,6 +246,7 @@ export const make = Effect.gen(function* () {
       return id;
     });
   const hostname = yield* HostProcess.Hostname;
+  const sqlClient = Option.getOrUndefined(yield* Effect.serviceOption(SqlClient.SqlClient));
   const readerContext = yield* Effect.context<BuiltInUsageReadersEnv>();
 
   const fileCache: ScanCache = new Map();
@@ -262,13 +314,43 @@ export const make = Effect.gen(function* () {
   let ratesStatus: UsagePricing["status"] = "unavailable";
   const ratesLock = yield* Semaphore.make(1);
 
-  const pricing = (): UsagePricing => ({
-    status: ratesStatus,
-    source: LITELLM_RATES_URL,
-    fetchedAt:
-      ratesFetchedAtMs === null ? null : DateTime.formatIso(DateTime.makeUnsafe(ratesFetchedAtMs)),
-    knownModels: rates.size,
-  });
+  const pricing = (overrides?: RateTable, extraModels?: ReadonlySet<string>): UsagePricing => {
+    const modelUnitPrices: Record<string, number> = {};
+    for (const [key, rate] of rates) {
+      if (!isPublishableUnitPriceKey(key)) continue;
+      const combined = rate.inputCostPerToken + rate.outputCostPerToken;
+      if (Number.isFinite(combined) && combined >= 0) modelUnitPrices[key] = combined;
+    }
+    if (extraModels !== undefined) {
+      for (const model of extraModels) {
+        const key = model.trim().toLowerCase();
+        if (key.length === 0 || Object.hasOwn(modelUnitPrices, key)) continue;
+        const rate = lookupRate(rates, model);
+        if (rate === null) continue;
+        const combined = rate.inputCostPerToken + rate.outputCostPerToken;
+        if (Number.isFinite(combined) && combined >= 0) modelUnitPrices[key] = combined;
+      }
+    }
+    if (overrides !== undefined) {
+      for (const [key, rate] of overrides) {
+        const normalized = key.trim().toLowerCase();
+        const combined = rate.inputCostPerToken + rate.outputCostPerToken;
+        if (normalized.length > 0 && Number.isFinite(combined) && combined >= 0) {
+          modelUnitPrices[normalized] = combined;
+        }
+      }
+    }
+    return {
+      status: ratesStatus,
+      source: LITELLM_RATES_URL,
+      fetchedAt:
+        ratesFetchedAtMs === null
+          ? null
+          : DateTime.formatIso(DateTime.makeUnsafe(ratesFetchedAtMs)),
+      knownModels: rates.size,
+      ...(Object.keys(modelUnitPrices).length > 0 ? { modelUnitPrices } : {}),
+    };
+  };
 
   const fetchRates = (url: string, accept = "application/json") =>
     httpClient.get(url, { headers: { accept } }).pipe(
@@ -346,7 +428,7 @@ export const make = Effect.gen(function* () {
   });
 
   const refreshRates = ensureRates(true).pipe(
-    Effect.map(pricing),
+    Effect.map(() => pricing()),
     Effect.withSpan("UsageService.refreshRates"),
   );
 
@@ -487,6 +569,24 @@ export const make = Effect.gen(function* () {
     }),
   );
 
+  // Throughput needs each turn's tool intervals. Reading them means parsing every tool item's
+  // payload (with full command output), so settled turns are kept here and saved across restarts.
+  const throughputCachePath = path.join(config.stateDir, THROUGHPUT_CACHE_FILE_NAME);
+  const toolIntervalCache: ToolIntervalCache = new Map();
+  let throughputCacheSize = 0;
+  const ensureThroughputCacheLoaded = yield* Effect.cached(
+    fileSystem.readFileString(throughputCachePath).pipe(
+      Effect.flatMap((raw) => decodeThroughputCache(raw)),
+      Effect.map((document) => {
+        for (const [turnId, [completedAtMs, intervals]] of Object.entries(document.turns)) {
+          toolIntervalCache.set(turnId, { completedAtMs, intervals });
+        }
+        throughputCacheSize = toolIntervalCache.size;
+      }),
+      Effect.ignoreCause,
+    ),
+  );
+
   const writeScanCache = makeScanCacheWriter();
   // Serialize writes so concurrently finished window scans cannot overwrite newer snapshots.
   const persistLock = yield* Semaphore.make(1);
@@ -540,6 +640,30 @@ export const make = Effect.gen(function* () {
             cacheDirty = true;
           }),
         ),
+      );
+    }
+    if (toolIntervalCache.size !== throughputCacheSize) {
+      const cutoffMs =
+        (yield* Clock.currentTimeMillis) - CACHE_RETENTION_DAYS * 24 * 60 * 60 * 1000;
+      for (const [turnId, entry] of toolIntervalCache) {
+        if (entry.completedAtMs < cutoffMs) toolIntervalCache.delete(turnId);
+      }
+      const size = toolIntervalCache.size;
+      yield* encodeThroughputCache({
+        turns: Object.fromEntries(
+          [...toolIntervalCache].map(([turnId, entry]) => [
+            turnId,
+            [entry.completedAtMs, entry.intervals] as const,
+          ]),
+        ),
+      }).pipe(
+        Effect.flatMap((contents) => writeCacheFile(throughputCachePath, contents)),
+        Effect.andThen(
+          Effect.sync(() => {
+            throughputCacheSize = size;
+          }),
+        ),
+        Effect.ignore,
       );
     }
   }).pipe(persistLock.withPermit, Effect.withSpan("UsageService.persistCaches"));
@@ -1014,7 +1138,7 @@ export const make = Effect.gen(function* () {
     // A saved answer prices with saved rates and the full scan after it refetches.
     if (!fromMemory) yield* refreshForUnlistedModels(rateModels);
 
-    const summaryPricing = pricing();
+    const summaryPricing = pricing(priceOverrides, rateModels);
 
     const aggregator = new UsageAggregator({
       timeZone: input.timeZone,
@@ -1185,6 +1309,28 @@ export const make = Effect.gen(function* () {
       );
 
     const aggregated = aggregator.finish();
+    const throughput =
+      sqlClient === undefined
+        ? null
+        : yield* ensureThroughputCacheLoaded.pipe(
+            Effect.andThen(Clock.currentTimeMillis),
+            Effect.flatMap((nowMs) =>
+              readUsageThroughput(sqlClient, {
+                toolIntervalCache,
+                settledBeforeMs: nowMs - THROUGHPUT_SETTLE_MS,
+                timeZone: input.timeZone,
+                sinceDay: input.sinceDay,
+                untilDay: input.untilDay,
+                hourlyWindow,
+                windowStartMs,
+                windowEndMs,
+                providerByDriver,
+                modelAliases,
+                ...(input.modelFilter === undefined ? {} : { modelFilter: input.modelFilter }),
+              }),
+            ),
+            Effect.catch((error) => Effect.logWarning(error.message).pipe(Effect.as(null))),
+          );
     const readAt = yield* DateTime.now;
     const finishedAtMs = yield* Clock.currentTimeMillis;
 
@@ -1197,6 +1343,7 @@ export const make = Effect.gen(function* () {
       buckets: aggregated.buckets,
       sources,
       pricing: summaryPricing,
+      ...(throughput === null ? {} : { throughput }),
       scanDurationMs: Math.max(0, finishedAtMs - startedAtMs),
       ...(input.modelFilter === undefined ? {} : { modelFilter: input.modelFilter }),
     } satisfies UsageSummary;
@@ -1269,7 +1416,18 @@ export const make = Effect.gen(function* () {
     return yield* Deferred.await(deferred);
   });
 
-  return { readSummary, refreshRates, awaitPersisted } as const;
+  const modelRates = Effect.fn("UsageService.modelRates")(function* (models: readonly string[]) {
+    yield* ensureRates(false);
+    const settings = yield* settingsService.getSettings.pipe(Effect.orElseSucceed(() => null));
+    const overrides = createOverrideRateTable(settings?.usagePriceOverrides ?? {});
+    return new Map(
+      models.flatMap((model) => {
+        const rate = lookupRate(overrides, model) ?? lookupRate(rates, model);
+        return rate ? [[model, rate.inputCostPerToken + rate.outputCostPerToken] as const] : [];
+      }),
+    );
+  });
+  return { readSummary, refreshRates, modelRates, awaitPersisted } as const;
 });
 
 export const layer = Layer.effect(UsageService, make);

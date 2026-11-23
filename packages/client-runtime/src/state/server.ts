@@ -1545,6 +1545,27 @@ export function createServerEnvironmentAtoms<R, E>(
       tag: WS_METHODS.serverGetStorageCleanupReport,
       idleTtlMs: 0,
     }),
+    // The first answer may still be measuring: emit it, then join the running
+    // measurement instead of leaving the pane with null sizes.
+    diskSpace: createEnvironmentRpcQueryAtomFamily(runtime, {
+      label: "environment-data:server:disk-space",
+      tag: WS_METHODS.serverGetDiskSpace,
+      staleTimeMs: 60_000,
+      idleTtlMs: 0,
+      execute: (input, emit) =>
+        request(WS_METHODS.serverGetDiskSpace, input).pipe(
+          Effect.filterOrElse(
+            (report) => !report.measuring,
+            (report) =>
+              emit(report).pipe(
+                Effect.andThen(
+                  request(WS_METHODS.serverGetDiskSpace, { ...input, awaitMeasurement: true }),
+                ),
+                Effect.orElseSucceed(() => report),
+              ),
+          ),
+        ),
+    }),
     updateStateAtom,
     settingsValueAtom,
     hiddenThreadTagsAtom,

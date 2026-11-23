@@ -299,6 +299,8 @@ export interface DesktopUpdateState {
   channelBlockedByPolicy?: true;
   /** The check failed only because this build's track differs from the saved `channel`. */
   trackMismatch?: { readonly buildChannel: DesktopUpdateChannel };
+  /** No update feed: nothing installs automatically, but the community release check still works. */
+  communityOnly?: true;
 }
 
 export interface DesktopUpdateReleaseNote {
@@ -344,6 +346,11 @@ export const DesktopUpdateStateSchema = Schema.Struct({
   notAppliedVersion: Schema.optionalKey(Schema.String),
   channelBlockedByPolicy: Schema.optionalKey(Schema.Literal(true)),
   trackMismatch: Schema.optionalKey(Schema.Struct({ buildChannel: DesktopUpdateChannelSchema })),
+  /**
+   * True for a source build with no update feed: nothing installs automatically, but the renderer
+   * can still offer the community GitHub-release check instead of a dead end.
+   */
+  communityOnly: Schema.optionalKey(Schema.Literal(true)),
 });
 
 export const DesktopCliCommandStateSchema = Schema.Struct({
@@ -378,6 +385,32 @@ export interface DesktopUpdateCheckResult {
 export const DesktopUpdateCheckResultSchema = Schema.Struct({
   checked: Schema.Boolean,
   state: DesktopUpdateStateSchema,
+});
+
+/**
+ * Result of asking the community repository's GitHub releases. This build ships from source, so
+ * the automatic updater stays off and this check only reports: installing stays manual.
+ */
+export interface DesktopCommunityReleaseCheck {
+  /** "available" carries the release tag and page; "current" and "failed" carry why. */
+  status: "available" | "current" | "failed";
+  /** Version of the running build, echoed so the UI never needs a second call. */
+  currentVersion: string;
+  /** Repository the check asked, e.g. `owner/name`. */
+  repository: string;
+  version?: string;
+  url?: string;
+  /** Failure text or the reason no release was found. */
+  message?: string;
+}
+
+export const DesktopCommunityReleaseCheckSchema = Schema.Struct({
+  status: Schema.Literals(["available", "current", "failed"]),
+  currentVersion: Schema.String,
+  repository: Schema.String,
+  version: Schema.optional(Schema.String),
+  url: Schema.optional(Schema.String),
+  message: Schema.optional(Schema.String),
 });
 
 export const PRIMARY_LOCAL_ENVIRONMENT_ID = "primary";
@@ -1227,6 +1260,8 @@ export interface DesktopBridge {
     minimumVersion?: string,
   ) => Promise<DesktopUpdateState>;
   checkForUpdate: () => Promise<DesktopUpdateCheckResult>;
+  /** Community build: asks this fork's GitHub releases instead of an update feed. */
+  checkCommunityRelease: () => Promise<DesktopCommunityReleaseCheck>;
   downloadUpdate: () => Promise<DesktopUpdateActionResult>;
   /** With a version, installs only that downloaded build. */
   installUpdate: (expectedVersion?: string) => Promise<DesktopUpdateActionResult>;

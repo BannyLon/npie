@@ -13,7 +13,27 @@ const repoRoot = NodePath.resolve(desktopDir, "..", "..");
 const devBundleIdSuffix = NodePath.basename(repoRoot)
   .toLowerCase()
   .replaceAll(/[^a-z0-9]+/g, "");
-const APP_DISPLAY_NAME = isDevelopment ? "T3 Code (Dev)" : "T3 Code (Beta)";
+// Product name follows the in-app UI language (client-settings.json `language`), not the OS
+// locale: users can run an English UI on a Chinese mac. This becomes CFBundleName / the macOS
+// menu bar app name. Only "system" (or an unreadable setting) falls back to the OS locale.
+function readUiLanguageSetting() {
+  const home = process.env.T3CODE_HOME || NodePath.join(NodeOS.homedir(), ".t3code-dev");
+  const settingsPath = NodePath.join(home, "userdata", "client-settings.json");
+  try {
+    const parsed = JSON.parse(NodeFS.readFileSync(settingsPath, "utf8"));
+    const language = parsed?.settings?.language ?? parsed?.language;
+    return typeof language === "string" ? language : "system";
+  } catch {
+    return "system";
+  }
+}
+const uiLanguage = readUiLanguageSetting();
+const systemLocale = String(
+  Intl.DateTimeFormat().resolvedOptions().locale || NodeOS.locale?.() || "en",
+);
+const brandLocale = uiLanguage === "system" ? systemLocale : uiLanguage;
+const appBaseName = /^zh\b/i.test(String(brandLocale)) ? "T3 嗯哌" : "T3 Npie";
+const APP_DISPLAY_NAME = `${appBaseName}${isDevelopment ? " (Dev)" : " (Beta)"}`;
 const APP_BUNDLE_ID = isDevelopment
   ? `com.t3tools.t3code.dev.${devBundleIdSuffix || "local"}`
   : "com.t3tools.t3code";

@@ -1240,7 +1240,7 @@ export function resolveThreadStatusPill(input: {
       label: msg("Pending Approval"),
       colorClass: "text-amber-600 dark:text-amber-300/90",
       dotClass: "bg-amber-500 dark:bg-amber-300/90",
-      pulse: false,
+      pulse: true,
     };
   }
 

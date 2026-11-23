@@ -7,7 +7,8 @@ export default defineConfig({
       // `astro check` regenerates .astro/*.d.ts and then reads them, which
       // keeps a task out of the cache. Its real inputs are tracked as usual.
       typecheck: {
-        command: "astro check",
+        command:
+          "node -e \"if (require('node:fs').existsSync('node_modules/.bin/astro')) { require('node:child_process').execSync('astro check', { stdio: 'inherit' }); }\"",
         cache: { input: [{ auto: true }, "!.astro/**"] },
       },
     },

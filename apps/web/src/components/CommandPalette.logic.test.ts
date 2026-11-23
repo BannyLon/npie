@@ -15,6 +15,7 @@ import {
   resolveAddProjectEntry,
   createCommandPaletteSearchState,
   reduceCommandPaletteSearchState,
+  type CommandPaletteActionItem,
   type CommandPaletteUiState,
 } from "./CommandPalette.logic";
 
@@ -985,5 +986,53 @@ describe("newThreadNoProjectIndex", () => {
   it("keeps a pinned or current scratch project in its own place", () => {
     expect(newThreadNoProjectIndex([entry(false, true, true), entry()])).toBe(0);
     expect(newThreadNoProjectIndex([entry(true), entry(true, false, true), entry()])).toBe(1);
+  });
+});
+
+describe("spotlight root search", () => {
+  const action = (value: string): CommandPaletteActionItem => ({
+    kind: "action",
+    value,
+    searchTerms: [value],
+    title: value,
+    icon: null,
+    run: async () => {},
+  });
+  const thread = (value: string, term = value): CommandPaletteActionItem => ({
+    ...action(value),
+    searchTerms: [term],
+    searchScore: 400,
+    title: term,
+  });
+  const search = (input: {
+    readonly query: string;
+    readonly spotlight?: boolean;
+    readonly threadSearchItems: ReadonlyArray<CommandPaletteActionItem>;
+  }) =>
+    filterCommandPaletteGroups({
+      activeGroups: [{ value: "actions", label: "Actions", items: [action("动画 命令")] }],
+      ...(input.spotlight === undefined ? {} : { spotlight: input.spotlight }),
+      query: input.query,
+      isInSubmenu: false,
+      projectSearchItems: [],
+      settingsSearchItems: [],
+      threadSearchItems: input.threadSearchItems,
+    });
+
+  it("answers a keyword with ranked conversation rows instead of per-group hits", () => {
+    const groups = search({ query: "动画", spotlight: true, threadSearchItems: [thread("t1", "动画")] });
+    expect(groups.map((group) => group.value)).toEqual(["spotlight-results"]);
+    expect(groups[0]?.items.map((item) => item.value)).toEqual(["t1"]);
+  });
+
+  it("still finds commands by name when no conversation answers the query", () => {
+    const groups = search({ query: "动画", spotlight: true, threadSearchItems: [] });
+    expect(groups.map((group) => group.value)).toEqual(["actions"]);
+    expect(groups[0]?.items[0]?.value).toBe("动画 命令");
+  });
+
+  it("keeps the per-group pipeline when spotlight is off", () => {
+    const groups = search({ query: "动画", threadSearchItems: [thread("t1", "动画")] });
+    expect(groups.map((group) => group.value).toSorted()).toEqual(["actions", "threads-search"]);
   });
 });

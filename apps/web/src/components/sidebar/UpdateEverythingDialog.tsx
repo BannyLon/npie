@@ -6,6 +6,7 @@ import { msg, T, useGT, useMessages } from "gt-react";
 import { Fragment, type RefObject, useRef } from "react";
 
 import { environmentThreadShells } from "~/state/threads";
+import { useAppBaseName } from "~/useAppBrand";
 import {
   AlertDialog,
   AlertDialogClose,
@@ -109,6 +110,7 @@ function UpdateEverythingDialogContent({
 }: UpdateEverythingDialogContentProps) {
   const gt = useGT();
   const m = useMessages();
+  const appName = useAppBaseName();
   const stopped = useAtomValue(
     runningThreadCountAtom(
       restarts
@@ -142,7 +144,7 @@ function UpdateEverythingDialogContent({
         <AlertDialogDescription>
           {version !== null ? (
             <>
-              T3 Code <span className="font-mono text-xs">{version}</span>
+              {appName} <span className="font-mono text-xs">{version}</span>
             </>
           ) : null}
           {version !== null && providerCount > 0 ? " · " : null}
@@ -176,7 +178,7 @@ function UpdateEverythingDialogContent({
               <span role="columnheader">
                 <T>Machine</T>
               </span>
-              <span role="columnheader">T3 Code</span>
+              <span role="columnheader">{appName}</span>
               <span role="columnheader">
                 <T>Providers</T>
               </span>

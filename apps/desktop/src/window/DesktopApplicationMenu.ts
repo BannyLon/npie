@@ -16,6 +16,7 @@ import * as DesktopEnvironment from "../app/DesktopEnvironment.ts";
 import { applyLanguage, m, onLocaleChange } from "../i18n/messages.ts";
 import * as DesktopClientSettings from "../settings/DesktopClientSettings.ts";
 import * as DesktopUpdates from "../updates/DesktopUpdates.ts";
+import { checkCommunityRelease } from "../updates/ReleaseWatch.ts";
 import * as DesktopWindow from "./DesktopWindow.ts";
 
 export class DesktopApplicationMenuActionError extends Schema.TaggedError<DesktopApplicationMenuActionError>()(
@@ -73,6 +74,64 @@ const trackLabel = (channel: DesktopUpdateChannel) =>
   channel === "nightly"
     ? m(msg("Nightly", { $context: "release track" }))
     : m(msg("Stable", { $context: "release track" }));
+
+/**
+ * The manual check for a build that ships from source: ask the fork's GitHub releases and report.
+ * Nothing is downloaded or installed, so the answer is always the release page.
+ */
+const checkCommunityReleaseFromMenu = Effect.fn("desktop.menu.checkCommunityRelease")(function* (
+  appVersion: string,
+) {
+  const electronDialog = yield* ElectronDialog.ElectronDialog;
+  const result = yield* Effect.promise(() =>
+    checkCommunityRelease({ currentVersion: appVersion }),
+  );
+
+  if (result.status === "failed") {
+    yield* electronDialog.showMessageBox({
+      type: "warning",
+      title: m(msg("Update check failed")),
+      message: m(msg("Could not check for updates.")),
+      detail: result.message ?? result.repository,
+      buttons: [m(msg("OK"))],
+    });
+    return;
+  }
+
+  if (result.status === "current") {
+    yield* electronDialog.showMessageBox({
+      type: "info",
+      title: m(msg("You're up to date!")),
+      message: m(msg("T3 Code {version} is currently the newest version available."), {
+        version: appVersion,
+      }),
+      detail: result.repository,
+      buttons: [m(msg("OK"))],
+    });
+    return;
+  }
+
+  const url = result.url;
+  const { response } = yield* electronDialog.showMessageBox({
+    type: "info",
+    title: m(msg("Update available")),
+    message: m(msg("T3 Code {version} is available."), { version: result.version ?? "" }),
+    detail: m(
+      msg(
+        "This build is compiled from source, so automatic updates are disabled. Update manually.",
+      ),
+    ),
+    buttons: [
+      m(msg("Download", { $context: "button, downloads an app update" })),
+      m(msg("Later")),
+    ],
+    defaultId: 0,
+    cancelId: 1,
+  });
+  if (response === 0 && url) {
+    yield* Effect.promise(() => Electron.shell.openExternal(url));
+  }
+  });
 
 const checkForUpdatesFromMenu = Effect.gen(function* () {
   const updates = yield* DesktopUpdates.DesktopUpdates;
@@ -157,29 +216,26 @@ const checkForUpdatesFromMenu = Effect.gen(function* () {
   }
 }).pipe(Effect.withSpan("desktop.menu.checkForUpdates"));
 
-const handleCheckForUpdatesMenuClick = Effect.gen(function* () {
-  const updates = yield* DesktopUpdates.DesktopUpdates;
-  const electronDialog = yield* ElectronDialog.ElectronDialog;
-  const disabledReason = yield* updates.disabledReason;
-  if (Option.isSome(disabledReason)) {
-    yield* logUpdaterInfo("manual update check requested, but updates are disabled", {
-      disabledReason: disabledReason.value,
-    });
-    yield* electronDialog.showMessageBox({
-      type: "info",
-      title: m(msg("Updates unavailable")),
-      message: m(msg("Automatic updates are not available right now.")),
-      detail: disabledReason.value,
-      buttons: [m(msg("OK"))],
-    });
-    return;
-  }
+const handleCheckForUpdatesMenuClick = Effect.fn("desktop.menu.handleCheckForUpdatesClick")(
+  function* (appVersion: string) {
+    const updates = yield* DesktopUpdates.DesktopUpdates;
+    const disabledReason = yield* updates.disabledReason;
+    if (Option.isSome(disabledReason)) {
+      yield* logUpdaterInfo("manual update check requested, but updates are disabled", {
+        disabledReason: disabledReason.value,
+      });
+      // A source build has no feed to update from, so the menu falls back to the community check
+      // rather than telling the user updates are unavailable.
+      yield* checkCommunityReleaseFromMenu(appVersion);
+      return;
+    }
 
-  // Opening a window before backend confirmation can strand it on failed auth bootstrap.
-  const desktopWindow = yield* DesktopWindow.DesktopWindow;
-  yield* desktopWindow.activate;
-  yield* checkForUpdatesFromMenu;
-}).pipe(Effect.withSpan("desktop.menu.handleCheckForUpdatesClick"));
+    // Opening a window before backend confirmation can strand it on failed auth bootstrap.
+    const desktopWindow = yield* DesktopWindow.DesktopWindow;
+    yield* desktopWindow.activate;
+    yield* checkForUpdatesFromMenu;
+  },
+);
 
 /** @public */
 export const make = Effect.gen(function* () {
@@ -210,7 +266,7 @@ export const make = Effect.gen(function* () {
 
   const configure = Effect.gen(function* () {
     const checkForUpdatesClick = () => {
-      runMenuEffect("check-for-updates", handleCheckForUpdatesMenuClick);
+      runMenuEffect("check-for-updates", handleCheckForUpdatesMenuClick(environment.appVersion));
     };
     const settingsClick = () => {
       runMenuEffect("open-settings", dispatchMenuAction("open-settings"));
@@ -244,7 +300,7 @@ export const make = Effect.gen(function* () {
         submenu: [
           { role: "about", label: m(msg("About {appName}"), { appName: environment.displayName }) },
           {
-            label: m(msg("Check for Updates...")),
+            label: m(msg("Check for Community Updates...")),
             click: checkForUpdatesClick,
           },
           { type: "separator" },
@@ -421,7 +477,7 @@ export const make = Effect.gen(function* () {
         label: m(msg("Help", { $context: "menu bar title" })),
         submenu: [
           {
-            label: m(msg("Check for Updates...")),
+            label: m(msg("Check for Community Updates...")),
             click: checkForUpdatesClick,
           },
         ],

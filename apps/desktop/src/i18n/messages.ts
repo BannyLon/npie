@@ -7,7 +7,7 @@ import * as ElectronApp from "../electron/ElectronApp.ts";
 
 type Catalog = Readonly<Record<string, string>>;
 
-const DEFAULT_LOCALE = "en";
+export const DEFAULT_LOCALE = "en";
 
 // English is the source text and loads nothing. Keep the keys in step with gt.config.json.
 const CATALOGS: Readonly<Record<string, () => Promise<{ readonly default: Catalog }>>> = {
@@ -21,7 +21,7 @@ const CATALOGS: Readonly<Record<string, () => Promise<{ readonly default: Catalo
   sv: () => import("./translations/sv.json", { with: { type: "json" } }),
   zh: () => import("./translations/zh.json", { with: { type: "json" } }),
 };
-const SUPPORTED_LOCALES = [DEFAULT_LOCALE, ...Object.keys(CATALOGS)];
+export const SUPPORTED_LOCALES = [DEFAULT_LOCALE, ...Object.keys(CATALOGS)];
 
 const loadedCatalogs = new Map<string, Catalog>([[DEFAULT_LOCALE, {}]]);
 const listeners = new Set<() => void>();

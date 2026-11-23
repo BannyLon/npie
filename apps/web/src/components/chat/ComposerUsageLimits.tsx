@@ -2,7 +2,8 @@ import type { EnvironmentId, UsageLimitsReport } from "@t3tools/contracts";
 import type { TimestampFormat } from "@t3tools/contracts/settings";
 import { limitsNotice } from "@t3tools/shared/usageLimitsCopy";
 import { msg, T, useGT, useMessages } from "gt-react";
-import { GaugeIcon } from "lucide-react";
+import { GaugeIcon, TriangleAlertIcon } from "lucide-react";
+import { cn } from "~/lib/utils";
 
 import { m, type MessageResolver } from "../../i18n/messages";
 import { ensureLocalApi } from "../../localApi";
@@ -13,6 +14,7 @@ import { RedactedSensitiveText } from "../settings/RedactedSensitiveText";
 import { LimitWindows, ResetCredits } from "../usage/UsageLimits";
 import { ComposerBanner } from "./ComposerBanner";
 import type { ComposerBannerStackItem } from "./ComposerBannerStack";
+import type { ModelPickerQuota } from "./useModelPickerQuotas";
 
 function accountLabel(account: UsageLimitsReport["accounts"][number]): string {
   if (!account.instanceId) return account.label;
@@ -189,6 +191,43 @@ function UsageLimitsBannerBody({
           </span>
         ))}
       </ComposerBanner.Body>
-    </ComposerBanner.Scroll>
+      </ComposerBanner.Scroll>
   );
+}
+
+/** Pins a low per-model quota above the composer until that model recovers. */
+export function modelQuotaWarningBannerItem(
+  id: string,
+  modelName: string,
+  quota: ModelPickerQuota,
+  resolve: MessageResolver = m,
+): ComposerBannerStackItem {
+  const remaining = Math.max(0, Math.min(100, Math.round(quota.remainingPercent)));
+  const critical = remaining < 5;
+  const reset = quota.resetsAt ? new Date(quota.resetsAt).toLocaleString() : null;
+  return {
+    id,
+    variant: critical ? "error" : "warning",
+    icon: <TriangleAlertIcon />,
+    title: resolve(msg("Model quota running low")),
+    description: resolve(msg("{model} · {percent}% remaining", { model: modelName, percent: remaining })),
+    children: (
+      <div className="flex flex-wrap items-center gap-x-3 gap-y-1">
+        <div className="flex min-w-24 flex-1 items-center gap-2">
+          <div className="h-1.5 min-w-0 flex-1 overflow-hidden rounded-full bg-muted-foreground/20">
+            <div
+              className={cn("h-full rounded-full", critical ? "bg-rose-500" : "bg-amber-500")}
+              style={{ width: `${remaining}%` }}
+            />
+          </div>
+          <span className="shrink-0 text-3xs tabular-nums text-muted-foreground">{remaining}%</span>
+        </div>
+        {reset ? (
+          <span className="text-3xs text-muted-foreground">
+            {resolve(msg("Resets {when}", { when: reset }))}
+          </span>
+        ) : null}
+      </div>
+    ),
+  };
 }

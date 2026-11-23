@@ -1,15 +1,18 @@
 import * as NodePath from "@effect/platform-node/NodePath";
 import * as NodeServices from "@effect/platform-node/NodeServices";
 import { assert, describe, it } from "@effect/vitest";
+import { ClientSettingsSchema } from "@t3tools/contracts";
 import * as Effect from "effect/Effect";
 import * as FileSystem from "effect/FileSystem";
 import * as Layer from "effect/Layer";
 import * as Option from "effect/Option";
 import * as PlatformError from "effect/PlatformError";
+import * as Schema from "effect/Schema";
 
 import type * as Electron from "electron";
 
 import * as ElectronApp from "../electron/ElectronApp.ts";
+import * as DesktopClientSettings from "../settings/DesktopClientSettings.ts";
 import * as DesktopAppIdentity from "./DesktopAppIdentity.ts";
 import * as DesktopAssets from "./DesktopAssets.ts";
 import * as DesktopConfig from "./DesktopConfig.ts";
@@ -37,12 +40,15 @@ interface ElectronAppCalls {
   readonly setName: string[];
 }
 
-const layerElectronApp = (calls: ElectronAppCalls) =>
+const layerElectronApp = (
+  calls: ElectronAppCalls,
+  preferredSystemLanguages: ReadonlyArray<string> = ["en-US"],
+) =>
   Layer.succeed(ElectronApp.ElectronApp, {
     metadata: Effect.die("unexpected metadata read"),
     name: Effect.succeed("T3 Code"),
-    systemLocale: Effect.succeed("en-US"),
-    preferredSystemLanguages: Effect.succeed(["en-US"]),
+    systemLocale: Effect.succeed(preferredSystemLanguages[0] ?? "en-US"),
+    preferredSystemLanguages: Effect.succeed(preferredSystemLanguages),
     whenReady: Effect.void,
     requestSingleInstanceLock: Effect.succeed(true),
     quit: Effect.void,
@@ -115,6 +121,8 @@ const withIdentity = <A, E, R>(
     readonly legacyPathProbeError?: PlatformError.PlatformError;
     readonly packageJson?: string;
     readonly pngIconPath?: Option.Option<string>;
+    readonly language?: string;
+    readonly preferredSystemLanguages?: ReadonlyArray<string>;
   } = {},
 ) => {
   const calls: ElectronAppCalls = input.calls ?? {
@@ -122,6 +130,9 @@ const withIdentity = <A, E, R>(
     setDockIcon: [],
     setName: [],
   };
+  const settings = Schema.decodeSync(ClientSettingsSchema)({
+    language: input.language ?? "en",
+  });
 
   return effect.pipe(
     Effect.provide(
@@ -140,7 +151,8 @@ const withIdentity = <A, E, R>(
           }),
         ),
         Layer.provideMerge(layerAssets(input.pngIconPath ?? Option.none())),
-        Layer.provideMerge(layerElectronApp(calls)),
+        Layer.provideMerge(layerElectronApp(calls, input.preferredSystemLanguages)),
+        Layer.provideMerge(DesktopClientSettings.layerTest(Option.some(settings))),
         Layer.provideMerge(layerEnvironment(input.environment)),
       ),
     ),
@@ -200,11 +212,53 @@ describe("DesktopAppIdentity", () => {
 
         const runtimeName = calls.setName[0];
         assert.isDefined(runtimeName);
-        assert.equal(runtimeName, `T3 Code ${stage}`);
+        assert.equal(runtimeName, `T3 Npie ${stage}`);
         assert.match(runtimeName.replaceAll(" ", ""), /^[!#$%&'*+\-.^_`|~0-9A-Za-z]+$/);
-        assert.equal(calls.setAboutPanelOptions[0]?.applicationName, `T3 Code (${stage})`);
+        assert.equal(calls.setAboutPanelOptions[0]?.applicationName, `T3 Npie (${stage})`);
       }),
       { calls, environment },
+    );
+  });
+
+  it.effect("follows the in-app UI language, not the OS locale", () => {
+    const calls: ElectronAppCalls = {
+      setAboutPanelOptions: [],
+      setDockIcon: [],
+      setName: [],
+    };
+    return withIdentity(
+      Effect.gen(function* () {
+        const identity = yield* DesktopAppIdentity.DesktopAppIdentity;
+        yield* identity.configure;
+        assert.equal(calls.setName[0], "T3 Npie Dev");
+      }),
+      {
+        calls,
+        language: "en",
+        preferredSystemLanguages: ["zh-Hans-CN", "en-CN"],
+        environment: { env: { VITE_DEV_SERVER_URL: "http://localhost:5173" } },
+      },
+    );
+  });
+
+  it.effect("uses the Chinese product name when the UI language is Chinese", () => {
+    const calls: ElectronAppCalls = {
+      setAboutPanelOptions: [],
+      setDockIcon: [],
+      setName: [],
+    };
+    return withIdentity(
+      Effect.gen(function* () {
+        const identity = yield* DesktopAppIdentity.DesktopAppIdentity;
+        yield* identity.configure;
+        assert.equal(calls.setName[0], "T3 嗯哌 Dev");
+      }),
+      {
+        calls,
+        language: "zh",
+        preferredSystemLanguages: ["en-US"],
+        environment: { env: { VITE_DEV_SERVER_URL: "http://localhost:5173" } },
+      },
     );
   });
 });

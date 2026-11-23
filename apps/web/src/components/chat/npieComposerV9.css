@@ -1,0 +1,551 @@
+/*
+ * T3 Npie V9 输入台视觉层：一体化触发胶囊、Spotlight 搜索、
+ * 三段式弹性权限滑块与 Reasoning Effort 弹性滑块。
+ * 移植自社区 fork 的 composerV9.css，去掉原有品牌字样，
+ * 变量统一前缀化为 --npie-v9-*，选择器改为 data-npie-* / data-cosmic-*。
+ */
+
+:root {
+  --npie-v9-spring: cubic-bezier(0.3, 0.7, 0.2, 1);
+  --npie-v9-ease-exit: cubic-bezier(0.4, 0, 0.85, 0.6);
+  --npie-v9-ac: var(--primary, #ff5a1f);
+  --npie-v9-surface: #ffffff;
+  --npie-v9-surface-2: #f5f5f8;
+  --npie-v9-glass-strong: rgba(255, 255, 255, 0.95);
+  --npie-v9-fg: #1d1d1f;
+  --npie-v9-fg-2: #6e6e73;
+  --npie-v9-fg-3: #9a9aa1;
+  --npie-v9-line: rgba(0, 0, 0, 0.085);
+  --npie-v9-hair: rgba(0, 0, 0, 0.055);
+  --npie-v9-fill: rgba(118, 118, 128, 0.095);
+  --npie-v9-fill-hover: rgba(118, 118, 128, 0.155);
+  --npie-v9-shadow-float:
+    0 0 0 0.5px rgba(0, 0, 0, 0.09), 0 16px 40px -8px rgba(0, 0, 0, 0.16),
+    0 4px 12px rgba(0, 0, 0, 0.05);
+}
+
+html.dark,
+.dark {
+  --npie-v9-surface: #18181b;
+  --npie-v9-surface-2: #222226;
+  --npie-v9-glass-strong: rgba(30, 30, 34, 0.96);
+  --npie-v9-fg: #f5f5f7;
+  --npie-v9-fg-2: #a1a1a6;
+  --npie-v9-fg-3: #76767d;
+  --npie-v9-line: rgba(255, 255, 255, 0.11);
+  --npie-v9-hair: rgba(255, 255, 255, 0.07);
+  --npie-v9-fill: rgba(255, 255, 255, 0.085);
+  --npie-v9-fill-hover: rgba(255, 255, 255, 0.145);
+  --npie-v9-shadow-float: 0 0 0 0.5px rgba(255, 255, 255, 0.14), 0 20px 50px rgba(0, 0, 0, 0.65);
+}
+
+/* ============ 1. 一体化触发胶囊 + 聚焦弹性动画 ============ */
+
+html:root [data-slot="composer-host"] {
+  container-type: inline-size;
+  container-name: composer-card;
+  transition:
+    box-shadow 260ms var(--npie-v9-spring),
+    border-color 260ms var(--npie-v9-spring),
+    transform 260ms var(--npie-v9-spring);
+}
+
+html:root[data-theme-id="apple"] [data-slot="composer-host"] {
+  border-radius: 20px;
+  box-shadow: var(--npie-v9-shadow-float);
+  border: 0.5px solid var(--npie-v9-line);
+}
+
+/* 聚焦时整体微微上浮 + 阴影加深，形成弹性回馈。 */
+html:root [data-slot="composer-host"]:focus-within {
+  box-shadow:
+    0 0 0 0.5px var(--npie-v9-line),
+    0 18px 46px -10px rgba(0, 0, 0, 0.2),
+    0 6px 16px -4px rgba(0, 0, 0, 0.08);
+  transform: translateY(-1px);
+}
+
+html:root.dark [data-slot="composer-host"]:focus-within {
+  box-shadow:
+    0 0 0 0.5px var(--npie-v9-line),
+    0 22px 54px -10px rgba(0, 0, 0, 0.7);
+}
+
+/* Unified Model Trigger Capsule */
+html:root [data-chat-provider-model-picker="true"][data-npie-capsule="true"] {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  height: 30px;
+  padding: 0 9px 0 6px;
+  border-radius: 999px;
+  background: var(--npie-v9-fill);
+  color: var(--npie-v9-fg);
+  font-size: 12px;
+  font-weight: 560;
+  white-space: nowrap;
+  min-width: 0;
+  max-width: 248px;
+  border: 0;
+  transition:
+    background 160ms ease,
+    transform 180ms var(--npie-v9-spring);
+}
+
+html:root [data-chat-provider-model-picker="true"][data-npie-capsule="true"]:hover,
+html:root [data-chat-provider-model-picker="true"][data-npie-capsule="true"][data-popup-open] {
+  background: var(--npie-v9-fill-hover);
+}
+
+html:root [data-chat-provider-model-picker="true"][data-npie-capsule="true"]:active {
+  transform: scale(0.97);
+}
+
+/* Tier Pill inside Model Trigger */
+[data-npie-cosmic-tier-pill] {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 2px 6px;
+  border-radius: 999px;
+  flex-shrink: 0;
+  background: var(--npie-v9-surface);
+  border: 0.5px solid var(--npie-v9-hair);
+  font-size: 10.5px;
+  line-height: 1.25;
+  font-weight: 650;
+  color: var(--npie-v9-fg-2);
+}
+
+[data-npie-cosmic-tier-pill] [data-cosmic-level-dot] {
+  width: 6.5px;
+  height: 6.5px;
+  border-radius: 50%;
+  flex-shrink: 0;
+  display: inline-block;
+}
+
+/* ============ 2. Spotlight 搜索框 + 模糊匹配高亮 ============ */
+
+[data-npie-mp-search] {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  height: 34px;
+  padding: 0 10px;
+  border-radius: 10px;
+  background: var(--npie-v9-fill);
+  border: 1px solid transparent;
+  margin-bottom: 8px;
+  transition:
+    background 180ms ease,
+    border-color 180ms ease,
+    box-shadow 180ms ease;
+}
+
+[data-npie-mp-search]:focus-within {
+  background: var(--npie-v9-surface);
+  border-color: var(--npie-v9-line);
+  box-shadow:
+    0 1px 3px rgba(0, 0, 0, 0.05),
+    0 4px 14px -4px rgba(0, 0, 0, 0.08);
+}
+
+.dark [data-npie-mp-search]:focus-within {
+  box-shadow:
+    0 1px 3px rgba(0, 0, 0, 0.22),
+    0 4px 14px -4px rgba(0, 0, 0, 0.36);
+}
+
+[data-npie-mp-search] [data-npie-mp-search-icon] {
+  width: 14px;
+  height: 14px;
+  flex-shrink: 0;
+  color: var(--npie-v9-fg-3);
+  transition: color 180ms ease;
+}
+
+[data-npie-mp-search]:focus-within [data-npie-mp-search-icon] {
+  color: var(--npie-v9-ac);
+}
+
+html:root [data-npie-mp-search] input,
+html:root[data-theme-id="apple"] [data-npie-mp-search] input,
+html:root[data-theme-id="apple"].dark [data-npie-mp-search] input {
+  flex: 1;
+  min-width: 0;
+  height: 100%;
+  border: 0;
+  background: transparent;
+  outline: none;
+  box-shadow: none;
+  padding: 0;
+  font-size: 12.5px;
+  line-height: 1.4;
+  color: var(--npie-v9-fg);
+  caret-color: var(--npie-v9-ac);
+}
+
+html:root [data-npie-mp-search] input:focus,
+html:root [data-npie-mp-search] input:focus-visible,
+html:root[data-theme-id="apple"] [data-npie-mp-search] input:focus,
+html:root[data-theme-id="apple"] [data-npie-mp-search] input:focus-visible,
+html:root[data-theme-id="apple"].dark [data-npie-mp-search] input:focus,
+html:root[data-theme-id="apple"].dark [data-npie-mp-search] input:focus-visible {
+  outline: none;
+  border: 0;
+  background: transparent;
+  box-shadow: none;
+}
+
+[data-npie-mp-search] input::placeholder {
+  color: var(--npie-v9-fg-3);
+}
+
+[data-npie-mp-search-kbd] {
+  font-size: 10.5px;
+  line-height: 1;
+  color: var(--npie-v9-fg-3);
+  flex-shrink: 0;
+  user-select: none;
+}
+
+/* 兼容目标已有的 ComboboxSearchInput（自带 label + 底部描边）结构。 */
+[data-npie-mp-search]:has([data-slot="combobox-input"]) {
+  display: block;
+  height: auto;
+  padding: 0;
+  overflow: hidden;
+}
+
+[data-npie-mp-search] label {
+  display: block;
+  padding: 6px 10px;
+  cursor: text;
+}
+
+[data-npie-mp-search] label > div {
+  border-bottom-color: transparent;
+  transition: border-color 180ms ease;
+}
+
+[data-npie-mp-search]:focus-within label > div {
+  border-bottom-color: var(--npie-v9-line);
+}
+
+/* 模糊匹配高亮：无默认 mark 底色，改用主题强调色的柔和底纹。 */
+mark[data-npie-spotlight-mark] {
+  background: color-mix(in srgb, var(--npie-v9-ac) 18%, transparent);
+  color: var(--npie-v9-fg);
+  border-radius: 3px;
+  padding: 0 1px;
+  font-weight: 650;
+}
+
+.npie-spotlight-row--match {
+  background: var(--npie-v9-fill);
+}
+
+/* ============ 3. Reasoning Effort 弹性滑块 ============ */
+
+[data-cosmic-effort-slider] {
+  padding: 10px 11px 9px;
+  border-radius: 14px;
+  background: var(--npie-v9-surface-2);
+  border: 0.5px solid var(--npie-v9-hair);
+}
+
+[data-cosmic-embed-head] {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px;
+  font-size: 11.8px;
+  line-height: 1.4;
+  margin-bottom: 5px;
+  flex-wrap: wrap;
+}
+
+[data-cosmic-embed-head] > b {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  white-space: nowrap;
+  font-weight: 700;
+  color: var(--npie-v9-fg);
+}
+
+[data-cosmic-state-dot] {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  flex-shrink: 0;
+  display: inline-block;
+}
+
+@keyframes npie-v9-story-fade {
+  from {
+    opacity: 0.35;
+  }
+  to {
+    opacity: 1;
+  }
+}
+
+[data-cosmic-story] {
+  animation: npie-v9-story-fade 200ms ease;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  [data-cosmic-story] {
+    animation: none;
+  }
+}
+
+[data-cosmic-sub-row] {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  font-size: 11px;
+  line-height: 1.4;
+  color: var(--npie-v9-fg-2);
+  margin-bottom: 4px;
+}
+
+[data-cosmic-stage-well] {
+  position: relative;
+  margin: 6px 0 5px;
+  padding: 3px;
+  border-radius: 999px;
+  will-change: transform;
+  background: linear-gradient(180deg, rgba(0, 0, 0, 0.07), rgba(0, 0, 0, 0.02));
+  box-shadow:
+    inset 0 1px 2px rgba(0, 0, 0, 0.14),
+    0 1px 0 rgba(255, 255, 255, 0.65);
+}
+
+.dark [data-cosmic-stage-well] {
+  background: linear-gradient(180deg, rgba(255, 255, 255, 0.06), rgba(0, 0, 0, 0.38));
+  box-shadow:
+    inset 0 1px 3px rgba(0, 0, 0, 0.58),
+    0 1px 0 rgba(255, 255, 255, 0.08);
+}
+
+[data-cosmic-track] {
+  position: relative;
+  width: 100%;
+  height: 50px;
+  border-radius: 999px;
+  overflow: hidden;
+  touch-action: none;
+  user-select: none;
+  box-shadow:
+    inset 0 2px 10px rgba(0, 0, 0, 0.5),
+    inset 0 0 0 0.5px rgba(255, 255, 255, 0.18);
+}
+
+/* One row, always: the column sizes itself to the widest level list instead of wrapping it. */
+[data-cosmic-tier-scale] {
+  display: flex;
+  flex-wrap: nowrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 2px;
+  padding: 0 4px;
+  margin-top: 4px;
+  font-size: 11px;
+  color: var(--npie-v9-fg-3);
+}
+
+[data-cosmic-tier-scale] button {
+  flex: 0 0 auto;
+  padding: 2px 5px;
+  border-radius: 6px;
+  font-size: 10.4px;
+  line-height: 1.35;
+  color: var(--npie-v9-fg-3);
+  background: transparent;
+  border: 0;
+  cursor: pointer;
+  white-space: nowrap;
+  transition:
+    color 160ms ease,
+    background 160ms ease;
+}
+
+[data-cosmic-tier-scale] button:hover:not(:disabled) {
+  color: var(--npie-v9-fg);
+  background: var(--npie-v9-fill);
+}
+
+[data-cosmic-tier-scale] button[aria-checked="true"] {
+  color: var(--npie-v9-fg);
+  font-weight: 700;
+  background: var(--npie-v9-fill);
+}
+
+/* ============ 4. 三段式弹性权限滑块 ============ */
+
+[data-npie-perm-row] {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  min-width: 0;
+  padding-top: 8px;
+  margin-top: 8px;
+  border-top: 0.5px solid var(--npie-v9-hair);
+  font-size: 11.2px;
+  line-height: 1.4;
+  color: var(--npie-v9-fg-2);
+}
+
+[data-npie-perm-label] {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+[data-composer-permissions-segment] {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  background: var(--npie-v9-fill);
+  border-radius: 10px;
+  padding: 2px;
+  isolation: isolate;
+  flex-shrink: 0;
+}
+
+[data-npie-seg-pill] {
+  position: absolute;
+  top: 2px;
+  bottom: 2px;
+  left: 0;
+  border-radius: 7.5px;
+  background: var(--npie-v9-surface);
+  box-shadow:
+    0 2px 8px rgba(0, 0, 0, 0.08),
+    0 0.5px 1.5px rgba(0, 0, 0, 0.12);
+  transition:
+    transform 340ms var(--npie-v9-spring),
+    width 340ms var(--npie-v9-spring);
+  z-index: -1;
+  pointer-events: none;
+}
+
+[data-composer-permissions-segment] [data-composer-permission-option] {
+  position: relative;
+  padding: 3px 7px;
+  font-size: 11px;
+  line-height: 1.35;
+  font-weight: 500;
+  color: var(--npie-v9-fg-2);
+  border-radius: 7.5px;
+  white-space: nowrap;
+  background: transparent;
+  border: 0;
+  cursor: pointer;
+  transition: color 180ms ease;
+}
+
+[data-composer-permissions-segment] [data-composer-permission-option]:hover:not(:disabled) {
+  color: var(--npie-v9-fg);
+}
+
+[data-composer-permissions-segment] [data-composer-permission-option][aria-checked="true"] {
+  color: var(--npie-v9-fg);
+  font-weight: 620;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html:root [data-slot="composer-host"],
+  html:root [data-chat-provider-model-picker="true"][data-npie-capsule="true"],
+  [data-npie-seg-pill] {
+    transition: none !important;
+  }
+  html:root [data-slot="composer-host"]:focus-within {
+    transform: none;
+  }
+}
+
+/* Reasoning tier dot on the model trigger: one colour per band, grey when reasoning is off. */
+[data-effort-dot] {
+  width: 6px;
+  height: 6px;
+  flex: 0 0 auto;
+  border-radius: 999px;
+  background: var(--npie-effort-dot);
+  box-shadow: 0 0 0 2.5px color-mix(in srgb, var(--npie-effort-dot) 20%, transparent);
+  transition: background-color 180ms var(--npie-v9-spring);
+}
+[data-effort-dot][data-tier="off"] {
+  --npie-effort-dot: color-mix(in srgb, var(--npie-v9-fg-3) 72%, transparent);
+}
+[data-effort-dot][data-tier="low"] {
+  --npie-effort-dot: #e8a33d;
+}
+[data-effort-dot][data-tier="mid"] {
+  --npie-effort-dot: #3b93e8;
+}
+[data-effort-dot][data-tier="high"] {
+  --npie-effort-dot: #8b5cf6;
+}
+[data-effort-dot][data-tier="max"] {
+  --npie-effort-dot: #f2476a;
+}
+
+/* Horizontal provider pills inside the composer's model popup, above the model list. */
+[data-npie-provider-pills] {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  flex-shrink: 0;
+  padding: 0 8px 6px;
+  overflow-x: auto;
+  scrollbar-width: none;
+}
+[data-npie-provider-pills]::-webkit-scrollbar {
+  display: none;
+}
+[data-npie-provider-pill] {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  height: 24px;
+  flex: 0 0 auto;
+  padding: 0 9px;
+  border-radius: 999px;
+  border: 1px solid transparent;
+  font-size: 11.5px;
+  line-height: 1;
+  color: var(--npie-v9-fg-2);
+  background: var(--npie-v9-fill);
+  cursor: pointer;
+  transition:
+    background-color 140ms ease,
+    color 140ms ease,
+    border-color 140ms ease,
+    transform 220ms var(--npie-v9-spring);
+}
+[data-npie-provider-pill]:hover {
+  background: var(--npie-v9-fill-hover);
+  color: var(--npie-v9-fg);
+}
+[data-npie-provider-pill]:active {
+  transform: scale(0.97);
+}
+[data-npie-provider-pill][aria-selected="true"] {
+  color: var(--npie-v9-fg);
+  background: var(--npie-v9-surface);
+  border-color: var(--npie-v9-line);
+  box-shadow: 0 1px 2px rgb(0 0 0 / 6%);
+}
+[data-npie-provider-pill] > span {
+  max-width: 7.5rem;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}

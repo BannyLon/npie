@@ -87,6 +87,50 @@ it.effect.each([
   }),
 );
 
+/** Reads the bodies one mocked upstream received, in call order. */
+const recordedBodies = (upstream: ReturnType<typeof vi.fn<typeof fetch>>) =>
+  upstream.mock.calls.map((call) => JSON.parse(String(call[1]?.body)) as Record<string, unknown>);
+
+it.effect("turns off Ollama's reasoning unless the model selection names a level", () =>
+  Effect.gen(function* () {
+    const upstream = vi.fn<typeof fetch>(async () =>
+      Response.json({
+        choices: [{ finish_reason: "stop", message: { content: '{"title":"Fix login"}' } }],
+      }),
+    );
+    const generators = yield* TextGenerators.TextGenerators.pipe(
+      Effect.provide(layer({ baseUrl: "http://127.0.0.1:11434/v1" })),
+    );
+    const run = (yield* generators.runner(ID))!;
+    const send = (options?: ReadonlyArray<{ id: string; value: string }>) =>
+      run(options === undefined ? request : { ...request, modelSelection: { ...request.modelSelection, options } }).pipe(
+        Effect.provideService(FetchHttpClient.Fetch, upstream),
+      );
+
+    yield* send();
+    yield* send([{ id: "reasoningEffort", value: "high" }]);
+    const [omitted, chosen] = recordedBodies(upstream);
+    expect(omitted?.reasoning_effort).toBe("none");
+    expect(chosen?.reasoning_effort).toBe("high");
+  }),
+);
+
+it.effect("leaves other OpenAI-compatible servers' reasoning settings alone", () =>
+  Effect.gen(function* () {
+    const upstream = vi.fn<typeof fetch>(async () =>
+      Response.json({
+        choices: [{ finish_reason: "stop", message: { content: '{"title":"Fix login"}' } }],
+      }),
+    );
+    const generators = yield* TextGenerators.TextGenerators.pipe(
+      Effect.provide(layer({ baseUrl: "https://api.test/v1" })),
+    );
+    const run = (yield* generators.runner(ID))!;
+    yield* run(request).pipe(Effect.provideService(FetchHttpClient.Fetch, upstream));
+    expect(recordedBodies(upstream)[0]).not.toHaveProperty("reasoning_effort");
+  }),
+);
+
 it.effect("a turned-off text generator fails instead of calling its API", () =>
   Effect.gen(function* () {
     const upstream = vi.fn<typeof fetch>();

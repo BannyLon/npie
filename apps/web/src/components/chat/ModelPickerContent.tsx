@@ -9,6 +9,7 @@ import {
   MODEL_PICKER_JUMP_KEYBINDING_COMMANDS,
 } from "@t3tools/contracts";
 import { resolveSelectableModel } from "@t3tools/shared/model";
+import { makeWindow } from "@t3tools/shared/usageFormat";
 import { useAtomValue } from "@effect/atom-react";
 import {
   formatProviderUpdateRequiredNotice,
@@ -27,9 +28,15 @@ import {
   type ReactNode,
   type RefObject,
 } from "react";
-import { ChevronRightIcon } from "lucide-react";
+import { ChevronRightIcon, TriangleAlertIcon } from "lucide-react";
 import { ModelListRow } from "./ModelListRow";
+import { resolveModelQuota, useModelPickerQuotas } from "./useModelPickerQuotas";
+import {
+  computeModelPickerTags,
+  resolveModelPickerRowMeta,
+} from "./modelPickerQuota";
 import { ModelPickerSidebar } from "./ModelPickerSidebar";
+import { ProviderInstanceIcon } from "./ProviderInstanceIcon";
 import { useProviderWorkspaceSnapshotRefresh } from "./useProviderWorkspaceSnapshotRefresh";
 import { getProviderStatusMessage, hasProviderSetup } from "./ProviderStatusBanner";
 import {
@@ -47,10 +54,11 @@ import {
   ComboboxItem,
   ComboboxListVirtualized,
 } from "../ui/combobox";
-import { ModelEsque } from "./providerIconUtils";
+import { ModelEsque, getDisplayModelName } from "./providerIconUtils";
 import { isCommandPaletteOpen } from "../../commandPaletteBus";
 import { registerModelPickerContent } from "../../modelPickerVisibility";
 import { primaryServerKeybindingsAtom } from "../../state/server";
+import { useUsage } from "../../state/usage";
 import {
   modelPickerJumpCommandForIndex,
   modelPickerJumpIndexFromCommand,
@@ -374,6 +382,10 @@ export const ModelPickerContent = memo(function ModelPickerContent(props: {
   const gt = useGT();
   const messages = useMessages();
   const locale = useLocale();
+  const modelQuotas = useModelPickerQuotas({
+    environmentId: props.environmentId,
+    instanceIds: props.instanceEntries.map((entry) => entry.instanceId),
+  });
   const {
     searchInputRef,
     keybindings: providedKeybindings,
@@ -386,6 +398,12 @@ export const ModelPickerContent = memo(function ModelPickerContent(props: {
     onOpenProviderSetup,
   } = props;
   const [searchQuery, setSearchQuery] = useState("");
+  // Real-data speed/price tags share the default UsagePage cache; opening the picker never rescans.
+  const [usageWindow] = useState(() => makeWindow(30));
+  const usageEnvironmentIds = props.environmentId
+    ? new Set<EnvironmentId>([props.environmentId])
+    : null;
+  const { merged: usageSummary } = useUsage(usageWindow, usageEnvironmentIds);
   const modelListRef = useRef<LegendListRef | null>(null);
   const pickerContentRef = useRef<HTMLDivElement>(null);
   // oxlint-disable-next-line t3code/no-unreasoned-state-sync -- publishes this picker's mount to global keydown handlers
@@ -631,6 +649,18 @@ export const ModelPickerContent = memo(function ModelPickerContent(props: {
     }
     return out;
   })();
+
+  const modelTagsByKey = computeModelPickerTags({
+    models: flatModels.map((model) => ({
+      key: modelPickerModelKey(model.instanceId, model.slug),
+      instanceId: model.instanceId,
+      driverKind: model.driverKind,
+      slug: model.slug,
+      isUnavailable: model.isUnavailable,
+    })),
+    modelUnitPrices: usageSummary.modelUnitPrices,
+    throughput: usageSummary.throughput.byModel,
+  });
 
   const subProvidersByInstance = new Map(
     instanceEntries.flatMap((entry) =>
@@ -880,6 +910,10 @@ export const ModelPickerContent = memo(function ModelPickerContent(props: {
         (model) => [modelPickerModelKey(model.instanceId, model.slug), model] as const,
       ),
     ))();
+  const lowQuotaModels = [...filteredModelByKey.values()].filter((model) => {
+    const quota = resolveModelQuota(modelQuotas, model.instanceId, model.slug);
+    return quota !== undefined && quota.remainingPercent < 20;
+  });
 
   const modelJumpLabelByKey = modelJumpLabelsByKey(
     modelJumpModelKeys,
@@ -976,7 +1010,9 @@ export const ModelPickerContent = memo(function ModelPickerContent(props: {
         }
         data-model-picker-content="true"
       >
-        {showSidebar && (
+        {/* Docked in the composer, providers read as a horizontal pill row above the list. The
+            vertical rail stays for the wider standalone picker. */}
+        {showSidebar && !props.docked && (
           <ModelPickerSidebar
             selectedInstanceId={selectedInstanceId}
             onSelectInstance={handleSelectInstance}
@@ -1046,10 +1082,11 @@ export const ModelPickerContent = memo(function ModelPickerContent(props: {
           <div
             className={cn(
               "flex min-h-0 flex-1 flex-col overflow-hidden bg-muted/40",
-              showSidebar && "border-l border-border/70",
+              showSidebar && !props.docked && "border-l border-border/70",
             )}
           >
-            <ComboboxSearchInput
+            <div data-npie-mp-search>
+              <ComboboxSearchInput
               ref={searchInputRef}
               placeholder={gt("Search models...")}
               value={searchQuery}
@@ -1065,6 +1102,7 @@ export const ModelPickerContent = memo(function ModelPickerContent(props: {
                 }
                 if (
                   showSidebar &&
+                  !props.docked &&
                   !e.altKey &&
                   !e.ctrlKey &&
                   !e.metaKey &&
@@ -1139,7 +1177,81 @@ export const ModelPickerContent = memo(function ModelPickerContent(props: {
               }}
               onMouseDown={(e) => e.stopPropagation()}
               onTouchStart={(e) => e.stopPropagation()}
-            />
+              />
+            </div>
+
+            {props.docked && sidebarInstanceEntries.length > 0 ? (
+              <div
+                data-npie-provider-pills
+                role="tablist"
+                aria-label={gt("Providers")}
+                // The row scrolls horizontally; the wheel should scroll it, not the list behind it.
+                onWheel={(e) => {
+                  if (Math.abs(e.deltaY) <= Math.abs(e.deltaX)) return;
+                  e.currentTarget.scrollLeft += e.deltaY;
+                }}
+              >
+                {sidebarInstanceEntries.map((entry) => {
+                  const selected = entry.instanceId === selectedInstanceId;
+                  return (
+                    <button
+                      key={entry.instanceId}
+                      type="button"
+                      role="tab"
+                      aria-selected={selected}
+                      data-npie-provider-pill
+                      title={entry.displayName}
+                      onClick={() => handleSelectInstance(entry.instanceId)}
+                    >
+                      <ProviderInstanceIcon
+                        driverKind={entry.driverKind}
+                        displayName={entry.displayName}
+                        accentColor={entry.accentColor}
+                        acpRegistryAgentId={entry.acpRegistryAgentId}
+                        acpRegistryIconUrl={entry.acpRegistryIconUrl}
+                        showBadge={false}
+                        className="size-3.5"
+                        iconClassName="size-3.5"
+                      />
+                      <span>{entry.displayName}</span>
+                    </button>
+                  );
+                })}
+              </div>
+            ) : null}
+
+            {lowQuotaModels.length > 0 && lowQuotaModels[0] ? (
+              <button
+                type="button"
+                onClick={() => {
+                  const first = lowQuotaModels[0]!;
+                  const index = filteredItemKeys.indexOf(
+                    modelPickerModelKey(first.instanceId, first.slug),
+                  );
+                  if (index >= 0) {
+                    void modelListRef.current?.scrollIndexIntoView?.({ index, animated: true });
+                  }
+                }}
+                className="mx-2 mb-1 flex shrink-0 items-center gap-1.5 rounded-md border border-amber-500/40 bg-gradient-to-r from-amber-500/15 to-amber-500/5 px-2 py-1.5 text-left text-3xs leading-snug text-amber-700 transition-colors hover:from-amber-500/25 dark:text-amber-300"
+              >
+                <TriangleAlertIcon className="size-3 shrink-0" aria-hidden="true" />
+                <span className="min-w-0 flex-1 truncate">
+                  {gt("{name} · {percent}% left", {
+                    name: getDisplayModelName(lowQuotaModels[0]!),
+                    percent: Math.round(
+                      resolveModelQuota(
+                        modelQuotas,
+                        lowQuotaModels[0]!.instanceId,
+                        lowQuotaModels[0]!.slug,
+                      )?.remainingPercent ?? 0,
+                    ),
+                  })}
+                  {lowQuotaModels.length > 1
+                    ? gt(" +{count} more", { count: lowQuotaModels.length - 1 })
+                    : ""}
+                </span>
+              </button>
+            ) : null}
 
             <ModelPickerList
               listRef={modelListRef}
@@ -1210,6 +1322,11 @@ export const ModelPickerContent = memo(function ModelPickerContent(props: {
                 }
                 const disabledReason =
                   getModelDisabledReason?.(model.instanceId, model.slug) ?? null;
+                const modelTagLabel =
+                  resolveModelPickerRowMeta({
+                    quota: null,
+                    tag: modelTagsByKey.get(modelKey),
+                  })?.label ?? null;
                 return (
                   <ModelListRow
                     key={modelKey}
@@ -1224,6 +1341,7 @@ export const ModelPickerContent = memo(function ModelPickerContent(props: {
                     acpRegistryAgentId={model.acpRegistryAgentId}
                     acpRegistryIconUrl={model.acpRegistryIconUrl}
                     isFavorite={favoritesSet.has(providerModelKey(model.instanceId, model.slug))}
+                    highlightQuery={searchQuery}
                     isSelected={
                       selectedModelKeys !== undefined
                         ? selectedModelKeySet.has(modelKey)
@@ -1233,6 +1351,8 @@ export const ModelPickerContent = memo(function ModelPickerContent(props: {
                     showInstanceBadge={badgedInstanceIds.has(model.instanceId)}
                     showNewBadge={model.badge === "new"}
                     unavailable={model.isUnavailable === true}
+                    quota={resolveModelQuota(modelQuotas, model.instanceId, model.slug)}
+                    modelTagLabel={modelTagLabel}
                     jumpLabel={modelJumpLabelByKey.get(modelKey) ?? null}
                     disabledReason={disabledReason}
                     onToggleFavorite={toggleFavorite}

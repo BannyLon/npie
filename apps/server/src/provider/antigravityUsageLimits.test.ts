@@ -12,6 +12,7 @@ import * as TestClock from "effect/testing/TestClock";
 import { FetchHttpClient, HttpClient, HttpClientResponse } from "effect/http";
 
 import {
+  antigravityModelWindows,
   decodeGoKeyringSecret,
   makeAntigravityUsageProbe,
   readWindowsCliCredential,
@@ -74,6 +75,8 @@ const fixture = Effect.fn("AntigravityUsageTest.fixture")(function* (
     keyringSecret?: string;
     /** Reads the OS keyring instead of `keyringSecret`. */
     nativeKeyring?: boolean;
+    /** Project reported by loadCodeAssist for a CLI sign-in with no acp_token.json. */
+    codeAssistProject?: string;
   } = {},
 ) {
   const fs = yield* FileSystem.FileSystem;
@@ -111,6 +114,16 @@ const fixture = Effect.fn("AntigravityUsageTest.fixture")(function* (
         );
       }
       expect(request.headers.authorization).toBe("Bearer access-token");
+      if (request.url.endsWith(":loadCodeAssist")) {
+        return HttpClientResponse.fromWeb(
+          request,
+          Response.json(
+            options.codeAssistProject
+              ? { cloudaicompanionProject: options.codeAssistProject }
+              : { currentTier: { id: "free-tier" } },
+          ),
+        );
+      }
       if (request.url.endsWith("/userinfo")) {
         return HttpClientResponse.fromWeb(
           request,
@@ -119,7 +132,8 @@ const fixture = Effect.fn("AntigravityUsageTest.fixture")(function* (
             : Response.json({}, { status: 403 }),
         );
       }
-      expect(JSON.parse(body)).toEqual(options.missingToken ? {} : { project: "project-id" });
+      const expectedProject = options.missingToken ? options.codeAssistProject : "project-id";
+      expect(JSON.parse(body)).toEqual(expectedProject ? { project: expectedProject } : {});
       expect(request.headers["user-agent"]).toMatch(/^antigravity\/hub\/2\.24\.0 /);
       return HttpClientResponse.fromWeb(
         request,
@@ -146,6 +160,65 @@ const fixture = Effect.fn("AntigravityUsageTest.fixture")(function* (
 });
 
 describe("Antigravity subscription limits", () => {
+  it("keeps every model's quota separate instead of merging them into one family window", () => {
+    const windows = antigravityModelWindows({
+      models: {
+        "gemini-3-flash": {
+          modelProvider: "MODEL_PROVIDER_GOOGLE",
+          quotaInfo: { remainingFraction: 0.62, resetTime: "2026-11-22T18:00:00.000Z" },
+          weeklyQuotaInfo: { remainingFraction: 0.8 },
+        },
+        "gemini-3-pro": {
+          modelProvider: "MODEL_PROVIDER_GOOGLE",
+          quotaInfo: { remainingFraction: 0.05 },
+        },
+        "claude-sonnet-4-5": {
+          modelProvider: "MODEL_PROVIDER_ANTHROPIC",
+          quotaInfo: { remainingFraction: 0.9 },
+        },
+      },
+    });
+    const perModel = windows.filter((window) => window.modelIds !== undefined);
+    // The old merge-by-family logic produced one window here; per-model must produce four.
+    expect(perModel).toHaveLength(4);
+    expect(perModel.filter((window) => window.id.startsWith("gemini-model-"))).toHaveLength(3);
+
+    const flashQuota = perModel.find((window) => window.id === "gemini-model-gemini-3-flash-quota")!;
+    expect(flashQuota.usedPercent).toBe(38);
+    expect(flashQuota.modelIds).toEqual(["gemini-3-flash", "gemini-3-flash"]);
+    expect(flashQuota.resetsAt).toBe("2026-11-22T18:00:00.000Z");
+    expect(flashQuota.kind).toBe("other");
+
+    const flashWeekly = perModel.find(
+      (window) => window.id === "gemini-model-gemini-3-flash-weekly",
+    )!;
+    expect(flashWeekly.usedPercent).toBeCloseTo(20);
+    expect(flashWeekly.kind).toBe("weekly");
+    expect(flashWeekly.windowDurationMins).toBe(7 * 24 * 60);
+
+    const proQuota = perModel.find((window) => window.id === "gemini-model-gemini-3-pro-quota")!;
+    expect(proQuota.usedPercent).toBe(95);
+
+    // Aggregate window stays for callers that only know the pool, and still reports the worst model.
+    const geminiFamily = windows.find((window) => window.id === "gemini-quota")!;
+    expect(geminiFamily.usedPercent).toBe(95);
+    expect(geminiFamily.modelIds).toBeUndefined();
+  });
+
+  it("normalises model ids while keeping the legacy pool prefix", () => {
+    const windows = antigravityModelWindows({
+      models: {
+        "models/gpt-5-mini": {
+          modelProvider: "MODEL_PROVIDER_OPENAI",
+          quotaInfo: { remainingFraction: 0.5 },
+        },
+      },
+    });
+    const window = windows.find((candidate) => candidate.modelIds !== undefined)!;
+    expect(window.id).toBe("gpt-model-gpt-5-mini-quota");
+    expect(window.modelIds).toEqual(["models/gpt-5-mini", "gpt-5-mini"]);
+  });
+
   // Oracle: the 10:16 UTC payload and its narrow Workaround rule.
   it.effect("omits rolling resets for untouched summary buckets and keeps used Gemini resets", () =>
     Effect.gen(function* () {
@@ -415,16 +488,31 @@ describe("Antigravity subscription limits", () => {
           },
         },
       });
-      expect(
-        (yield* probe).windows.map(({ id, resetsAt, windowDurationMins }) => ({
-          id,
-          resetsAt,
-          windowDurationMins,
-        })),
-      ).toEqual([
-        { id: "gemini-weekly", resetsAt: "2026-10-28T10:16:04.000Z", windowDurationMins: 10080 },
-        { id: "gemini-quota", resetsAt: "2026-10-21T15:16:04.000Z", windowDurationMins: undefined },
-      ]);
+      const limits = yield* probe;
+      const windows = limits.windows;
+      const byId = new Map(
+        windows.map((window) => [
+          window.id,
+          { id: window.id, resetsAt: window.resetsAt, windowDurationMins: window.windowDurationMins },
+        ]),
+      );
+      // Family and per-model windows share the same full-window reset.
+      expect(byId.size).toBe(4);
+      expect(byId.get("gemini-weekly")).toEqual({
+        id: "gemini-weekly",
+        resetsAt: "2026-10-28T10:16:04.000Z",
+        windowDurationMins: 10080,
+      });
+      expect(byId.get("gemini-model-gemini-a-weekly")).toEqual({
+        id: "gemini-model-gemini-a-weekly",
+        resetsAt: "2026-10-28T10:16:04.000Z",
+        windowDurationMins: 10080,
+      });
+      expect(byId.get("gemini-quota")).toEqual({
+        id: "gemini-quota",
+        resetsAt: "2026-10-21T15:16:04.000Z",
+        windowDurationMins: undefined,
+      });
     }).pipe(Effect.scoped, Effect.provide(Layer.mergeAll(NodeServices.layer, NodeCrypto.layer))),
   );
 
@@ -620,8 +708,20 @@ describe("Antigravity subscription limits", () => {
         },
       });
       const limits = yield* probe;
-      expect(limits.windows).toHaveLength(2);
+      // Family aggregate plus one per-model window for each of the three models.
+      expect(limits.windows).toHaveLength(5);
       expect(limits.windows.find((window) => window.id === "gemini-quota")?.usedPercent).toBe(40);
+      expect(
+        new Set(
+          limits.windows.filter((window) => window.modelIds !== undefined).map((window) => window.id),
+        ),
+      ).toEqual(
+        new Set([
+          "gemini-model-gemini-a-quota",
+          "gemini-model-gemini-b-quota",
+          "claude-model-claude-a-quota",
+        ]),
+      );
       expect(
         limits.windows.every(
           (window) => window.kind === "other" && window.windowDurationMins === undefined,
@@ -773,6 +873,90 @@ describe("Antigravity subscription limits", () => {
       decodeGoKeyringSecret(bytes(`go-keyring-encoded:${Buffer.from(value).toString("hex")}`)),
     ).toBe(value);
   });
+
+  it.effect("reads a CLI sign-in's real group quota and maps it to the named models", () =>
+    Effect.gen(function* () {
+      yield* TestClock.setTime(DateTime.toEpochMillis(DateTime.makeUnsafe("2026-11-22T08:55:00Z")));
+      const fs = yield* FileSystem.FileSystem;
+      const path = yield* Path.Path;
+      const setup = yield* fixture({
+        authMethod: "oauth-personal",
+        missingToken: true,
+        userId: "google-user-1",
+        codeAssistProject: "aicode-consumers",
+        summary: {
+          groups: [
+            {
+              displayName: "Gemini Models",
+              description: "Models within this group: Gemini 3.8 Flash",
+              buckets: [
+                {
+                  bucketId: "gemini-weekly",
+                  window: "weekly",
+                  remainingFraction: 0,
+                  description: "You have hit your weekly limit",
+                  resetTime: "2026-11-28T11:20:34Z",
+                },
+              ],
+            },
+            {
+              displayName: "Claude and GPT models",
+              description: "Models within this group: Claude Sonnet 4.6, Claude Opus 4.6",
+              buckets: [
+                {
+                  bucketId: "3p-weekly",
+                  window: "weekly",
+                  remainingFraction: 0.417379,
+                  resetTime: "2026-11-29T08:16:55Z",
+                },
+              ],
+            },
+          ],
+        },
+        models: {
+          models: {
+            "gemini-3.8-flash-high": {
+              displayName: "Gemini 3.8 Flash (High)",
+              modelProvider: "MODEL_PROVIDER_GOOGLE",
+              quotaInfo: { remainingFraction: 1 },
+            },
+            "gemini-2.5-pro": {
+              displayName: "Gemini 2.5 Pro",
+              modelProvider: "MODEL_PROVIDER_GOOGLE",
+              quotaInfo: { remainingFraction: 1 },
+            },
+            "claude-sonnet-4-6": {
+              displayName: "Claude Sonnet 4.6",
+              modelProvider: "MODEL_PROVIDER_ANTHROPIC",
+              quotaInfo: { remainingFraction: 1 },
+            },
+          },
+        },
+      });
+      // Real 1.5.x CLI sign-ins keep the access token here, not in the OS keyring.
+      yield* fs.writeFileString(
+        path.join(path.dirname(setup.tokenPath), "antigravity-oauth-token"),
+        JSON.stringify({
+          token: { access_token: "access-token", expiry: "2026-11-22T12:00:00Z" },
+          auth_method: "consumer",
+        }),
+      );
+      const { probe, requests } = setup;
+      const limits = yield* probe;
+      const byId = new Map(limits.windows.map((window) => [window.id, window]));
+      // The catalog's placeholder 1 must not override the group's real 0.
+      expect(byId.get("gemini-weekly")?.usedPercent).toBe(100);
+      expect(byId.get("gemini-weekly")?.modelIds).toContain("gemini-3.8-flash-high");
+      expect(byId.get("gemini-weekly")?.modelIds).not.toContain("gemini-2.5-pro");
+      expect(byId.get("3p-weekly")?.usedPercent).toBeCloseTo(58.26, 2);
+      expect(byId.get("3p-weekly")?.modelIds).toContain("claude-sonnet-4-6");
+      const summaryRequests = requests.filter((request) =>
+        request.url.endsWith(":retrieveUserQuotaSummary"),
+      );
+      expect(summaryRequests).toHaveLength(2);
+      expect(summaryRequests.every((request) => JSON.parse(request.body).project)).toBe(true);
+    }).pipe(Effect.scoped, Effect.provide(Layer.mergeAll(NodeServices.layer, NodeCrypto.layer))),
+  );
 
   it.effect("does not make network requests for API keys or missing sign-ins", () =>
     Effect.gen(function* () {

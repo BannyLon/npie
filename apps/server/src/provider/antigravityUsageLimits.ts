@@ -71,6 +71,7 @@ const Summary = Schema.Struct({
     Schema.Array(
       Schema.Struct({
         displayName: Schema.optional(Schema.String),
+        description: Schema.optional(Schema.String),
         buckets: Schema.optional(Schema.Array(Bucket)),
       }),
     ),
@@ -81,11 +82,16 @@ const Models = Schema.Struct({
   models: Schema.Record(
     Schema.String,
     Schema.Struct({
+      displayName: Schema.optional(Schema.String),
       modelProvider: Schema.optional(Schema.String),
       quotaInfo: Schema.optional(Quota),
       weeklyQuotaInfo: Schema.optional(Quota),
     }),
   ),
+});
+/** Consumer sign-ins keep their quota project here; omitting it makes the summary endpoint 403. */
+const CodeAssistProject = Schema.Struct({
+  cloudaicompanionProject: Schema.optional(Schema.NonEmptyString),
 });
 
 const decodeTokenFile = Schema.decodeEffect(Schema.fromJsonString(TokenFile));
@@ -94,6 +100,44 @@ const decodeTokenResponse = Schema.decodeUnknownEffect(TokenResponse);
 const decodeUserInfo = Schema.decodeUnknownEffect(UserInfo);
 const decodeSummary = Schema.decodeUnknownEffect(Summary);
 const decodeModels = Schema.decodeUnknownEffect(Models);
+const decodeCodeAssistProject = Schema.decodeUnknownEffect(CodeAssistProject);
+
+const normaliseQuotaName = (value: string) => value.toLowerCase().replace(/[^a-z0-9]+/g, "");
+
+/**
+ * A summary bucket meters a whole group, not one model. Attach the catalog ids named by the
+ * group so the picker can show that bucket on each row instead of the catalog's placeholder 100%.
+ */
+function summaryGroupModelIds(
+  group: typeof Summary.Type["groups"] extends ReadonlyArray<infer G> | undefined ? G : never,
+  models: typeof Models.Type | undefined,
+): string[] | undefined {
+  if (models === undefined) return undefined;
+  const text = [group.displayName, group.description].filter(Boolean).join(" ").toLowerCase();
+  // Model names contain periods ("3.8", "4.6"), so take the rest of the line, not up to a dot.
+  const named = (group.description?.match(/models within this group:\s*(.+)$/i)?.[1] ?? "")
+    .split(/[,，]|\s+and\s+/i)
+    .map((name) => normaliseQuotaName(name.trim()))
+    .filter((name) => name.length >= 4);
+  const ids = new Set<string>();
+  for (const [modelId, model] of Object.entries(models.models)) {
+    const bareId = modelId.replace(/^models\//, "");
+    const identity = `${normaliseQuotaName(bareId)} ${normaliseQuotaName(model.displayName ?? bareId)}`;
+    const namedMatch = named.some(
+      (name) => identity.includes(name) || name.includes(normaliseQuotaName(bareId)),
+    );
+    const familyMatch =
+      named.length === 0 &&
+      ((text.includes("gemini") && identity.includes("gemini")) ||
+        ((text.includes("claude") || text.includes("anthropic")) && identity.includes("claude")) ||
+        ((text.includes("gpt") || text.includes("openai")) && identity.includes("gpt")));
+    if (namedMatch || familyMatch) {
+      ids.add(modelId);
+      ids.add(bareId);
+    }
+  }
+  return ids.size > 0 ? [...ids] : undefined;
+}
 
 function iso(value: string | undefined): string | undefined {
   const parsed = value ? DateTime.make(value) : Option.none();
@@ -247,15 +291,26 @@ export const antigravityAccountFingerprint = (userInfo: unknown) =>
   decodeUserInfo(userInfo).pipe(Effect.flatMap((info) => sha256(`google-account\0${info.id}`)));
 
 /** Windows from a `retrieveUserQuotaSummary` answer requested at `requestedAt`. */
-export const antigravitySummaryWindows = (response: unknown, requestedAt: number) =>
-  decodeSummary(response).pipe(Effect.map((summary) => summaryWindows(summary, requestedAt)));
+export const antigravitySummaryWindows = (
+  response: unknown,
+  requestedAt: number,
+  models?: typeof Models.Type,
+) =>
+  decodeSummary(response).pipe(
+    Effect.map((summary) => summaryWindows(summary, requestedAt, models)),
+  );
 
-function summaryWindows(summary: typeof Summary.Type, requestedAt: number) {
+function summaryWindows(
+  summary: typeof Summary.Type,
+  requestedAt: number,
+  models?: typeof Models.Type,
+) {
   const windows = new Map<string, ServerProviderUsageWindow>();
   const groups = summary.groups?.some((group) => group.buckets?.length)
     ? summary.groups
     : [{ buckets: summary.buckets }];
   for (const group of groups ?? []) {
+    const modelIds = summaryGroupModelIds(group, models);
     for (const bucket of group.buckets ?? []) {
       if (bucket.disabled) continue;
       // Argon and Carbon are metered separately from the default Gemini buckets.
@@ -278,14 +333,21 @@ function summaryWindows(summary: typeof Summary.Type, requestedAt: number) {
         weekly ? "weekly" : session ? "session" : "other",
         windowDurationMins,
       );
-      if (window) windows.set(window.id, window);
+      if (window) windows.set(window.id, modelIds ? { ...window, modelIds } : window);
     }
   }
   return [...windows.values()];
 }
 
-/** Older accounts expose model quotas without a window length. Do not invent a reset cadence. */
-function modelWindows(models: typeof Models.Type) {
+/**
+ * Older accounts expose model quotas without a window length. Do not invent a reset cadence.
+ *
+ * Keeps both shapes: one family window per suffix for the existing aggregate UI, and one
+ * window per model id carrying `modelIds` so the model picker can show each model separately.
+ * The family window retains the "worst model wins" behaviour so an exhausted model still
+ * blocks the whole family when a caller asks about the family alone.
+ */
+export function antigravityModelWindows(models: typeof Models.Type) {
   const windows = new Map<string, ServerProviderUsageWindow>();
   for (const [modelId, model] of Object.entries(models.models)) {
     const family =
@@ -297,21 +359,38 @@ function modelWindows(models: typeof Models.Type) {
             ? "GPT"
             : undefined;
     if (!family) continue;
+    const displayId = modelId.replace(/^models\//, "");
     for (const [suffix, quota] of [
       ["quota", model.quotaInfo],
       ["weekly", model.weeklyQuotaInfo],
     ] as const) {
       if (!quota) continue;
-      const window = quotaWindow(
+      const kind = suffix === "weekly" ? "weekly" : "other";
+      const duration = suffix === "weekly" ? 7 * 24 * 60 : undefined;
+      const familyWindow = quotaWindow(
         `${family.toLowerCase()}-${suffix}`,
         `${family} · ${suffix === "weekly" ? "Weekly" : "Reported quota"}`,
         quota,
-        suffix === "weekly" ? "weekly" : "other",
-        suffix === "weekly" ? 7 * 24 * 60 : undefined,
+        kind,
+        duration,
       );
-      if (!window) continue;
-      const previous = windows.get(window.id);
-      if (!previous || window.usedPercent > previous.usedPercent) windows.set(window.id, window);
+      if (familyWindow) {
+        const previous = windows.get(familyWindow.id);
+        if (!previous || familyWindow.usedPercent > previous.usedPercent) {
+          windows.set(familyWindow.id, familyWindow);
+        }
+      }
+      // Id keeps the family prefix so legacy pool matching (gemini/claude/gpt) still works.
+      const perModelWindow = quotaWindow(
+        `${family.toLowerCase()}-model-${displayId}-${suffix}`,
+        `${displayId} · ${suffix === "weekly" ? "Weekly" : "Quota"}`,
+        quota,
+        kind,
+        duration,
+      );
+      if (perModelWindow) {
+        windows.set(perModelWindow.id, { ...perModelWindow, modelIds: [modelId, displayId] });
+      }
     }
   }
   return [...windows.values()];
@@ -432,6 +511,24 @@ export const makeAntigravityUsageProbe = Effect.fn("makeAntigravityUsageProbe")(
       }
     }
     const endpoints = ENDPOINTS[input.authMethod];
+    // A CLI sign-in has no acp_token.json, so no project id. The summary endpoint rejects a
+    // request without one (403 SUBSCRIPTION_REQUIRED); loadCodeAssist reports the project that
+    // the Antigravity CLI itself uses. Failure here is harmless: the other probes still run.
+    if (projectId === undefined) {
+      projectId = yield* request(
+        HttpClientRequest.post(`${endpoints[0]}/v1internal:loadCodeAssist`).pipe(
+          HttpClientRequest.setHeaders({
+            Authorization: `Bearer ${accessToken}`,
+            "User-Agent": antigravityUserAgent(platform, architecture),
+          }),
+          HttpClientRequest.bodyJsonUnsafe({}),
+        ),
+      ).pipe(
+        Effect.flatMap(decodeCodeAssistProject),
+        Effect.map((response) => response.cloudaicompanionProject),
+        Effect.orElseSucceed(() => undefined),
+      );
+    }
     // Merge endpoints because quota groups differ; the metered host's reading of a bucket wins.
     const fetchWindows = Effect.fn("AntigravityUsageProbe.fetchWindows")(function* <E>(
       operation: string,
@@ -467,12 +564,36 @@ export const makeAntigravityUsageProbe = Effect.fn("makeAntigravityUsageProbe")(
       }
       return [...windows.values()];
     });
-    const summary = yield* fetchWindows("retrieveUserQuotaSummary", antigravitySummaryWindows);
-    const windows = summary.length
-      ? summary
-      : yield* fetchWindows("fetchAvailableModels", (response) =>
-          decodeModels(response).pipe(Effect.map(modelWindows)),
-        );
+    // The raw catalog is needed to map a summary group's named models back to their ids.
+    const fetchCatalog = Effect.fn("AntigravityUsageProbe.fetchCatalog")(function* () {
+      const catalogs = yield* Effect.forEach(
+        endpoints,
+        (endpoint) =>
+          request(
+            HttpClientRequest.post(`${endpoint}/v1internal:fetchAvailableModels`).pipe(
+              HttpClientRequest.setHeaders({
+                Authorization: `Bearer ${accessToken}`,
+                "User-Agent": antigravityUserAgent(platform, architecture),
+              }),
+              HttpClientRequest.bodyJsonUnsafe(projectId ? { project: projectId } : {}),
+            ),
+          ).pipe(Effect.flatMap(decodeModels), Effect.orElseSucceed(() => undefined)),
+        { concurrency: "unbounded" },
+      );
+      return catalogs.find((catalog) => catalog !== undefined);
+    });
+    // Both endpoints are needed: the summary carries real group quotas, while the catalog
+    // carries per-model rows. Merge instead of falling back so the picker can show every model.
+    const catalog = yield* fetchCatalog();
+    const summary = yield* fetchWindows("retrieveUserQuotaSummary", (response, requestedAt) =>
+      antigravitySummaryWindows(response, requestedAt, catalog),
+    );
+    const models = catalog ? antigravityModelWindows(catalog) : [];
+    const merged = new Map<string, ServerProviderUsageWindow>();
+    for (const window of [...summary, ...models]) {
+      if (!merged.has(window.id)) merged.set(window.id, window);
+    }
+    const windows = [...merged.values()];
     if (windows.length === 0) {
       return makeUnavailableUsageLimits({
         checkedAt,

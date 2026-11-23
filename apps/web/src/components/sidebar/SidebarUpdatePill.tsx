@@ -8,11 +8,13 @@ import { flushSync } from "react-dom";
 import { settlePromise, squashAtomCommandFailure } from "@t3tools/client-runtime/state/runtime";
 import { isElectron } from "../../env";
 import { m } from "../../i18n/messages";
+import { useAppBaseName } from "~/useAppBrand";
 import { useMediaQuery } from "../../hooks/useMediaQuery";
 import { cn } from "../../lib/utils";
 import { ensureLocalApi } from "../../localApi";
 import { useDesktopUpdateState } from "../../state/desktopUpdate";
 import { usePrimaryManagedPolicy } from "../../state/managedPolicy";
+import { runCommunityReleaseCheck } from "../communityRelease";
 import { stackedThreadToast, toastManager } from "../ui/toast";
 import {
   canCheckForUpdate,
@@ -204,6 +206,7 @@ export function SidebarUpdatePill() {
 function SidebarUpdateControl() {
   const state = useDesktopUpdateState();
   const gt = useGT();
+  const appName = useAppBaseName();
   const messages = useMessages();
   // The desktop updates this machine, whose policy the primary environment reports.
   const updatesDenial = managedUpdatesDenial(usePrimaryManagedPolicy(), messages);
@@ -277,6 +280,10 @@ function SidebarUpdateControl() {
         ? isDesktopUpdateButtonDisabled(state)
         : !canCheckForUpdate(state);
   const isInteractionDisabled = disabled || isActionPending || isRunningEverything;
+  // Source builds disable upstream updates. Replace the misleading, unclickable refresh
+  // icon with a branded version capsule; keep the hover tooltip so the reason is discoverable.
+  const showVersionCapsule =
+    disabled && !showUpdateDetails && !showCheckIcon && !isActionPending && !runsEverything;
   const showReleaseNotesPopover =
     !isRunningEverything && shouldUseSidebarUpdateReleaseNotesPopover(showUpdateDetails, state);
 
@@ -342,30 +349,34 @@ function SidebarUpdateControl() {
       setIsCheckAnimationLatched(true);
       setCheckAnimationKey((key) => key + 1);
     }
-    const appCheck = bridge
-      .checkForUpdate()
-      .then((result) => {
-        if (result.checked) return;
-        toastManager.add(
-          stackedThreadToast({
-            type: "error",
-            title: gt("Could not check for updates"),
-            description:
-              updatesDenial ??
-              result.state.message ??
-              gt("Automatic updates are not available in this build."),
-          }),
-        );
-      })
-      .catch((error) => {
-        toastManager.add(
-          stackedThreadToast({
-            type: "error",
-            title: gt("Could not check for updates"),
-            description: thrownErrorMessage(error, m) ?? gt("Update check failed."),
-          }),
-        );
-      });
+    // A source build has no update feed; its only app-level check is the community releases.
+    const appCheck =
+      state.communityOnly === true
+        ? runCommunityReleaseCheck(bridge)
+        : bridge
+            .checkForUpdate()
+            .then((result) => {
+              if (result.checked) return;
+              toastManager.add(
+                stackedThreadToast({
+                  type: "error",
+                  title: gt("Could not check for updates"),
+                  description:
+                    updatesDenial ??
+                    result.state.message ??
+                    gt("Automatic updates are not available in this build."),
+                }),
+              );
+            })
+            .catch((error) => {
+              toastManager.add(
+                stackedThreadToast({
+                  type: "error",
+                  title: gt("Could not check for updates"),
+                  description: thrownErrorMessage(error, m) ?? gt("Update check failed."),
+                }),
+              );
+            });
     setProviderCheck("button");
     const providersChecked = checkProviderUpdates().finally(() => setProviderCheck(null));
     void Promise.allSettled([appCheck, providersChecked]).then(() => setIsActionPending(false));
@@ -410,6 +421,21 @@ function SidebarUpdateControl() {
     );
   };
 
+  // Source builds cannot check upstream updates. Use this slot for the product name
+  // instead of a dead refresh icon or a meaningless version capsule.
+  if (showVersionCapsule) {
+    return (
+      <SidebarMenuItem className="ml-auto flex min-w-0 shrink-0 items-center px-1">
+        <span
+          data-sidebar-brand-name
+          className="truncate text-[11px] font-medium tracking-wide text-sidebar-foreground/70"
+          title={appName}
+        >
+          {appName}
+        </span>
+      </SidebarMenuItem>
+    );
+  }
   if (!isElectron && !runsEverything && !isRunningEverything) return null;
 
   const statusIcon = (

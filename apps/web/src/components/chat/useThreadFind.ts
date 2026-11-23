@@ -8,10 +8,12 @@ import { useThreadProjection } from "~/state/entities";
 import { useEnvironmentQuery } from "~/state/query";
 import { useDebouncedValue } from "~/state/queries";
 import type { ThemeAppearance } from "~/themePalette";
+import { consumeSpotlightMatch, subscribeSpotlightMatch } from "./spotlightMatchBus";
 import { type ThreadFindMatch, type ThreadFindStart, stepThreadFindIndex } from "./threadFind";
 import {
   CLOSED_THREAD_FIND,
   closeThreadFind,
+  openThreadFindOnQuery,
   setThreadFindQuery,
   useThreadFindOpen,
   useThreadFindStore,
@@ -51,6 +53,25 @@ export function useThreadFind({
     useThreadFindStore.setState((previous) =>
       previous.threadKey === threadKey ? update(previous) : previous,
     );
+
+  // A Spotlight row asked for a match in this thread: open find on the word at
+  // the message it came from. Runs once on mount too, for a row picked before
+  // the thread was on screen.
+  const openSpotlightMatch = useEffectEvent(() => {
+    if (!enabled || !thread || threadKey === null) return;
+    const request = consumeSpotlightMatch(thread);
+    if (!request) return;
+    openThreadFindOnQuery(threadKey, {
+      query: request.query,
+      ...(request.start ? { start: request.start } : {}),
+    });
+  });
+  // oxlint-disable-next-line t3code/no-unreasoned-state-sync -- keeps the mounted thread listening for Spotlight picks until the thread changes
+  useEffect(() => {
+    if (!enabled || threadKey === null) return;
+    openSpotlightMatch();
+    return subscribeSpotlightMatch(openSpotlightMatch);
+  }, [threadKey, enabled]);
 
   const remote = useServerResults(
     isOpen ? thread : null,

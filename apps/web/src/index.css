@@ -1,6 +1,8 @@
 /* Clerk injects its component styles into the clerk layer (clerkAppearance.cssLayerName). */
 @layer theme, base, clerk, components, utilities;
 @import "tailwindcss";
+@import "./components/chat/npieComposerV9.css";
+@import "./themes/apple.css";
 
 @custom-variant dark (&:is(.dark, .dark *));
 @custom-variant light (&:not(.dark, .dark *));
@@ -227,6 +229,7 @@ html[data-mobile-composer-route-transition="true"]::view-transition-old(t3-mobil
      compositor updates discrete frames instead of every vsync. */
   --animate-status-pulse: status-pulse 2s infinite;
   --animate-status-ping: status-ping 2s infinite;
+  --animate-approval-glow: approval-glow 1.8s ease-in-out infinite;
   /* Stash pulses hold a highlight for 1.2s; the row then eases back over 200ms, the count snaps.
      The row alternates two identical keyframes so each stash restarts it without a remount. */
   --animate-stash-pulse-row: stash-pulse-row 1400ms;
@@ -384,6 +387,19 @@ html[data-mobile-composer-route-transition="true"]::view-transition-old(t3-mobil
     100% {
       opacity: 0;
       scale: 2;
+    }
+  }
+  @keyframes approval-glow {
+    0%,
+    100% {
+      box-shadow:
+        0 0 0 1px color-mix(in srgb, var(--warning) 28%, transparent),
+        0 0 0 0 color-mix(in srgb, var(--warning) 22%, transparent);
+    }
+    50% {
+      box-shadow:
+        0 0 0 1px color-mix(in srgb, var(--warning) 55%, transparent),
+        0 0 18px 3px color-mix(in srgb, var(--warning) 28%, transparent);
     }
   }
 }
@@ -2712,4 +2728,20 @@ code {
 
 .messages-timeline-scroll:focus-visible {
   outline: none;
+}
+
+/* Welcome productivity cards (T3 Npie) */
+.welcome-boost-tile {
+  transition: transform 0.2s cubic-bezier(0.3, 0.7, 0.2, 1);
+}
+.welcome-boost-tile:hover {
+  transform: translateY(-2px);
+}
+[data-theme-id="apple"] .welcome-boost-tile {
+  box-shadow: var(--apple-card-shadow);
+}
+@media (prefers-reduced-motion: reduce) {
+  .welcome-boost-tile {
+    transition: none;
+  }
 }

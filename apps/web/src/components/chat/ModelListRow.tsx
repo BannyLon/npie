@@ -11,6 +11,60 @@ import { Tooltip, TooltipPopup, TooltipTrigger } from "../ui/tooltip";
 import { cn } from "~/lib/utils";
 import { modelPickerModelKey } from "./modelPickerKeys";
 import { ProviderInstanceIcon } from "./ProviderInstanceIcon";
+import { SpotlightHighlight } from "./SpotlightHighlight";
+import type { ModelPickerQuota } from "./useModelPickerQuotas";
+
+function ModelQuotaBadge({ quota }: { quota: ModelPickerQuota }) {
+  const gt = useGT();
+  const remaining = Math.max(0, Math.min(100, Math.round(quota.remainingPercent)));
+  const critical = remaining < 20;
+  const low = remaining < 40;
+  const tone = critical
+    ? "border-rose-500/45 bg-rose-500/12 text-rose-600 dark:text-rose-400"
+    : low
+      ? "border-amber-500/40 bg-amber-500/10 text-amber-700 dark:text-amber-400"
+      : "border-border/70 bg-muted/60 text-muted-foreground";
+  const fill = critical ? "bg-rose-500" : low ? "bg-amber-500" : "bg-emerald-500/85";
+  const reset = quota.resetsAt ? new Date(quota.resetsAt).toLocaleString() : null;
+
+  return (
+    <Tooltip>
+      <TooltipTrigger
+        render={
+          <span
+            className={cn(
+              "inline-flex shrink-0 items-center gap-1 rounded-full border px-1 py-px text-3xs leading-none tabular-nums",
+              tone,
+              critical && "motion-safe:animate-status-pulse",
+            )}
+            aria-label={gt("{percent}% remaining", { percent: remaining })}
+          >
+            <span className="relative block h-1 w-5 overflow-hidden rounded-full bg-muted-foreground/25">
+              <span
+                className={cn("absolute inset-y-0 left-0 rounded-full transition-[width]", fill)}
+                style={{ width: `${remaining}%` }}
+              />
+            </span>
+            {remaining}%
+          </span>
+        }
+      />
+      <TooltipPopup side="top" align="center">
+        <span className="block text-xs">
+          {gt("{percent}% remaining · {label}", {
+            percent: remaining,
+            label: quota.windowLabel,
+          })}
+        </span>
+        {reset ? (
+          <span className="mt-0.5 block text-3xs text-muted-foreground">
+            {gt("Resets {when}", { when: reset })}
+          </span>
+        ) : null}
+      </TooltipPopup>
+    </Tooltip>
+  );
+}
 
 export const ModelListRow = memo(function ModelListRow(props: {
   index: number;
@@ -31,8 +85,14 @@ export const ModelListRow = memo(function ModelListRow(props: {
   showInstanceBadge: boolean;
   showNewBadge?: boolean;
   unavailable?: boolean;
+  /** This model's own remaining quota; absent when the provider reports no per-model data. */
+  quota?: ModelPickerQuota | undefined;
+  /** Earned speed/price tag ("Ultrafast", "Low-cost", "Fast & Low-cost"); shown beside the quota capsule. */
+  modelTagLabel?: string | null;
   jumpLabel?: string | null;
   disabledReason?: string | null;
+  /** V9 Spotlight：模型搜索时对命中字符做模糊高亮。 */
+  highlightQuery?: string | undefined;
   onToggleFavorite: (instanceId: ProviderInstanceId, slug: string) => void;
 }) {
   const gt = useGT();
@@ -77,11 +137,27 @@ export const ModelListRow = memo(function ModelListRow(props: {
             name.title = name.scrollWidth > name.clientWidth ? getDisplayModelName(model) : "";
           }}
         >
-          {getDisplayModelName(model)}
+          {props.highlightQuery ? (
+            <SpotlightHighlight
+              text={getDisplayModelName(model)}
+              query={props.highlightQuery}
+            />
+          ) : (
+            getDisplayModelName(model)
+          )}
           {/* The logo is decorative, so name the provider for screen readers. */}
           <span className="sr-only">, {props.providerDisplayName}</span>
         </div>
         {props.isSelected ? <CheckIcon className="size-3.5 shrink-0" aria-hidden="true" /> : null}
+        {props.quota ? <ModelQuotaBadge quota={props.quota} /> : null}
+        {props.modelTagLabel ? (
+          <span
+            className="shrink-0 rounded border border-emerald-500/40 bg-emerald-500/10 px-1 py-px text-3xs font-medium leading-none text-emerald-700 dark:text-emerald-400"
+            title={props.modelTagLabel}
+          >
+            {props.modelTagLabel}
+          </span>
+        ) : null}
         {props.subProvider ? (
           <span className="min-w-0 shrink truncate text-xs text-muted-foreground/70">
             {props.subProvider}

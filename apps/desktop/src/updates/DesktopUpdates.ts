@@ -10,6 +10,7 @@ import {
   type DesktopUpdateState,
 } from "@t3tools/contracts";
 import { errorTag } from "@t3tools/shared/observability";
+import { msg } from "gt-i18n";
 import * as Cause from "effect/Cause";
 import * as Context from "effect/Context";
 import * as DateTime from "effect/DateTime";
@@ -35,6 +36,7 @@ import * as DesktopObservability from "../app/DesktopObservability.ts";
 import * as DesktopState from "../app/DesktopState.ts";
 import * as ElectronUpdater from "../electron/ElectronUpdater.ts";
 import * as ElectronWindow from "../electron/ElectronWindow.ts";
+import { m } from "../i18n/messages.ts";
 import * as IpcChannels from "../ipc/channels.ts";
 import * as DesktopAppSettings from "../settings/DesktopAppSettings.ts";
 import * as DesktopSshEnvironment from "../ssh/DesktopSshEnvironment.ts";
@@ -287,6 +289,21 @@ export function describeUpdateErrorCause(cause: unknown): string {
   }
 }
 
+/**
+ * True when the update feed baked into the app (app-update.yml) names the upstream T3 Code
+ * project. T3 嗯哌 (Npie) is built from source with local changes, so an upstream feed must be
+ * ignored: auto-updating would overwrite this fork with an official build.
+ */
+export function updateFeedPointsUpstream(feed: Readonly<Record<string, string>>): boolean {
+  const owner = feed.owner?.trim().toLowerCase();
+  const url = feed.url?.trim().toLowerCase() ?? "";
+  return (
+    owner === "pingdotgg" ||
+    /github\.com\/pingdotgg\//.test(url) ||
+    /^https?:\/\/([^/]*\.)?t3\.codes(\/|$)/.test(url)
+  );
+}
+
 function parseAppUpdateYml(raw: string): Effect.Effect<Option.Option<AppUpdateYmlConfig>> {
   const entries: Record<string, string> = {};
   for (const line of raw.split("\n")) {
@@ -356,7 +373,7 @@ function getAutoUpdateDisabledReason(args: {
     return args.policy.message ?? "Updates are turned off on this machine.";
   }
   if (!args.hasUpdateFeedConfig) {
-    return "Automatic updates are not available because no update feed is configured.";
+    return "This build has no update feed, so nothing installs automatically. Check the community GitHub releases instead.";
   }
   if (args.isDevelopment || !args.isPackaged) {
     return "Automatic updates are only available in packaged production builds.";
@@ -482,6 +499,31 @@ export const make = Effect.gen(function* () {
   );
 
   const resolveDisabledReason = Effect.gen(function* () {
+    const customBuild = yield* fileSystem
+      .exists(environment.path.join(environment.resourcesPath, "npie-build.json"))
+      .pipe(Effect.orElseSucceed(() => false));
+    if (customBuild)
+      return Option.some(
+        m(
+          msg(
+            "This build is compiled from source, so automatic updates are disabled. Update manually.",
+          ),
+        ),
+      );
+    const bakedFeed = Option.getOrUndefined(yield* Ref.get(appUpdateYmlConfigRef));
+    if (
+      bakedFeed !== undefined &&
+      !mockUpdates &&
+      policy.feedUrl === undefined &&
+      updateFeedPointsUpstream(bakedFeed)
+    )
+      return Option.some(
+        m(
+          msg(
+            "This build points at the upstream T3 Code update feed. Automatic updates are off so an official build never overwrites T3 Npie. Download new versions manually.",
+          ),
+        ),
+      );
     const hasFeedConfig = yield* hasUpdateFeedConfig;
     return Option.fromNullishOr(
       getAutoUpdateDisabledReason({
@@ -831,10 +873,17 @@ export const make = Effect.gen(function* () {
     ),
   );
 
-  const baseUpdateState = (channel: DesktopUpdateChannel, disabledReason: Option.Option<string>) =>
-    Ref.get(notAppliedVersionRef).pipe(
-      Effect.map((notAppliedVersion) => ({
+  const baseUpdateState = Effect.fn("desktop.updates.baseUpdateState")(function* (
+    channel: DesktopUpdateChannel,
+    disabledReason: Option.Option<string>,
+  ) {
+      const notAppliedVersion = yield* Ref.get(notAppliedVersionRef);
+      // No feed means no build of this fork can ever install itself; the renderer still offers the
+      // community GitHub-release check, so the state says so instead of leaving a dead end.
+      const communityOnly = Option.isSome(disabledReason) && !(yield* hasUpdateFeedConfig);
+      return {
         ...createBaseUpdateState(channel, disabledReason, environment),
+        ...(communityOnly ? { communityOnly: true as const } : {}),
         // Callers fall back to the channel's reason only when nothing else turns updates off.
         ...(Option.isSome(disabledReason) &&
         disabledReason.value === Option.getOrUndefined(channelBlockedReason(channel))
@@ -844,8 +893,8 @@ export const make = Effect.gen(function* () {
           onNone: () => ({}),
           onSome: (version) => ({ notAppliedVersion: version }),
         }),
-      })),
-    );
+      };
+  });
 
   const resetInstallAction = Effect.all(
     [

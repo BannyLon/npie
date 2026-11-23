@@ -9,6 +9,17 @@ import {
   type UsageTokenTotals,
 } from "@t3tools/contracts";
 
+
+export {
+  MIN_THROUGHPUT_MODEL_MS,
+  TURN_TOOL_ITEM_TYPES,
+  computeTurnModelDuration,
+  evaluateThroughputTurn,
+  unionIntervalLength,
+  type ThroughputTurnCandidate,
+  type TurnModelDuration,
+} from "./turnModelDuration.ts";
+
 export interface EnvironmentUsage {
   readonly environmentId: EnvironmentId;
   readonly label: string;
@@ -86,6 +97,34 @@ export interface UsageContractMismatch {
   readonly contractVersion: number;
 }
 
+export interface ThroughputTotals {
+  readonly outputTokens: number;
+  readonly modelMs: number;
+  readonly turns: number;
+  /** Output tokens per second (`outputTokens / (modelMs / 1000)`), or null when `modelMs <= 0`. */
+  readonly tokensPerSecond: number | null;
+}
+
+export interface ProviderThroughputTotals extends ThroughputTotals {
+  readonly provider: UsageProviderKind;
+}
+
+export interface ModelThroughputTotals extends ThroughputTotals {
+  readonly provider: UsageProviderKind;
+  readonly model: string;
+}
+
+export interface MergedThroughput {
+  readonly total: ThroughputTotals;
+  readonly byProvider: readonly ProviderThroughputTotals[];
+  readonly byModel: readonly ModelThroughputTotals[];
+}
+
+export function computeTokensPerSecond(outputTokens: number, modelMs: number): number | null {
+  if (!Number.isFinite(outputTokens) || !Number.isFinite(modelMs) || modelMs <= 0) return null;
+  return outputTokens / (modelMs / 1000);
+}
+
 export interface MergedUsage {
   readonly costUsd: number;
   readonly uncachedInputTokens: number;
@@ -103,6 +142,8 @@ export interface MergedUsage {
   readonly costQuality: CostQuality;
   readonly categoryCost: CategoryCost;
   readonly speedCost: SpeedCost;
+  readonly throughput: MergedThroughput;
+  readonly modelUnitPrices: Readonly<Record<string, number>>;
   readonly duplicateSources: readonly string[];
   readonly contributingEnvironments: readonly EnvironmentId[];
   readonly contractMismatches: readonly UsageContractMismatch[];
@@ -323,6 +364,12 @@ const EMPTY_MERGED: MergedUsage = {
   },
   categoryCost: { input: 0, cacheRead: 0, cacheWrite: 0, output: 0, unsplit: 0 },
   speedCost: { standard: 0, fast: 0, ultrafast: 0, premium: 0 },
+  throughput: {
+    total: { outputTokens: 0, modelMs: 0, turns: 0, tokensPerSecond: null },
+    byProvider: [],
+    byModel: [],
+  },
+  modelUnitPrices: {},
   duplicateSources: [],
   contributingEnvironments: [],
   contractMismatches: [],
@@ -410,8 +457,65 @@ export function mergeUsage(
     }
   >();
   const contributingEnvironments: EnvironmentId[] = [];
+  let throughputOutputTokens = 0;
+  let throughputModelMs = 0;
+  let throughputTurns = 0;
+  const providerThroughputAccumulator = new Map<
+    UsageProviderKind,
+    { outputTokens: number; modelMs: number; turns: number }
+  >();
+  const modelThroughputAccumulator = new Map<
+    string,
+    { provider: UsageProviderKind; model: string; outputTokens: number; modelMs: number; turns: number }
+  >();
+  const modelUnitPrices: Record<string, number> = {};
+  const orderedByReadAt = [...current].sort(
+    (a, b) =>
+      (Date.parse(b.summary.readAt) || 0) - (Date.parse(a.summary.readAt) || 0) ||
+      a.environmentId.localeCompare(b.environmentId),
+  );
+  for (const environment of orderedByReadAt) {
+    const prices = environment.summary.pricing.modelUnitPrices;
+    if (prices === undefined) continue;
+    for (const [modelKey, price] of Object.entries(prices)) {
+      if (!Object.hasOwn(modelUnitPrices, modelKey) && Number.isFinite(price) && price >= 0) {
+        modelUnitPrices[modelKey] = price;
+      }
+    }
+  }
 
   for (const environment of current) {
+    if (environment.summary.throughput !== undefined) {
+      for (const row of environment.summary.throughput) {
+        if (row.modelMs <= 0 || row.turns <= 0) continue;
+        throughputOutputTokens += row.outputTokens;
+        throughputModelMs += row.modelMs;
+        throughputTurns += row.turns;
+
+        const providerRow = providerThroughputAccumulator.get(row.provider) ?? {
+          outputTokens: 0,
+          modelMs: 0,
+          turns: 0,
+        };
+        providerRow.outputTokens += row.outputTokens;
+        providerRow.modelMs += row.modelMs;
+        providerRow.turns += row.turns;
+        providerThroughputAccumulator.set(row.provider, providerRow);
+
+        const modelKey = `${row.provider}\u0000${row.model}`;
+        const modelRow = modelThroughputAccumulator.get(modelKey) ?? {
+          provider: row.provider,
+          model: row.model,
+          outputTokens: 0,
+          modelMs: 0,
+          turns: 0,
+        };
+        modelRow.outputTokens += row.outputTokens;
+        modelRow.modelMs += row.modelMs;
+        modelRow.turns += row.turns;
+        modelThroughputAccumulator.set(modelKey, modelRow);
+      }
+    }
     const { buckets, sessionsByProvider } = ownedContribution(
       environment,
       ownerScanByFingerprint,
@@ -615,6 +719,34 @@ export function mergeUsage(
       ...speedCost,
       standard: Math.max(0, costUsd - speedCost.fast - speedCost.ultrafast),
     },
+    throughput: {
+      total: {
+        outputTokens: throughputOutputTokens,
+        modelMs: throughputModelMs,
+        turns: throughputTurns,
+        tokensPerSecond: computeTokensPerSecond(throughputOutputTokens, throughputModelMs),
+      },
+      byProvider: [...providerThroughputAccumulator.entries()]
+        .map(([provider, totals]): ProviderThroughputTotals => ({
+          provider,
+          outputTokens: totals.outputTokens,
+          modelMs: totals.modelMs,
+          turns: totals.turns,
+          tokensPerSecond: computeTokensPerSecond(totals.outputTokens, totals.modelMs),
+        }))
+        .sort((a, b) => (b.tokensPerSecond ?? -1) - (a.tokensPerSecond ?? -1)),
+      byModel: [...modelThroughputAccumulator.values()]
+        .map((totals): ModelThroughputTotals => ({
+          provider: totals.provider,
+          model: totals.model,
+          outputTokens: totals.outputTokens,
+          modelMs: totals.modelMs,
+          turns: totals.turns,
+          tokensPerSecond: computeTokensPerSecond(totals.outputTokens, totals.modelMs),
+        }))
+        .sort((a, b) => (b.tokensPerSecond ?? -1) - (a.tokensPerSecond ?? -1)),
+    },
+    modelUnitPrices,
     duplicateSources: duplicates,
     contributingEnvironments,
     contractMismatches,

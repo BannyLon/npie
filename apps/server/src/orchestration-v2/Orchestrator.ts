@@ -1,3 +1,5 @@
+import { providerFallbackCandidates, providerFallbackModelSelection } from "./providerFallback.ts";
+
 import type {
   OrchestrationV2ThreadLinkMetadata,
   GuestShareId,
@@ -7296,6 +7298,7 @@ const makeOrchestrator = Effect.fn("orchestrationV2.Orchestrator.layer")(functio
       command.idleCompaction === undefined
         ? {
             keepRunIds: [
+              command.providerFallbackOfRunId,
               command.manualContinuationOfRunId,
               command.restartContinuationOfRunId,
               command.usageLimitContinuationOfRunId,
@@ -7309,6 +7312,39 @@ const makeOrchestrator = Effect.fn("orchestrationV2.Orchestrator.layer")(functio
           }
         : undefined,
     );
+    if (command.providerFallbackOfRunId !== undefined) {
+      const source = projection.runs.find((run) => run.id === command.providerFallbackOfRunId);
+      const settings = yield* serverSettings.getSettings.pipe(mapDispatchError(command));
+      if (
+        source === undefined ||
+        source.status !== "failed" ||
+        latestExecutedRun(projection.runs)?.id !== source.id ||
+        latestRootProviderFailure(source, projection.turnItems)?.class !== "usage_limit" ||
+        projection.thread.providerInstanceId !== source.providerInstanceId ||
+        !modelSelectionsEqual(projection.thread.modelSelection, source.modelSelection) ||
+        projection.thread.archivedAt !== null ||
+        projection.thread.deletedAt !== null ||
+        projection.thread.settledOverride === "settled" ||
+        projection.runtimeRequests.some((request) => request.status === "pending") ||
+        projection.runs.some(isActiveRun) ||
+        command.dispatchMode.type !== "start_immediately" ||
+        command.modelSelection === undefined ||
+        !resolveProjectProviderInstanceEnabled(
+          settings,
+          projection.thread.projectId,
+          command.modelSelection.instanceId,
+        ) ||
+        !providerFallbackCandidates(settings, source, projection.runs).includes(
+          command.modelSelection.instanceId,
+        ) ||
+        (yield* stopReachedRun(command, command.threadId, source.id))
+      )
+        return yield* new OrchestratorDispatchError({
+          commandId: command.commandId,
+          commandType: command.type,
+          cause: "This run is no longer eligible for automatic provider fallback.",
+        });
+    }
     if (command.steerFollowUpOfRunId !== undefined) {
       const source = projection.runs.find((run) => run.id === command.steerFollowUpOfRunId);
       if (
@@ -7506,9 +7542,9 @@ const makeOrchestrator = Effect.fn("orchestrationV2.Orchestrator.layer")(functio
 
     // A run the thread queues for itself continues the task of the run that sent it.
     const continuedTaskId = projection.runs.find((run) =>
-      command.restartContinuationOfRunId === undefined
+      (command.restartContinuationOfRunId ?? command.providerFallbackOfRunId) === undefined
         ? command.senderThreadId === command.threadId && isActiveRun(run)
-        : run.id === command.restartContinuationOfRunId,
+        : run.id === (command.restartContinuationOfRunId ?? command.providerFallbackOfRunId),
     )?.delegatedTaskId;
 
     if (projection.thread.settledOverride !== null) {
@@ -9555,6 +9591,9 @@ const makeOrchestrator = Effect.fn("orchestrationV2.Orchestrator.layer")(functio
         mergeBackHandoff?.id ??
         legacyImportRecoveryHandoff?.id ??
         null,
+      ...(command.providerFallbackOfRunId === undefined
+        ? {}
+        : { providerFallbackOfRunId: command.providerFallbackOfRunId }),
       ...(command.sourcePlanRef === undefined ? {} : { sourcePlanRef: command.sourcePlanRef }),
       ...(command.restartContinuationOfRunId === undefined
         ? {}
@@ -9950,6 +9989,37 @@ const makeOrchestrator = Effect.fn("orchestrationV2.Orchestrator.layer")(functio
       occurredAt: now,
       payload: checkpointScope,
     });
+    if (command.providerFallbackOfRunId !== undefined) {
+      const source = projection.runs.find((run) => run.id === command.providerFallbackOfRunId)!;
+      const settings = yield* serverSettings.getSettings.pipe(mapDispatchError(command));
+      const label = (id: ProviderInstanceId) => settings.providerInstances[id]?.displayName ?? id;
+      yield* emitEvent({
+        type: "turn-item.updated",
+        threadId: command.threadId,
+        runId,
+        nodeId: rootNodeId,
+        providerInstanceId: modelSelection.instanceId,
+        occurredAt: now,
+        payload: {
+          id: TurnItemId.make(`turn-item:provider-fallback:${runId}`),
+          threadId: command.threadId,
+          runId,
+          nodeId: rootNodeId,
+          providerThreadId: providerThread.id,
+          providerTurnId: null,
+          nativeItemRef: null,
+          parentItemId: null,
+          ordinal: ordinal * 100 - 2,
+          status: "completed",
+          title: null,
+          startedAt: now,
+          completedAt: now,
+          updatedAt: now,
+          type: "system_notice",
+          message: `${label(source.providerInstanceId)} quota exhausted or rate limited; switched to ${label(modelSelection.instanceId)}`,
+        },
+      });
+    }
     if (handoffTurnItem !== null) {
       yield* emitEvent({
         type: "turn-item.updated",
@@ -16889,6 +16959,73 @@ const makeOrchestrator = Effect.fn("orchestrationV2.Orchestrator.layer")(functio
       : dispatch;
   });
 
+  const startProviderFallback = Effect.fn("Orchestrator.startProviderFallback")(function* (
+    threadId: ThreadId,
+    sourceRunId: RunId,
+  ) {
+    const settings = yield* serverSettings.getSettings;
+    if (!settings.providerFallbackEnabled) return false;
+    const projection = yield* readCommandProjection(threadId);
+    const source = projection.runs.find((run) => run.id === sourceRunId);
+    if (
+      source?.status !== "failed" ||
+      latestExecutedRun(projection.runs)?.id !== source.id ||
+      latestRootProviderFailure(source, projection.turnItems)?.class !== "usage_limit" ||
+      projection.thread.providerInstanceId !== source.providerInstanceId ||
+      !modelSelectionsEqual(projection.thread.modelSelection, source.modelSelection) ||
+      projection.thread.archivedAt !== null ||
+      projection.thread.deletedAt !== null ||
+      projection.thread.settledOverride === "settled" ||
+      projection.runtimeRequests.some((request) => request.status === "pending") ||
+      projection.runs.some(isActiveRun)
+    )
+      return false;
+    const message = projection.messages.find((message) => message.id === source.userMessageId);
+    if (
+      message === undefined ||
+      message.notification !== undefined ||
+      message.idleCompaction !== undefined
+    )
+      return false;
+    const sourceAdapter = yield* providerAdapters.get(source.providerInstanceId);
+    for (const instanceId of providerFallbackCandidates(settings, source, projection.runs)) {
+      if (!resolveProjectProviderInstanceEnabled(settings, projection.thread.projectId, instanceId))
+        continue;
+      const metadata =
+        providerAdapters.getMetadata === undefined
+          ? undefined
+          : yield* providerAdapters
+              .getMetadata(instanceId)
+              .pipe(Effect.orElseSucceed(() => undefined));
+      if (metadata?.enabled === false) continue;
+      const adapter = yield* providerAdapters.get(instanceId).pipe(Effect.option);
+      if (Option.isNone(adapter)) continue;
+      const modelSelection = providerFallbackModelSelection(
+        instanceId,
+        source.modelSelection,
+        sourceAdapter.driver === adapter.value.driver,
+        metadata?.models,
+      );
+      if (modelSelection === null) continue;
+      const result = yield* dispatchWithReceiptEffect({
+        type: "message.dispatch",
+        commandId: CommandId.make(`command:provider-fallback:${source.id}`),
+        threadId,
+        messageId: MessageId.make(`message:provider-fallback:${source.id}`),
+        providerFallbackOfRunId: source.id,
+        modelSelection,
+        text: message.text,
+        ...(message.context === undefined ? {} : { context: message.context }),
+        attachments: message.attachments,
+        createdBy: message.createdBy,
+        creationSource: "server",
+        dispatchMode: { type: "start_immediately" },
+      });
+      return result.storedEvents.some((stored) => stored.event.type === "run.created");
+    }
+    return false;
+  });
+
   const parentTaskSyncRetries = yield* FiberSet.make();
   const syncDelegatedParentTask = Effect.fn("Orchestrator.syncDelegatedParentTask")(function* (
     childThreadId: ThreadId,
@@ -16945,6 +17082,20 @@ const makeOrchestrator = Effect.fn("orchestrationV2.Orchestrator.layer")(functio
       if (stored.event.type !== "run.updated") return;
       const threadId = stored.event.threadId;
       const run = stored.event.payload;
+      if (run.status === "failed") {
+        const started = yield* threadDispatch
+          .withLock(threadId, startProviderFallback(threadId, run.id))
+          .pipe(
+            Effect.catchCause((cause) =>
+              Effect.logWarning("Failed to start quota fallback", {
+                threadId,
+                runId: run.id,
+                cause,
+              }).pipe(Effect.as(false)),
+            ),
+          );
+        if (started) return;
+      }
       // Take parent and child locks sequentially, never nested: delegation holds the parent
       // while writing child events, so nesting parent inside child would invert the order.
       // The keyed semaphores are neither reentrant nor deadlock-aware.

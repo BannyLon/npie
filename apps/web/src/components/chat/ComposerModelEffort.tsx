@@ -14,6 +14,11 @@ import { type KeyboardEvent, type ReactNode, use, useRef, useState } from "react
 import { m, type MessageResolver } from "~/i18n/messages";
 import { cn } from "~/lib/utils";
 import {
+  NpieCosmicEffortSlider,
+  type CosmicEffortOption,
+} from "./NpieCosmicEffortSlider";
+import { NpiePermissionSegments } from "./NpiePermissionSegments";
+import {
   Menu,
   MenuPopup,
   MenuRadioGroup,
@@ -26,7 +31,7 @@ import { Tooltip, TooltipPopup, TooltipTrigger } from "../ui/tooltip";
 import type { ComposerControlSize } from "./ComposerControl";
 import { ComposerPermissionsSection, type RuntimeModeOption } from "./ComposerFooterControls";
 import { composerFloatingLayerProps, focusCheckedPermission } from "./composerEventScope";
-import { EffortGlyph, FastBolt, resolveEffortGlyph } from "./EffortGlyph";
+import { effortTier, EffortGlyph, FastBolt, resolveEffortGlyph } from "./EffortGlyph";
 import { DockedPickerContext } from "./ProviderModelPicker";
 import {
   getTraitsSectionVisibility,
@@ -158,6 +163,13 @@ export function describeComposerEffort(
           size === "sm" && "-ms-0.5",
         )}
       >
+        {glyph ? (
+          <span
+            aria-hidden="true"
+            data-effort-dot
+            data-tier={effortTier(glyph.filled, glyph.count, glyph.special)}
+          />
+        ) : null}
         {word ? (
           <span data-composer-control-label className="max-w-24 truncate">
             {word}
@@ -356,25 +368,80 @@ function EffortRows(props: { control: ColumnControl; traits: TraitsSelection; lo
   const choices = selectableProviderOptionChoices(control.descriptor);
   // An "Ultrathink:" prefix selects a level the column does not offer.
   const shown = choices.some((option) => option.id === value);
+  // V9：两档及以上用弹性滑块，档位 radio 作为滑块下方的刻度尺保留键盘可用性。
+  const asSlider = choices.length >= 2;
+  const sliderOptions: ReadonlyArray<CosmicEffortOption> = choices.map((option) => ({
+    id: option.id,
+    label: option.label,
+    description: typeof option.description === "string" ? option.description : undefined,
+    isDefault: option.isDefault,
+  }));
   return (
-    <div role="radiogroup" aria-label={descriptor.label} className="flex flex-col gap-0.5">
+    <div
+      role={asSlider ? undefined : "radiogroup"}
+      aria-label={asSlider ? undefined : descriptor.label}
+      className="flex flex-col gap-0.5"
+    >
       {locked ? (
         <div className="px-2 pb-1.5 text-muted-foreground/80 text-xs">
           {messages(ULTRATHINK_IN_BODY_NOTE)}
         </div>
       ) : null}
-      {choices.map((option, index) => (
-        <ColumnRow
-          key={option.id}
-          label={option.label}
-          selected={option.id === value}
-          tabStop={shown ? option.id === value : index === 0}
-          description={option.description}
-          isDefault={option.isDefault}
+      {asSlider ? (
+        <NpieCosmicEffortSlider
+          label={descriptor.label}
+          options={sliderOptions}
+          value={value}
           disabled={locked}
-          onPick={() => traits.changeSelect(control.descriptor, option.id)}
-        />
-      ))}
+          onChange={(nextId) => traits.changeSelect(control.descriptor, nextId)}
+        >
+          <div role="radiogroup" aria-label={descriptor.label} data-cosmic-tier-scale>
+            {choices.map((option, index) => {
+              const selected = option.id === value;
+              return (
+                <button
+                  key={option.id}
+                  type="button"
+                  role="radio"
+                  aria-checked={selected}
+                  disabled={locked}
+                  data-effort-row
+                  data-effort-level
+                  tabIndex={shown ? (selected ? 0 : -1) : index === 0 ? 0 : -1}
+                  onClick={() => traits.changeSelect(control.descriptor, option.id)}
+                  onKeyDown={(event) => {
+                    if (event.key !== "ArrowRight" && event.key !== "ArrowLeft") return;
+                    const step = event.key === "ArrowRight" ? 1 : -1;
+                    const next = choices[index + step];
+                    if (!next) return;
+                    event.preventDefault();
+                    event.stopPropagation();
+                    traits.changeSelect(control.descriptor, next.id);
+                    const sibling =
+                      step > 0 ? event.currentTarget.nextElementSibling : event.currentTarget.previousElementSibling;
+                    (sibling as HTMLElement | null)?.focus();
+                  }}
+                >
+                  {option.label}
+                </button>
+              );
+            })}
+          </div>
+        </NpieCosmicEffortSlider>
+      ) : (
+        choices.map((option, index) => (
+          <ColumnRow
+            key={option.id}
+            label={option.label}
+            selected={option.id === value}
+            tabStop={shown ? option.id === value : index === 0}
+            description={option.description}
+            isDefault={option.isDefault}
+            disabled={locked}
+            onPick={() => traits.changeSelect(control.descriptor, option.id)}
+          />
+        ))
+      )}
     </div>
   );
 }
@@ -726,14 +793,20 @@ export function ComposerPickerFooter(props: {
   onRuntimeModeChange: (mode: RuntimeMode) => void;
 }) {
   return (
-    <div className="flex flex-wrap items-center gap-2 border-t border-border/70 bg-muted/40 px-3 py-2">
-      {props.traits ? <SpeedControl traits={props.traits} /> : null}
-      {props.traits ? <UltracodeControl traits={props.traits} /> : null}
-      <PermissionsMenu
-        runtimeMode={props.runtimeMode}
-        options={props.runtimeModeOptions}
-        onChange={props.onRuntimeModeChange}
-      />
+    <div className="flex flex-col">
+      {props.traits ? (
+        <div className="flex flex-wrap items-center gap-2 border-t border-border/70 bg-muted/40 px-3 py-2 empty:hidden">
+          <SpeedControl traits={props.traits} />
+          <UltracodeControl traits={props.traits} />
+        </div>
+      ) : null}
+      <div className="border-t border-border/70 bg-muted/40 px-3 pb-2">
+        <NpiePermissionSegments
+          runtimeMode={props.runtimeMode}
+          options={props.runtimeModeOptions}
+          onChange={props.onRuntimeModeChange}
+        />
+      </div>
     </div>
   );
 }

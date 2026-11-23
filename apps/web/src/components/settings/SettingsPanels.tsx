@@ -40,6 +40,7 @@ import * as Equal from "effect/Equal";
 import * as Schema from "effect/Schema";
 import { APP_VERSION, HOSTED_APP_CHANNEL, HOSTED_APP_CHANNEL_LABEL } from "../../branding";
 import { AboutVersionTitle } from "./AboutVersionTitle";
+import { runCommunityReleaseCheck } from "../communityRelease";
 import { CliCommandSettingsRow } from "./CliCommandSettingsRow";
 import { MobileAppSettingsRow } from "./MobileAppSettingsRow";
 import {
@@ -231,6 +232,20 @@ function AboutVersionSection() {
     const bridge = window.desktopBridge;
     if (!bridge) return;
 
+    // A source build has no update feed, so the button asks the community releases instead and
+    // opens the release page: nothing is downloaded or installed for the user.
+    if (
+      updateState?.communityOnly === true &&
+      typeof bridge.checkCommunityRelease === "function"
+    ) {
+      if (isUpdateActionPending) return;
+      setIsUpdateActionPending(true);
+      // The check reports its own failures as toasts, so it never throws here.
+      await runCommunityReleaseCheck(bridge);
+      setIsUpdateActionPending(false);
+      return;
+    }
+
     const action = updateState ? resolveDesktopUpdateButtonAction(updateState) : "none";
 
     if (action === "download") {
@@ -328,9 +343,15 @@ function AboutVersionSection() {
   };
 
   const action = updateState ? resolveDesktopUpdateButtonAction(updateState) : "none";
-  const buttonTooltip = updateState ? getDesktopUpdateButtonTooltip(updateState, messages) : null;
-  const buttonDisabled =
-    action === "none"
+  // A source build reports communityOnly: no feed, so the button does the GitHub-release check and
+  // its description says so instead of naming a missing update feed.
+  const communityOnly = updateState?.communityOnly === true;
+  const buttonTooltip = updateState && !communityOnly
+    ? getDesktopUpdateButtonTooltip(updateState, messages)
+    : null;
+  const buttonDisabled = communityOnly
+    ? isUpdateActionPending
+    : action === "none"
       ? !canCheckForUpdate(updateState)
       : isDesktopUpdateButtonDisabled(updateState);
 
@@ -341,10 +362,14 @@ function AboutVersionSection() {
     // Off its track, "up to date" only means no switch is pending; Review moves it.
     ...(appOffTrack ? {} : { "up-to-date": gt`Up to Date` }),
   };
-  const buttonLabel =
-    actionLabel[action] ?? statusLabel[updateState?.status ?? ""] ?? gt`Check for Updates`;
-  const description =
-    action === "download" || action === "install"
+  const buttonLabel = communityOnly
+    ? isUpdateActionPending
+      ? gt`Checking…`
+      : gt`Check for Community Updates`
+    : (actionLabel[action] ?? statusLabel[updateState?.status ?? ""] ?? gt`Check for Updates`);
+  const description = communityOnly
+    ? gt`This build checks the community GitHub releases; downloading and installing stay manual.`
+    : action === "download" || action === "install"
       ? gt`Update available.`
       : (getDesktopUpdateDisabledReason(updateState, updatesDenial, messages) ??
         gt`Current version of the application.`);
@@ -1200,6 +1225,14 @@ export function GeneralSettingsPanel() {
             </Select>
           }
         />
+        {isElectron ? (
+          <p className="mt-1 text-xs text-muted-foreground">
+            <T>
+              The menu bar app name updates after restarting the app; other visible text changes
+              immediately.
+            </T>
+          </p>
+        ) : null}
         <SettingsRow
           {...setting("time-format")}
           description={<T>System default follows your browser or OS clock preference.</T>}

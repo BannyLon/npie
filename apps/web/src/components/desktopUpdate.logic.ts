@@ -282,6 +282,11 @@ export function getDesktopUpdateIdleTooltip(
   managedDenial?: string,
   resolve: MessageResolver = m,
 ) {
+  // A source build has no feed to install from, but checking the community releases still works,
+  // so its pill must not read as "updates unavailable".
+  if (state?.communityOnly === true && managedDenial === undefined) {
+    return { title: resolve(msg("Check for Community Updates")), detail: null };
+  }
   const disabledReason = getDesktopUpdateDisabledReason(state, managedDenial, resolve);
   if (disabledReason) {
     return { title: resolve(msg("Updates unavailable")), detail: disabledReason };

@@ -1080,6 +1080,7 @@ function OpenCommandPaletteDialog(props: {
 
   const {
     threadItems: allThreadItems,
+    threadItemsForSearch,
     threadMessageItems,
     now: searchNow,
     isSearchPending: isThreadSearchPending,
@@ -2024,6 +2025,7 @@ function OpenCommandPaletteDialog(props: {
   const searchedGroups = filterCommandPaletteGroups(
     {
       activeGroups,
+      spotlight: true,
       query: deferredQuery,
       isInSubmenu: currentView !== null,
       ...(deferredQuery.trim().length > 0
@@ -2059,7 +2061,7 @@ function OpenCommandPaletteDialog(props: {
               },
               messages,
             )
-          : allThreadItems,
+          : threadItemsForSearch,
       threadMessageItems: isLinkedThreadSearch ? [] : threadMessageItems,
       now: searchNow,
     },

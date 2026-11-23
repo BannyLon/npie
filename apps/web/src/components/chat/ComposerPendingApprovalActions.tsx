@@ -24,7 +24,7 @@ interface ComposerPendingApprovalActionsProps {
   ) => Promise<unknown>;
 }
 
-const DEFAULT_APPROVAL_OPTIONS = [
+const DEFAULT_APPROVAL_OPTIONS_INTERNAL = [
   {
     decision: "cancel",
     label: msg({ context: "verb, response to an approval request" })`Cancel`,
@@ -39,6 +39,8 @@ const DEFAULT_APPROVAL_OPTIONS = [
     label: msg({ context: "verb, response to an approval request" })`Approve`,
   },
 ] satisfies ReadonlyArray<Unresolved<ProviderApprovalOption>>;
+
+export const DEFAULT_APPROVAL_OPTIONS: ReadonlyArray<ProviderApprovalOption> = DEFAULT_APPROVAL_OPTIONS_INTERNAL;
 
 export const ComposerPendingApprovalActions = memo(function ComposerPendingApprovalActions({
   requestId,

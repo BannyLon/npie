@@ -6,6 +6,8 @@ import {
   draftRuntimeModeLimitsInstance,
   draftSupportedRuntimeModes,
 } from "./chat/runtimeModeConfig";
+import { SessionStatsBar } from "./chat/SessionStatsBar";
+import { WelcomeBoostCards } from "./chat/WelcomeBoostCards";
 import { workspaceAreaProps } from "../lib/workspaceFocus";
 import { sourceControlClients } from "@t3tools/client-runtime/source-control-clients";
 import { resolveNewThreadModelSelection } from "@t3tools/shared/usageLimits";
@@ -322,11 +324,15 @@ import {
   useThreadCheckpointSummaries,
 } from "../state/entities";
 import { useEnvironmentShellHasSnapshot } from "../state/shell";
+import { taskProgressSnapshot } from "../taskProgress";
 import { ChatComposer, type ChatComposerHandle } from "./chat/ChatComposer";
 import {
   buildComposerPromptHistoryEntries,
   type ComposerPromptHistory,
 } from "./chat/composerPromptHistory";
+import { TaskPlanSummary } from "./chat/TaskPlanSummary";
+import { TaskTrailHost } from "./chat/TaskTrailHost";
+import { liveActivityTrailSnapshot, taskTrailDetails } from "./chat/taskTrailModel";
 import { DraftHeroHeadline } from "./chat/DraftHeroHeadline";
 import { ExpandedImageDialogHost, openExpandedImagePreview } from "./chat/ExpandedImageDialog";
 import { pendingDraftWork } from "./chat/pendingDraftWork";
@@ -385,7 +391,11 @@ import { useProactivePanels } from "../hooks/useProactivePanels";
 import { useIncrementalTimelineEntries } from "../hooks/useIncrementalTimelineEntries";
 import { useRightPanelSurfaceClose } from "../hooks/useRightPanelSurfaceClose";
 import { ComposerBannerStack, type ComposerBannerStackItem } from "./chat/ComposerBannerStack";
-import { modelFallbackBannerItem } from "./chat/ComposerUsageLimits";
+import {
+  modelFallbackBannerItem,
+  modelQuotaWarningBannerItem,
+} from "./chat/ComposerUsageLimits";
+import { resolveModelQuota, useModelPickerQuotas } from "./chat/useModelPickerQuotas";
 import { ComposerSurface } from "./chat/ComposerSurface";
 import { resolveThreadSyncPhase } from "../threadSync";
 import { hasAvailableCompactionProvider } from "./chat/compaction.logic";
@@ -1586,6 +1596,28 @@ export default function ChatView(props: ChatViewProps) {
       composerModelSelectionApplies ? composerSelectedModelSelection : null,
       activeThread?.modelSelection,
     ].find((selection) => selection?.instanceId === activeProviderInstanceId)?.model ?? null;
+  const modelQuotas = useModelPickerQuotas({
+    environmentId: providerEnvironmentId ?? null,
+    instanceIds: providerStatuses.map((status) => status.instanceId),
+  });
+  const activeModelQuota =
+    activeProviderInstanceId !== null && activeUsageModel !== null
+      ? resolveModelQuota(modelQuotas, activeProviderInstanceId, activeUsageModel)
+      : undefined;
+  const modelQuotaWarning =
+    activeModelQuota !== undefined &&
+    activeModelQuota.remainingPercent < 20 &&
+    activeProviderInstanceId !== null &&
+    activeUsageModel !== null
+      ? modelQuotaWarningBannerItem(
+          `model-quota:${activeProviderInstanceId}:${activeUsageModel}:${
+            activeModelQuota.remainingPercent < 5 ? "critical" : "low"
+          }`,
+          activeUsageModel,
+          activeModelQuota,
+          messages,
+        )
+      : null;
   const conversationProviderStatus =
     providerStatuses.find((status) => status.instanceId === activeRuntime?.providerInstanceId) ??
     activeProviderStatus;
@@ -2988,6 +3020,7 @@ export default function ChatView(props: ChatViewProps) {
     );
     const extensionStatusItems = extensionStatusBanner === null ? [] : [extensionStatusBanner];
     const usageLimitsItems = usageLimitsBanner === null ? [] : [usageLimitsBanner];
+    const modelQuotaItems = modelQuotaWarning === null ? [] : [modelQuotaWarning];
     const projectCloneItems = projectCloneBannerItem === null ? [] : [projectCloneBannerItem];
     // An approval's feedback goes to that approval; the armed session waits for the next message.
     const freshSessionItems =
@@ -3009,6 +3042,7 @@ export default function ChatView(props: ChatViewProps) {
         ...limitRecoveryItems,
         ...extensionStatusItems,
         ...usageLimitsItems,
+        ...modelQuotaItems,
         ...projectCloneItems,
         ...freshSessionItems,
         ...heldSendItems,
@@ -3576,16 +3610,92 @@ export default function ChatView(props: ChatViewProps) {
     ]
       .filter((part) => part !== null)
       .join(" · ") || null;
+  // Task steps: an explicit todo plan when the thread published one, otherwise the live activity
+  // trail derived from turn items, so older threads without a plan still show what ran.
+  const explicitTaskTrailProgress =
+    isServerThread && serverProjection
+      ? taskProgressSnapshot(serverProjection, serverThreadShell, !activeEnvironmentUnavailable)
+      : null;
+  const liveActivityTrail =
+    isServerThread &&
+    serverProjection &&
+    (!explicitTaskTrailProgress || explicitTaskTrailProgress.total === 0)
+      ? liveActivityTrailSnapshot(
+          serverProjection,
+          serverThreadShell,
+          !activeEnvironmentUnavailable,
+        )
+      : null;
+  const taskTrailProgress =
+    explicitTaskTrailProgress && explicitTaskTrailProgress.total > 0
+      ? explicitTaskTrailProgress
+      : (liveActivityTrail?.progress ?? explicitTaskTrailProgress);
+  const taskTrailDetailsValue =
+    explicitTaskTrailProgress && explicitTaskTrailProgress.total > 0
+      ? taskTrailDetails(explicitTaskTrailProgress, serverProjection)
+      : liveActivityTrail?.details;
+  const planKey = `${routeThreadKey}:${serverLatestRun?.runId ?? ""}`;
+  // The capsule floats above the composer while the plan is live. Once a finished plan has
+  // faded, a one-line summary stays in the conversation in its place.
+  const [dismissedPlanKey, setDismissedPlanKey] = useState<string | null>(null);
+  const dismissPlan = useStableCallback(() => setDismissedPlanKey(planKey));
+  const planSettled = taskTrailProgress?.state === "complete" && dismissedPlanKey === planKey;
+  const taskTrail =
+    taskTrailProgress && taskTrailProgress.total > 0 && !planSettled ? (
+      <TaskTrailHost
+        key={planKey}
+        threadRef={routeThreadRef}
+        progress={taskTrailProgress}
+        projection={serverProjection}
+        details={taskTrailDetailsValue}
+        approvals={{
+          pending: pendingApprovals,
+          respondingRequestIds,
+          ...(heldApprovalRequestIds ? { heldRequestIds: heldApprovalRequestIds } : {}),
+          disabled:
+            !canOperateThread ||
+            activeEnvironmentUnavailable ||
+            isEnvironmentChanging ||
+            isRevertingCheckpoint,
+          onRespond: onRespondToApprovalStable,
+        }}
+        onOpenFile={openFileSurfaceStable}
+        scope={{
+          environmentId,
+          activeThreadId,
+          activePendingUserInput,
+          supportsQuestionAttachments,
+        }}
+        decisionDisabled={activePendingIsResponding || activeEnvironmentUnavailable}
+        onSelect={onSelectActivePendingUserInputOptionStable}
+        onAdvance={onAdvanceActivePendingUserInputStable}
+        onFocus={focusComposerStable}
+        onDismissed={dismissPlan}
+      />
+    ) : null;
+  const taskSummary =
+    taskTrailProgress && planSettled ? (
+      <TaskPlanSummary
+        key={planKey}
+        progress={taskTrailProgress}
+        details={
+          taskTrailDetailsValue ?? taskTrailDetails(taskTrailProgress, serverProjection)
+        }
+        onOpenFile={openFileSurfaceStable}
+      />
+    ) : null;
   // The end of the timeline holds the thread's present and next turns: what it is doing now,
   // its lifecycle status, guest messages awaiting you, then your queued messages.
   const timelineFooter =
     pendingHandoff === null &&
+    taskSummary === null &&
     !hasThreadNow &&
     threadStatusLine === null &&
     pendingGuestMessageCount === 0 &&
     !hasQueuedTurns &&
     missingWorkspace === null ? null : (
       <>
+        {taskSummary}
         {pendingHandoff === null ? null : (
           <div className="chat-content-lane">
             <HandoffRow
@@ -4072,6 +4182,11 @@ export default function ChatView(props: ChatViewProps) {
                   >
                     <ChildThreadApprovals threadRef={activeThreadRef} />
                     <div className="relative">
+                      {taskTrail ? (
+                        <div className="plan-anchor" data-composer-float-anchor="true">
+                          <div className="plan-anchor-slot">{taskTrail}</div>
+                        </div>
+                      ) : null}
                       <ComposerSurface.Shell contextRow={showComposerContextStrip}>
                         <ComposerSurface.Host
                           inert={queuedRunEdit.isSaving}
@@ -4276,6 +4391,17 @@ export default function ChatView(props: ChatViewProps) {
                             )}
                           </div>
                         </ComposerSurface.Host>
+                        {isServerThread && serverProjection && activeThreadShell ? (
+                          <div data-session-stats-dock className="pointer-events-auto">
+                            <SessionStatsBar
+                              projection={serverProjection}
+                              environmentId={environmentId}
+                              threadId={threadId}
+                              itemCount={activeThreadShell.itemCount}
+                              disconnected={Boolean(activeEnvironmentUnavailable)}
+                            />
+                          </div>
+                        ) : null}
                         <div className="min-h-0">
                           <div
                             data-terminal-open={terminalUiState.terminalOpen ? "true" : undefined}
@@ -4350,6 +4476,9 @@ export default function ChatView(props: ChatViewProps) {
                           </div>
                         </div>
                       </ComposerSurface.Shell>
+                      {isDraftHeroState ? (
+                        <WelcomeBoostCards project={activeProjectRef} target={composerDraftTarget} />
+                      ) : null}
                       {isDraftHeroState && composerBannerItems.length > 0 ? (
                         // Out of flow, like the headline, so a notice never moves the centered composer.
                         // Short windows keep the notice in flow so it can use the space above.

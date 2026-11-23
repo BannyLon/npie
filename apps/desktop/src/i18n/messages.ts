@@ -12,7 +12,7 @@ import * as ElectronApp from "../electron/ElectronApp.ts";
  */
 export { m, onLocaleChange } from "gt-i18n";
 
-const DEFAULT_LOCALE = "en";
+export const DEFAULT_LOCALE = "en";
 
 // English is the source text and loads nothing. Keep the keys in step with gt.config.json.
 const CATALOGS: Readonly<Record<string, () => Promise<{ readonly default: unknown }>>> = {
@@ -27,7 +27,7 @@ const CATALOGS: Readonly<Record<string, () => Promise<{ readonly default: unknow
   sv: () => import("./translations/sv.json", { with: { type: "json" } }),
   zh: () => import("./translations/zh.json", { with: { type: "json" } }),
 };
-const SUPPORTED_LOCALES = [DEFAULT_LOCALE, ...Object.keys(CATALOGS)];
+export const SUPPORTED_LOCALES = [DEFAULT_LOCALE, ...Object.keys(CATALOGS)];
 
 // Sets GT up before it returns its promise, which only waits for the starting locale's catalog.
 void initializeGT({

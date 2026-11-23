@@ -29,6 +29,7 @@ export type SettingsPath =
   | "/settings/snap-shot"
   | "/settings/providers"
   | "/settings/tools"
+  | "/settings/memory"
   | "/settings/threads"
   | "/settings/browser"
   | "/settings/devices"
@@ -103,6 +104,10 @@ export interface SettingsSearchAvailability {
 export const SETTINGS_SECTION_LABELS: Readonly<Record<SettingsPath, string>> = {
   "/settings/diagnostics": msg("Diagnostics"),
   "/settings/projects": msg("Projects"),
+  get "/settings/memory"() {
+    // A context keeps this apart from the diagnostics "Memory" (RAM) label in the catalogs.
+    return msg("Memory", { $context: "settings navigation item" });
+  },
   "/settings/general": msg("General"),
   "/settings/appearance": msg("Appearance"),
   "/settings/chat": msg("Chat"),
@@ -160,6 +165,7 @@ const ALL_SETTINGS_NAV_GROUPS: ReadonlyArray<SettingsNavGroup> = [
     paths: [
       "/settings/providers",
       "/settings/tools",
+      "/settings/memory",
       "/settings/threads",
       "/settings/browser",
       "/settings/devices",
@@ -272,6 +278,15 @@ const SOURCE_CONTROL_HOST_TERMS = sourceControlClients.definitions
   .join(" ");
 
 const SETTINGS_SEARCH_ITEMS = [
+  {
+    id: "memory",
+    get title() {
+      return SETTINGS_NAV_LABELS["/settings/memory"];
+    },
+    to: "/settings/memory",
+    searchTerms: ["memory", "long-term", "记忆", "待确认", "批准"],
+    targetId: "memory",
+  },
   {
     id: "storage-worktree-keep-when",
     targetId: "storage-worktrees",
@@ -1628,6 +1643,7 @@ const SETTINGS_CATEGORY_SCOPES: Readonly<Record<SettingsPath, SettingsSearchScop
   "/settings/snap-shot": null,
   "/settings/keybindings": null,
   "/settings/providers": null,
+  "/settings/memory": null,
   "/settings/threads": null,
   "/settings/browser": null,
   "/settings/devices": null,

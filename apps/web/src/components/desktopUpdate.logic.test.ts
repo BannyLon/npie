@@ -3,6 +3,8 @@ import type { DesktopUpdateState } from "@t3tools/contracts";
 
 import {
   getDesktopUpdateButtonTooltip,
+  getDesktopUpdateIdleTooltip,
+  getDesktopUpdateReleaseHistoryUrl,
   getDesktopUpdateActionError,
   installDesktopUpdate,
   resolveDesktopUpdateButtonAction,
@@ -88,5 +90,27 @@ describe("desktop update button state", () => {
       downloadedVersion: "1.1.0",
     };
     expect(resolveDesktopUpdateButtonAction(state)).toBe("download");
+  });
+});
+
+describe("community-only build", () => {
+  it("does not read as updates unavailable when the build has no feed", () => {
+    // enabled:false/status:disabled is exactly what a source build reports; its pill still checks
+    // the community releases, so the older wording would be a lie.
+    const state = {
+      ...baseState,
+      enabled: false,
+      status: "disabled" as const,
+      message: "This build has no update feed, so nothing installs automatically.",
+      communityOnly: true as const,
+    };
+    expect(getDesktopUpdateIdleTooltip(state)).toEqual({
+      title: "Check for Community Updates",
+      detail: null,
+    });
+    // Reverse control: the same state without the flag keeps the unavailable wording.
+    expect(getDesktopUpdateIdleTooltip({ ...state, communityOnly: undefined }).title).toBe(
+      "Updates unavailable",
+    );
   });
 });

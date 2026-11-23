@@ -4,6 +4,7 @@ import {
   ForwardCompatibleArray,
   NonBlankString,
   NonNegativeInt,
+  ProjectId,
   TrimmedNonEmptyString,
 } from "./baseSchemas.ts";
 import { ProviderDriverKind, ProviderInstanceId } from "./providerInstance.ts";
@@ -78,6 +79,26 @@ export const UsageBucket = Schema.Struct({
 });
 export type UsageBucket = typeof UsageBucket.Type;
 
+/** Window-wide usage of one project in one source; buckets stay unsplit so older clients merge unchanged. */
+export const UsageProjectTotals = Schema.Struct({
+  /** Environment-local; absent for usage no T3 thread claims, such as terminal sessions. */
+  projectId: Schema.optional(ProjectId),
+  provider: UsageProviderKind,
+  sourcePath: Schema.optional(TrimmedNonEmptyString),
+  totals: UsageTokenTotals,
+  costUsd: Schema.Number,
+  records: NonNegativeInt,
+  unpricedRecords: NonNegativeInt,
+  sessions: NonNegativeInt,
+});
+export type UsageProjectTotals = typeof UsageProjectTotals.Type;
+
+export const UsageProject = Schema.Struct({
+  projectId: ProjectId,
+  title: TrimmedNonEmptyString,
+});
+export type UsageProject = typeof UsageProject.Type;
+
 export const UsageSourceFingerprint = Schema.Struct({
   hostId: TrimmedNonEmptyString,
   provider: UsageProviderKind,
@@ -119,8 +140,20 @@ export const UsagePricing = Schema.Struct({
   source: TrimmedNonEmptyString,
   fetchedAt: Schema.NullOr(Schema.String),
   knownModels: NonNegativeInt,
+  /** Combined input + output cost per token (USD) for known and overridden models. */
+  modelUnitPrices: Schema.optional(Schema.Record(Schema.String, Schema.Number)),
 });
 export type UsagePricing = typeof UsagePricing.Type;
+
+/** Real output-token throughput measured from completed T3 provider turns. */
+export const UsageThroughput = Schema.Struct({
+  provider: UsageProviderKind,
+  model: TrimmedNonEmptyString,
+  outputTokens: NonNegativeInt,
+  modelMs: NonNegativeInt,
+  turns: NonNegativeInt,
+});
+export type UsageThroughput = typeof UsageThroughput.Type;
 
 /**
  * Matches a provider's original model ID, before usage model aliases apply. Omit provider to
@@ -180,6 +213,11 @@ export const UsageSummary = Schema.Struct({
   modelFilter: Schema.optional(UsageModelFilter),
   /** Absent from servers that read every provider without asking. */
   accessRequests: Schema.optional(ForwardCompatibleArray(UsageAccessRequest)),
+  /** Absent when the server predates projects or could not read them; totals are unaffected. */
+  projectTotals: Schema.optional(ForwardCompatibleArray(UsageProjectTotals)),
+  projects: Schema.optional(ForwardCompatibleArray(UsageProject)),
+  /** Absent when the server predates throughput tracking or could not read it. */
+  throughput: Schema.optional(ForwardCompatibleArray(UsageThroughput)),
 });
 export type UsageSummary = typeof UsageSummary.Type;
 

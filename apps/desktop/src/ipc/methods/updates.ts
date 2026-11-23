@@ -1,4 +1,5 @@
 import {
+  DesktopCommunityReleaseCheckSchema,
   DesktopUpdateActionResultSchema,
   DesktopUpdateChannelSchema,
   DesktopUpdateCheckResultSchema,
@@ -7,7 +8,9 @@ import {
 import * as Effect from "effect/Effect";
 import * as Schema from "effect/Schema";
 
+import * as ElectronApp from "../../electron/ElectronApp.ts";
 import * as DesktopUpdates from "../../updates/DesktopUpdates.ts";
+import { checkCommunityRelease } from "../../updates/ReleaseWatch.ts";
 import * as IpcChannels from "../channels.ts";
 import * as DesktopIpc from "../DesktopIpc.ts";
 
@@ -64,5 +67,20 @@ export const checkForUpdate = DesktopIpc.makeIpcMethod({
   handler: Effect.fn("desktop.ipc.updates.check")(function* () {
     const updates = yield* DesktopUpdates.DesktopUpdates;
     return yield* updates.check("web-ui");
+  }),
+});
+
+/**
+ * The manual check a source build offers: ask GitHub for this fork's newest release. Nothing is
+ * downloaded or installed here, so a hand-built app is never replaced behind the user's back.
+ */
+export const checkCommunityReleaseUpdate = DesktopIpc.makeIpcMethod({
+  channel: IpcChannels.UPDATE_COMMUNITY_CHECK_CHANNEL,
+  payload: Schema.Void,
+  result: DesktopCommunityReleaseCheckSchema,
+  handler: Effect.fn("desktop.ipc.updates.checkCommunityRelease")(function* () {
+    const app = yield* ElectronApp.ElectronApp;
+    const { appVersion } = yield* app.metadata;
+    return yield* Effect.promise(() => checkCommunityRelease({ currentVersion: appVersion }));
   }),
 });

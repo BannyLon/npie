@@ -265,9 +265,9 @@ export function ComposerControlsBar(props: {
     </ComposerControl>
   ) : (
     <>
-      {composerModelPicker}
-
       <>
+        {/* The permissions chip sits to the left of the model capsule. It renders nothing while the
+            thread matches the user's default mode, so "Full access" never takes footer space. */}
         {restingBlockDefs.map((def, index) => {
           const hidden = index >= restingBlockDefs.length - restingHiddenBlockCount;
           return (
@@ -290,6 +290,7 @@ export function ComposerControlsBar(props: {
             </div>
           );
         })}
+        {composerModelPicker}
         <div
           data-resting-controls-overflow
           aria-hidden={hiddenRestingBlockIds.length === 0 || undefined}

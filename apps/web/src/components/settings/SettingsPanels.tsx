@@ -368,7 +368,7 @@ function AboutVersionSection() {
       : gt`Check for Community Updates`
     : (actionLabel[action] ?? statusLabel[updateState?.status ?? ""] ?? gt`Check for Updates`);
   const description = communityOnly
-    ? gt`This build checks the community GitHub releases; downloading and installing stay manual.`
+    ? gt`This build compares your checkout against the upstream main branch; updating is a git pull you run yourself.`
     : action === "download" || action === "install"
       ? gt`Update available.`
       : (getDesktopUpdateDisabledReason(updateState, updatesDenial, messages) ??

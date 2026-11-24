@@ -402,6 +402,22 @@ export interface DesktopCommunityReleaseCheck {
   url?: string;
   /** Failure text or the reason no release was found. */
   message?: string;
+  /**
+   * Source builds follow `main`, not published releases: the branch's newest commit is what a
+   * `git pull` would bring in. Present whenever the branch head was read.
+   */
+  mainHead?: {
+    /** Abbreviated commit sha of the branch head. */
+    readonly sha: string;
+    /** ISO timestamp of that commit. */
+    readonly committedAt: string;
+    /** First line of that commit's message. */
+    readonly title: string;
+  };
+  /** True when `mainHead` is newer than the commit this build was made from. */
+  mainAhead?: boolean;
+  /** Commit this build was made from, when the build recorded it. */
+  localCommit?: string;
 }
 
 export const DesktopCommunityReleaseCheckSchema = Schema.Struct({
@@ -411,6 +427,15 @@ export const DesktopCommunityReleaseCheckSchema = Schema.Struct({
   version: Schema.optional(Schema.String),
   url: Schema.optional(Schema.String),
   message: Schema.optional(Schema.String),
+  mainHead: Schema.optional(
+    Schema.Struct({
+      sha: Schema.String,
+      committedAt: Schema.String,
+      title: Schema.String,
+    }),
+  ),
+  mainAhead: Schema.optional(Schema.Boolean),
+  localCommit: Schema.optional(Schema.String),
 });
 
 export const PRIMARY_LOCAL_ENVIRONMENT_ID = "primary";

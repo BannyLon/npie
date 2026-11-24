@@ -24,4 +24,10 @@ describe("compareVersions", () => {
     expect(compareVersions("0.1.11", "0.1.11")).toBe(0);
     expect(compareVersions("0.1.11", "0.2.0")).toBe(-1);
   });
+
+  it("treats a nightly of the next minor as newer than the stable it builds on", () => {
+    // The repository publishes `v0.1.12-nightly.*` while the stable tag is still `v0.1.11`, and
+    // `/releases/latest` skips every prerelease, so a source build must not rely on it.
+    expect(compareVersions("v0.1.12-nightly.20261124.5178", "0.1.11")).toBe(1);
+  });
 });

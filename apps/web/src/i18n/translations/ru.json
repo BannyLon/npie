@@ -2175,6 +2175,7 @@
   "9130ab3c1d3a51e4": "Действия Git для {name}",
   "511aca627fadc47d": "Действия Git",
   "02310c860a9eb34f": "Параметры действия Git",
+  "1ff8af60ca28e4bd": "{count, plural, one {# commit} other {# commits}}",
   "5f5b08b4f5838831": "(detached HEAD)",
   "7a903a00d6c1e39e": "Включить все файлы",
   "1c07fabf7f42b6ad": "({selected} из {total})",

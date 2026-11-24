@@ -2178,6 +2178,7 @@
   "9130ab3c1d3a51e4": "{name} 的 Git 操作",
   "511aca627fadc47d": "Git 操作",
   "02310c860a9eb34f": "Git 操作选项",
+  "1ff8af60ca28e4bd": "{count, plural, one {# 个提交} other {# 个提交}}",
   "5f5b08b4f5838831": "（游离 HEAD）",
   "7a903a00d6c1e39e": "包含所有文件",
   "1c07fabf7f42b6ad": "（{selected} / {total}）",

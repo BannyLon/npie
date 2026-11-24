@@ -2175,6 +2175,7 @@
   "9130ab3c1d3a51e4": "Actions Git pour {name}",
   "511aca627fadc47d": "Actions Git",
   "02310c860a9eb34f": "Options des actions Git",
+  "1ff8af60ca28e4bd": "{count, plural, one {# commit} other {# commits}}",
   "5f5b08b4f5838831": "(HEAD détachée)",
   "7a903a00d6c1e39e": "Inclure tous les fichiers",
   "1c07fabf7f42b6ad": "({selected} sur {total})",

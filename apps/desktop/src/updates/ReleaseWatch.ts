@@ -2,15 +2,13 @@
 // @effect-diagnostics globalDate:off - the receipt records wall-clock time for the user, not a Duration.
 // @effect-diagnostics globalTimers:off - polling starts before the app runtime exists and must not need it.
 /**
- * Community-edition release watch.
- *
- * This build ships from source, so Electron's auto-updater is deliberately disabled: an official
- * build must never overwrite local changes. Instead we poll this repository's GitHub releases at
- * startup and every six hours, and *tell* the user. Downloading, installing and relaunching stay
- * manual, and the notification opens the download page directly.
+ * Community-edition release watch. Electron's auto-updater stays off so an official build can
+ * never overwrite local changes; this only polls and *tells* the user. Downloading, installing and
+ * relaunching stay manual, and the notification opens the page directly.
  */
 import * as Electron from "electron";
 import type { DesktopCommunityReleaseCheck } from "@t3tools/contracts";
+import * as NodeChildProcess from "node:child_process";
 import * as NodeFS from "node:fs";
 import * as NodePath from "node:path";
 
@@ -108,8 +106,73 @@ async function fetchLatestRelease(repository: string): Promise<ReleaseInfo | nul
 }
 
 /**
+ * The branch a source build actually follows. A `git pull` here, not a published release, is how
+ * this install moves forward, so the check has to read the branch head too.
+ */
+const SOURCE_BRANCH = "main";
+
+type BranchHead = { sha: string; committedAt: string; title: string };
+
+async function fetchBranchHead(repository: string, branch: string): Promise<BranchHead | null> {
+  const response = await Electron.net.fetch(
+    `https://api.github.com/repos/${repository}/commits/${encodeURIComponent(branch)}`,
+    {
+      headers: {
+        accept: "application/vnd.github+json",
+        "user-agent": "t3-npie-release-watch",
+      },
+      signal: AbortSignal.timeout(REQUEST_TIMEOUT_MS),
+    },
+  );
+  if (!response.ok) return null;
+  const body: unknown = await response.json();
+  if (typeof body !== "object" || body === null) return null;
+  const record = body as Record<string, unknown>;
+  const sha = typeof record.sha === "string" ? record.sha : null;
+  const commit = record.commit;
+  if (!sha || typeof commit !== "object" || commit === null) return null;
+  const commitRecord = commit as Record<string, unknown>;
+  const committer = commitRecord.committer;
+  const committedAt =
+    typeof committer === "object" && committer !== null
+      ? (committer as Record<string, unknown>).date
+      : undefined;
+  const message = typeof commitRecord.message === "string" ? commitRecord.message : "";
+  return {
+    sha: sha.slice(0, 12),
+    committedAt: typeof committedAt === "string" ? committedAt : "",
+    title: message.split("\n")[0] ?? "",
+  };
+}
+
+/**
+ * Commit this build was made from. Read from the checkout at runtime because a source build runs
+ * inside its own repository; `T3_BUILD_COMMIT` lets a packaged build state it explicitly.
+ */
+function readLocalCommit(): string | undefined {
+  const injected = process.env.T3_BUILD_COMMIT?.trim();
+  if (injected !== undefined && injected !== "") return injected.slice(0, 12);
+  try {
+    // The main process runs from <repo>/apps/desktop/dist-electron, so the repo is three up.
+    const repoRoot = NodePath.resolve(Electron.app.getAppPath(), "../../..");
+    const sha = NodeChildProcess.execFileSync("git", ["rev-parse", "--short=12", "HEAD"], {
+      cwd: repoRoot,
+      encoding: "utf8",
+      stdio: ["ignore", "pipe", "ignore"],
+      timeout: 5_000,
+    }).trim();
+    return sha === "" ? undefined : sha;
+  } catch {
+    return undefined;
+  }
+}
+
+/**
  * One community release check. The manual "Check for updates" entry points use this instead of
  * electron-updater, which has no feed in a source build; the same call also feeds the watch.
+ *
+ * Reads the branch head first: `/releases/latest` skips prereleases, and this repository publishes
+ * nightly builds that never appear there.
  */
 export async function checkCommunityRelease(options: {
   readonly currentVersion: string;
@@ -117,16 +180,34 @@ export async function checkCommunityRelease(options: {
 }): Promise<DesktopCommunityReleaseCheck> {
   const repository = resolveReleaseRepository(options.repository);
   const base = { currentVersion: options.currentVersion, repository };
+  const localCommit = readLocalCommit();
   try {
+    const head = await fetchBranchHead(repository, SOURCE_BRANCH).catch(() => null);
+    if (head) {
+      // Without a recorded local commit the build cannot know what it contains; report the head
+      // and let the UI say the branch moved on rather than claiming the build is current.
+      const mainAhead = localCommit === undefined ? true : head.sha !== localCommit;
+      return {
+        ...base,
+        status: mainAhead ? "available" : "current",
+        version: `${SOURCE_BRANCH}@${head.sha}`,
+        url: `https://github.com/${repository}/commits/${SOURCE_BRANCH}`,
+        mainHead: head,
+        mainAhead,
+        ...(localCommit === undefined ? {} : { localCommit }),
+      };
+    }
+
     const release = await fetchLatestRelease(repository);
     if (!release) {
-      return { ...base, status: "failed", message: `no release found for ${repository}` };
+      return { ...base, status: "failed", message: `no release or branch head for ${repository}` };
     }
     return {
       ...base,
       status: compareVersions(release.tag, options.currentVersion) <= 0 ? "current" : "available",
       version: release.tag,
       url: release.url,
+      ...(localCommit === undefined ? {} : { localCommit }),
     };
   } catch (error) {
     return { ...base, status: "failed", message: String(error) };

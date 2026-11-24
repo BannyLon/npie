@@ -19,24 +19,41 @@ export async function runCommunityReleaseCheck(bridge: {
     version?: string | undefined;
     url?: string | undefined;
     message?: string | undefined;
+    mainHead?:
+      | { readonly sha: string; readonly committedAt: string; readonly title: string }
+      | undefined;
+    mainAhead?: boolean | undefined;
+    localCommit?: string | undefined;
   }>;
   openExternal: (url: string) => Promise<unknown>;
 }): Promise<void> {
   try {
     const result = await bridge.checkCommunityRelease();
+    const head = result.mainHead;
     if (result.status === "available") {
+      // A source build moves by pulling `main`, so name the commit rather than a release tag.
+      const branchMoved = head !== undefined && result.mainAhead !== false;
       toastManager.add(
         stackedThreadToast({
           type: "info",
-          title: m(msg("Community release {version} is available"), {
-            version: result.version ?? "",
-          }),
-          description: m(
-            msg(
-              "You're running {current}. The release page opens in your browser; installing stays manual.",
-            ),
-            { current: result.currentVersion },
-          ),
+          title: branchMoved
+            ? m(msg("Upstream main has newer commits"))
+            : m(msg("Community release {version} is available"), {
+                version: result.version ?? "",
+              }),
+          description: branchMoved
+            ? m(
+                msg(
+                  "Newest on {branch}: {title}. Run git pull in your checkout to update; this build never overwrites your local changes.",
+                ),
+                { branch: head.sha, title: head.title },
+              )
+            : m(
+                msg(
+                  "You're running {current}. The release page opens in your browser; installing stays manual.",
+                ),
+                { current: result.currentVersion },
+              ),
         }),
       );
       if (result.url) await bridge.openExternal(result.url);
@@ -46,11 +63,18 @@ export async function runCommunityReleaseCheck(bridge: {
       toastManager.add(
         stackedThreadToast({
           type: "success",
-          title: m(msg("You're on the newest community release")),
-          description: m(msg("Nothing newer than {current} is published in {repository}."), {
-            current: result.currentVersion,
-            repository: result.repository,
-          }),
+          title: head
+            ? m(msg("Your checkout is on the newest commit"))
+            : m(msg("You're on the newest community release")),
+          description: head
+            ? m(msg("{branch} matches this build at {sha}."), {
+                branch: head.sha,
+                sha: result.localCommit ?? head.sha,
+              })
+            : m(msg("Nothing newer than {current} is published in {repository}."), {
+                current: result.currentVersion,
+                repository: result.repository,
+              }),
         }),
       );
       return;

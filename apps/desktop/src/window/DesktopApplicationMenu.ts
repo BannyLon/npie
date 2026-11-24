@@ -127,17 +127,39 @@ const checkCommunityReleaseFromMenu = Effect.fn("desktop.menu.checkCommunityRele
   }
 
   const url = result.url;
-  // A source build advances by pulling `main`, so name the commit instead of a release tag.
+  const work = result.upstreamWork;
+  // Say what is waiting and whether it is worth acting on; a bare "there are commits" cannot be
+  // acted on when upstream lands something most hours.
+  const summary =
+    work === undefined
+      ? null
+      : m(
+          msg("{features, plural, =0 {no new features} one {# new feature} other {# new features}} · {fixes, plural, =0 {no fixes} one {# fix} other {# fixes}}"),
+          { features: String(work.features), fixes: String(work.fixes) },
+        );
+  const verdict =
+    result.recommendation === "update-now"
+      ? m(msg("Worth updating: new features are waiting."))
+      : m(msg("Nothing here needs you yet: upstream is only fixing bugs."));
   const { response } = yield* electronDialog.showMessageBox({
     type: "info",
     title: m(msg("Update available")),
     message: head
-      ? m(msg("Upstream main has newer commits."))
+      ? verdict
       : m(msg("T3 Code {version} is available."), { version: result.version ?? "" }),
     detail: head
-      ? `${head.title}\n\n${result.repository} · main@${head.sha}\n\n${m(
-          msg("Run git pull in your checkout. This build never overwrites your local changes."),
-        )}`
+      ? [
+          ...(summary === null ? [] : [summary]),
+          ...(work !== undefined && work.featureTitles.length > 0
+            ? [work.featureTitles.map((title) => `· ${title}`).join("\n")]
+            : [head.title]),
+          `${result.repository} · main@${head.sha}`,
+          m(
+            msg(
+              "Run git pull in your checkout when you choose to. This build never overwrites your local changes.",
+            ),
+          ),
+        ].join("\n\n")
       : m(
           msg(
             "This build is compiled from source, so automatic updates are disabled. Update manually.",

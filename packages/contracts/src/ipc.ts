@@ -400,8 +400,13 @@ export interface DesktopCommunityReleaseCheck {
   repository: string;
   version?: string;
   url?: string;
-  /** Failure text or the reason no release was found. */
+  /** Failure text or the reason no release was found. Diagnostic, not user-facing copy. */
   message?: string;
+  /**
+   * Why the check failed, as a stable code the UI translates. Absent on success. `message` keeps
+   * the raw detail for logs and support.
+   */
+  failureReason?: "network" | "no-data" | "rate-limit" | "unknown";
   /**
    * Source builds follow `main`, not published releases: the branch's newest commit is what a
    * `git pull` would bring in. Present whenever the branch head was read.
@@ -427,6 +432,9 @@ export const DesktopCommunityReleaseCheckSchema = Schema.Struct({
   version: Schema.optional(Schema.String),
   url: Schema.optional(Schema.String),
   message: Schema.optional(Schema.String),
+  failureReason: Schema.optional(
+    Schema.Literals(["network", "no-data", "rate-limit", "unknown"]),
+  ),
   mainHead: Schema.optional(
     Schema.Struct({
       sha: Schema.String,

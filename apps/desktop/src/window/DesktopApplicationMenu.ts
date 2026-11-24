@@ -88,11 +88,20 @@ const checkCommunityReleaseFromMenu = Effect.fn("desktop.menu.checkCommunityRele
   );
 
   if (result.status === "failed") {
+    // The reason is translated; `message` stays in the log for support, never in the dialog.
+    const detail =
+      result.failureReason === "rate-limit"
+        ? m(msg("GitHub is limiting how often this can be asked. Try again in a few minutes."))
+        : result.failureReason === "no-data"
+          ? m(msg("No commits or releases were found for {repository}."), {
+              repository: result.repository,
+            })
+          : m(msg("Check your network connection and try again."));
     yield* electronDialog.showMessageBox({
       type: "warning",
       title: m(msg("Update check failed")),
       message: m(msg("Could not check for updates.")),
-      detail: result.message ?? result.repository,
+      detail,
       buttons: [m(msg("OK"))],
     });
     return;

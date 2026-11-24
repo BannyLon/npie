@@ -391,7 +391,8 @@ function AboutVersionSection() {
           </Tooltip>
         }
       />
-      {hasDesktopBridge ? (
+      {/* A source build has no update feed, so the release channel selects nothing it can act on. */}
+      {hasDesktopBridge && updateState?.communityOnly !== true ? (
         <SettingsRow
           {...setting("update-track")}
           description={

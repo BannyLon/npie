@@ -113,45 +113,48 @@ const SOURCE_BRANCH = "main";
 
 type BranchHead = { sha: string; committedAt: string; title: string };
 
-/** Unauthenticated GitHub allows 60 requests an hour, shared by every check the user triggers. */
 let branchHeadCache: { head: BranchHead; at: number } | null = null;
 const BRANCH_HEAD_TTL_MS = 5 * 60 * 1000;
 
+/**
+ * Parses the first commit out of a GitHub commits Atom feed. Exported so the wire shape stays
+ * testable without a network call.
+ */
+export function parseBranchHeadFeed(xml: string): BranchHead | null {
+  const entry = /<entry>([\s\S]*?)<\/entry>/.exec(xml)?.[1];
+  if (entry === undefined) return null;
+  const sha = /Grit::Commit\/([0-9a-f]{7,40})/.exec(entry)?.[1];
+  if (sha === undefined) return null;
+  const committedAt = /<updated>([^<]+)<\/updated>/.exec(entry)?.[1] ?? "";
+  const rawTitle = /<title>\s*([\s\S]*?)\s*<\/title>/.exec(entry)?.[1] ?? "";
+  const title = rawTitle
+    .replace(/&lt;/g, "<")
+    .replace(/&gt;/g, ">")
+    .replace(/&quot;/g, '"')
+    .replace(/&#39;/g, "'")
+    .replace(/&amp;/g, "&")
+    .trim();
+  return { sha: sha.slice(0, 12), committedAt, title };
+}
+
+/**
+ * Reads the branch head from the public Atom feed. The REST API allows 60 unauthenticated
+ * requests an hour and answers 403 once spent, which a user clicking "check for updates" would
+ * hit; the feed has no such budget and carries the same newest entry.
+ */
 async function fetchBranchHead(repository: string, branch: string): Promise<BranchHead | null> {
   const cached = branchHeadCache;
   if (cached !== null && Date.now() - cached.at < BRANCH_HEAD_TTL_MS) return cached.head;
   const response = await Electron.net.fetch(
-    `https://api.github.com/repos/${repository}/commits/${encodeURIComponent(branch)}`,
+    `https://github.com/${repository}/commits/${encodeURIComponent(branch)}.atom`,
     {
-      headers: {
-        accept: "application/vnd.github+json",
-        "user-agent": "t3-npie-release-watch",
-      },
+      headers: { "user-agent": "t3-npie-release-watch" },
       signal: AbortSignal.timeout(REQUEST_TIMEOUT_MS),
     },
   );
-  if (response.status === 403 || response.status === 429) {
-    throw new Error("GitHub rate limit reached; try again later.");
-  }
   if (!response.ok) return null;
-  const body: unknown = await response.json();
-  if (typeof body !== "object" || body === null) return null;
-  const record = body as Record<string, unknown>;
-  const sha = typeof record.sha === "string" ? record.sha : null;
-  const commit = record.commit;
-  if (!sha || typeof commit !== "object" || commit === null) return null;
-  const commitRecord = commit as Record<string, unknown>;
-  const committer = commitRecord.committer;
-  const committedAt =
-    typeof committer === "object" && committer !== null
-      ? (committer as Record<string, unknown>).date
-      : undefined;
-  const message = typeof commitRecord.message === "string" ? commitRecord.message : "";
-  const head: BranchHead = {
-    sha: sha.slice(0, 12),
-    committedAt: typeof committedAt === "string" ? committedAt : "",
-    title: message.split("\n")[0] ?? "",
-  };
+  const head = parseBranchHeadFeed(await response.text());
+  if (head === null) return null;
   branchHeadCache = { head, at: Date.now() };
   return head;
 }
@@ -193,11 +196,7 @@ export async function checkCommunityRelease(options: {
   const base = { currentVersion: options.currentVersion, repository };
   const localCommit = readLocalCommit();
   try {
-    const head = await fetchBranchHead(repository, SOURCE_BRANCH).catch((error: unknown) => {
-      // A rate limit is not "no data": surface it instead of silently falling back to releases.
-      if (error instanceof Error && error.message.includes("rate limit")) throw error;
-      return null;
-    });
+    const head = await fetchBranchHead(repository, SOURCE_BRANCH).catch(() => null);
     if (head) {
       // Without a recorded local commit the build cannot know what it contains; report the head
       // and let the UI say the branch moved on rather than claiming the build is current.
@@ -215,7 +214,12 @@ export async function checkCommunityRelease(options: {
 
     const release = await fetchLatestRelease(repository);
     if (!release) {
-      return { ...base, status: "failed", message: `no release or branch head for ${repository}` };
+      return {
+        ...base,
+        status: "failed",
+        failureReason: "no-data",
+        message: `no release or branch head for ${repository}`,
+      };
     }
     return {
       ...base,
@@ -225,7 +229,12 @@ export async function checkCommunityRelease(options: {
       ...(localCommit === undefined ? {} : { localCommit }),
     };
   } catch (error) {
-    return { ...base, status: "failed", message: String(error) };
+    return {
+      ...base,
+      status: "failed",
+      failureReason: "network",
+      message: error instanceof Error ? error.message : String(error),
+    };
   }
 }
 

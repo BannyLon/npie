@@ -63,6 +63,8 @@ export interface SettingsSearchItem {
   readonly macOnly?: boolean;
   readonly windowsOnly?: boolean;
   readonly releaseChannelOnly?: boolean;
+  /** Hidden on a source build, which has no release feed for the channel to select. */
+  readonly updateFeedOnly?: boolean;
   readonly secretProvidersOnly?: boolean;
   /** Shown only where the Labs MCP gateway is on. */
   readonly mcpGatewayOnly?: boolean;
@@ -99,6 +101,8 @@ export interface SettingsSearchAvailability {
   readonly hasPrimaryEnvironment?: boolean;
   readonly hasSecretProvidersEnvironment?: boolean;
   readonly hasMcpGatewayEnvironment?: boolean;
+  /** False on a source build: no release feed, so the channel row is hidden. */
+  readonly hasUpdateFeed?: boolean;
 }
 
 export const SETTINGS_SECTION_LABELS: Readonly<Record<SettingsPath, string>> = {
@@ -1050,6 +1054,7 @@ const SETTINGS_SEARCH_ITEMS = [
     to: "/settings/about",
     searchTerms: [msg("release channel stable latest nightly prerelease")],
     releaseChannelOnly: true,
+    updateFeedOnly: true,
   },
   {
     id: "cli-command",
@@ -1798,6 +1803,7 @@ export function filterAvailableSettingsSearchItems(
       (!item.textGeneratorsOnly || availability.hasTextGeneratorsEnvironment === true) &&
       (!item.secretProvidersOnly || availability.hasSecretProvidersEnvironment === true) &&
       (!item.mcpGatewayOnly || availability.hasMcpGatewayEnvironment === true),
+      (!item.updateFeedOnly || availability.hasUpdateFeed === true),
   );
 }
 

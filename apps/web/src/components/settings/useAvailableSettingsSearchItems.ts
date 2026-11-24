@@ -6,6 +6,7 @@ import { usePrimaryCloudLinkState } from "~/cloud/cloudLinkState";
 import { hasCloudPublicConfig } from "~/cloud/publicConfig";
 import { isElectron } from "~/env";
 import { isLocalEnvironmentDisabled } from "~/localEnvironment";
+import { useDesktopUpdateState } from "~/state/desktopUpdate";
 import { desktopWslStateAtom } from "~/state/desktopWslState";
 import { useEnvironments, usePrimaryEnvironmentId } from "~/state/environments";
 import { usePeerLinkHosts } from "~/state/peerLinks";
@@ -84,6 +85,8 @@ export function useAvailableSettingsSearchItems() {
     useMessages(),
   );
   const cloudPublicConfig = hasCloudPublicConfig() === true;
+  // A source build reports communityOnly: it has no feed, so the release channel selects nothing.
+  const hasUpdateFeed = useDesktopUpdateState()?.communityOnly !== true;
   const wslSettingsRowVisible =
     isWslSettingsRowVisible({ state: desktopWsl.data, error: desktopWsl.error }) === true;
 
@@ -103,5 +106,6 @@ export function useAvailableSettingsSearchItems() {
     hasPrimaryEnvironment: primaryEnvironmentId !== null,
     hasSecretProvidersEnvironment,
     hasMcpGatewayEnvironment,
+    hasUpdateFeed,
   });
 }

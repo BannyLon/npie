@@ -44,9 +44,9 @@ export async function runCommunityReleaseCheck(bridge: {
           description: branchMoved
             ? m(
                 msg(
-                  "Newest on {branch}: {title}. Run git pull in your checkout to update; this build never overwrites your local changes.",
+                  "Newest commit is {sha}: {title}. Run git pull in your checkout; this build never overwrites your local changes.",
                 ),
-                { branch: head.sha, title: head.title },
+                { sha: head.sha, title: head.title },
               )
             : m(
                 msg(
@@ -67,9 +67,8 @@ export async function runCommunityReleaseCheck(bridge: {
             ? m(msg("Your checkout is on the newest commit"))
             : m(msg("You're on the newest community release")),
           description: head
-            ? m(msg("{branch} matches this build at {sha}."), {
-                branch: head.sha,
-                sha: result.localCommit ?? head.sha,
+            ? m(msg("Upstream main is at {sha}, the same commit this build runs."), {
+                sha: head.sha,
               })
             : m(msg("Nothing newer than {current} is published in {repository}."), {
                 current: result.currentVersion,

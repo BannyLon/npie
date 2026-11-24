@@ -672,6 +672,11 @@ export function resolveChangesTotals(
       deletions,
       baseRef: branchPreview.baseRef,
       breakdown: summarizeChangedFiles(branchPreview.files),
+      // The preview carries file stats only, so the commit count comes from the status snapshot
+      // for the same branch range.
+      ...(status?.branchChanges?.commitCount === undefined
+        ? {}
+        : { commitCount: status.branchChanges.commitCount }),
     };
   }
   if (!status) return null;

@@ -15,7 +15,14 @@ import { Tooltip, TooltipPopup, TooltipTrigger } from "../ui/tooltip";
 import { SpotlightHighlight } from "./SpotlightHighlight";
 import type { ModelPickerQuota } from "./useModelPickerQuotas";
 
-function ModelQuotaBadge({ quota }: { quota: ModelPickerQuota }) {
+function ModelQuotaBadge({
+  quota,
+  compact = false,
+}: {
+  quota: ModelPickerQuota;
+  /** Rows the user is not on: a bar per row would bury the conversation, so show only a warning. */
+  compact?: boolean;
+}) {
   const gt = useGT();
   const remaining = Math.max(0, Math.min(100, Math.round(quota.remainingPercent)));
   const critical = remaining < 20;
@@ -40,12 +47,14 @@ function ModelQuotaBadge({ quota }: { quota: ModelPickerQuota }) {
             )}
             aria-label={gt("{percent}% remaining", { percent: remaining })}
           >
-            <span className="relative block h-1 w-5 overflow-hidden rounded-full bg-muted-foreground/25">
-              <span
-                className={cn("absolute inset-y-0 left-0 rounded-full transition-[width]", fill)}
-                style={{ width: `${remaining}%` }}
-              />
-            </span>
+            {compact ? null : (
+              <span className="relative block h-1 w-5 overflow-hidden rounded-full bg-muted-foreground/25">
+                <span
+                  className={cn("absolute inset-y-0 left-0 rounded-full transition-[width]", fill)}
+                  style={{ width: `${remaining}%` }}
+                />
+              </span>
+            )}
             {remaining}%
           </span>
         }
@@ -150,7 +159,10 @@ export const ModelListRow = memo(function ModelListRow(props: {
           <span className="sr-only">, {props.providerDisplayName}</span>
         </div>
         {props.isSelected ? <CheckIcon className="size-3.5 shrink-0" aria-hidden="true" /> : null}
-        {props.quota ? <ModelQuotaBadge quota={props.quota} /> : null}
+        {/* The active model gets the full capsule; other rows stay quiet unless they run low. */}
+        {props.quota && (props.isSelected || props.quota.remainingPercent < 40) ? (
+          <ModelQuotaBadge quota={props.quota} compact={!props.isSelected} />
+        ) : null}
         {props.modelTagLabel ? (
           <span
             className="shrink-0 rounded border border-emerald-500/40 bg-emerald-500/10 px-1 py-px text-3xs font-medium leading-none text-emerald-700 dark:text-emerald-400"

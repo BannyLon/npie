@@ -87,7 +87,9 @@ const SOURCE_BRANCH = "main";
 
 type BranchHead = { sha: string; committedAt: string; title: string };
 
-let branchHeadCache: { head: BranchHead; at: number } | null = null;
+let branchHeadCache:
+  | { head: BranchHead; commits: ReadonlyArray<FeedCommit>; at: number }
+  | null = null;
 const BRANCH_HEAD_TTL_MS = 5 * 60 * 1000;
 
 /**
@@ -111,14 +113,72 @@ export function parseBranchHeadFeed(xml: string): BranchHead | null {
   return { sha: sha.slice(0, 12), committedAt, title };
 }
 
+/** One commit from the feed, kept so the check can say what kind of work is waiting. */
+type FeedCommit = { sha: string; committedAt: string; title: string };
+
+/** Every commit the feed lists, newest first. The feed caps at 20; that is enough to classify. */
+export function parseBranchFeedCommits(xml: string): ReadonlyArray<FeedCommit> {
+  const entries = xml.match(/<entry>[\s\S]*?<\/entry>/g) ?? [];
+  const commits: FeedCommit[] = [];
+  for (const entry of entries) {
+    const sha = /Grit::Commit\/([0-9a-f]{7,40})/.exec(entry)?.[1];
+    if (sha === undefined) continue;
+    const committedAt = /<updated>([^<]+)<\/updated>/.exec(entry)?.[1] ?? "";
+    const rawTitle = /<title>\s*([\s\S]*?)\s*<\/title>/.exec(entry)?.[1] ?? "";
+    const title = rawTitle
+      .replace(/&lt;/g, "<")
+      .replace(/&gt;/g, ">")
+      .replace(/&quot;/g, '"')
+      .replace(/&#39;/g, "'")
+      .replace(/&amp;/g, "&")
+      .trim();
+    commits.push({ sha: sha.slice(0, 12), committedAt, title });
+  }
+  return commits;
+}
+
+/**
+ * How much of the waiting work is new behaviour versus repairs. A conventional-commit prefix is
+ * the only signal the feed carries, and it is enough to answer "is updating worth it".
+ */
+export type CommitBreakdown = {
+  readonly features: number;
+  readonly fixes: number;
+  readonly other: number;
+  /** Feature titles, so the dialog can name what is new rather than only counting it. */
+  readonly featureTitles: ReadonlyArray<string>;
+};
+
+export function summarizeCommits(commits: ReadonlyArray<FeedCommit>): CommitBreakdown {
+  let features = 0;
+  let fixes = 0;
+  let other = 0;
+  const featureTitles: string[] = [];
+  for (const commit of commits) {
+    const kind = commit.title.split(":")[0]?.split("(")[0]?.trim().toLowerCase() ?? "";
+    if (kind === "feat") {
+      features += 1;
+      featureTitles.push(commit.title);
+    } else if (kind === "fix") {
+      fixes += 1;
+    } else {
+      other += 1;
+    }
+  }
+  return { features, fixes, other, featureTitles };
+}
+
 /**
  * Reads the branch head from the public Atom feed. The REST API allows 60 unauthenticated
  * requests an hour and answers 403 once spent, which a user clicking "check for updates" would
  * hit; the feed has no such budget and carries the same newest entry.
  */
-async function fetchBranchHead(repository: string, branch: string): Promise<BranchHead | null> {
+async function fetchBranch(
+  repository: string,
+  branch: string,
+): Promise<{ head: BranchHead; commits: ReadonlyArray<FeedCommit> } | null> {
   const cached = branchHeadCache;
-  if (cached !== null && Date.now() - cached.at < BRANCH_HEAD_TTL_MS) return cached.head;
+  if (cached !== null && Date.now() - cached.at < BRANCH_HEAD_TTL_MS) return cached;
   const response = await Electron.net.fetch(
     `https://github.com/${repository}/commits/${encodeURIComponent(branch)}.atom`,
     {
@@ -127,10 +187,12 @@ async function fetchBranchHead(repository: string, branch: string): Promise<Bran
     },
   );
   if (!response.ok) return null;
-  const head = parseBranchHeadFeed(await response.text());
+  const xml = await response.text();
+  const head = parseBranchHeadFeed(xml);
   if (head === null) return null;
-  branchHeadCache = { head, at: Date.now() };
-  return head;
+  const result = { head, commits: parseBranchFeedCommits(xml) };
+  branchHeadCache = { ...result, at: Date.now() };
+  return result;
 }
 
 /**
@@ -170,11 +232,16 @@ export async function checkCommunityRelease(options: {
   const base = { currentVersion: options.currentVersion, repository };
   const localCommit = readLocalCommit();
   try {
-    const head = await fetchBranchHead(repository, SOURCE_BRANCH).catch(() => null);
-    if (head) {
+    const branch = await fetchBranch(repository, SOURCE_BRANCH).catch(() => null);
+    if (branch) {
+      const { head } = branch;
       // Without a recorded local commit the build cannot know what it contains; report the head
       // and let the UI say the branch moved on rather than claiming the build is current.
       const mainAhead = localCommit === undefined ? true : head.sha !== localCommit;
+      // Classify only what sits above this build: everything else is already in the checkout.
+      const localIndex = branch.commits.findIndex((commit) => commit.sha === localCommit);
+      const waiting = localIndex === -1 ? branch.commits : branch.commits.slice(0, localIndex);
+      const work = summarizeCommits(waiting);
       return {
         ...base,
         status: mainAhead ? "available" : "current",
@@ -182,6 +249,12 @@ export async function checkCommunityRelease(options: {
         url: `https://github.com/${repository}/commits/${SOURCE_BRANCH}`,
         mainHead: head,
         mainAhead,
+        ...(mainAhead ? { upstreamWork: work } : {}),
+        recommendation: !mainAhead
+          ? "current"
+          : work.features > 0
+            ? "update-now"
+            : "optional",
         ...(localCommit === undefined ? {} : { localCommit }),
       };
     }

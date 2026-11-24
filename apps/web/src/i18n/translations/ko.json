@@ -10081,7 +10081,7 @@
   "5004547dc22a40db": "다운로드",
   "7d04c4f0bdb67741": "최신 상태",
   "943047215ad556d5": "업데이트 확인",
-  "ebb3e0b94af05589": "이 빌드는 커뮤니티 GitHub 릴리스를 확인합니다. 다운로드와 설치는 직접 해야 합니다.",
+  "1c9ea62b1c2bf640": "This build compares your checkout against the upstream main branch; updating is a git pull you run yourself.",
   "a474bef3f2ff5815": "업데이트가 있습니다.",
   "8bf01d9bb1aee8ad": "애플리케이션의 현재 버전입니다.",
   "04252d1e180b2731": "{policy} Nightly 빌드를 사용할 수 없습니다. 계속 업데이트를 받으려면 Stable로 전환하세요.",

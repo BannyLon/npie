@@ -10079,7 +10079,7 @@
   "5004547dc22a40db": "ダウンロード",
   "7d04c4f0bdb67741": "最新です",
   "943047215ad556d5": "更新を確認",
-  "ebb3e0b94af05589": "このビルドはコミュニティの GitHub リリースを確認します。ダウンロードとインストールは手動です。",
+  "1c9ea62b1c2bf640": "This build compares your checkout against the upstream main branch; updating is a git pull you run yourself.",
   "a474bef3f2ff5815": "更新があります。",
   "8bf01d9bb1aee8ad": "アプリケーションの現在のバージョン。",
   "04252d1e180b2731": "{policy} Nightly ビルドは利用できません。更新を受け取り続けるには安定版に切り替えてください。",

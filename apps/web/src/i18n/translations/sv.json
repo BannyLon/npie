@@ -10134,7 +10134,7 @@
   "5004547dc22a40db": "Ladda ned",
   "7d04c4f0bdb67741": "Uppdaterad",
   "943047215ad556d5": "Sök efter uppdateringar",
-  "ebb3e0b94af05589": "Den här bygget söker communityversioner på GitHub; nedladdning och installation sker fortfarande manuellt.",
+  "1c9ea62b1c2bf640": "This build compares your checkout against the upstream main branch; updating is a git pull you run yourself.",
   "a474bef3f2ff5815": "Uppdatering tillgänglig.",
   "8bf01d9bb1aee8ad": "Programmets aktuella version.",
   "04252d1e180b2731": "{policy} Nightly-versioner är inte tillgängliga; byt till Stable för att fortsätta få uppdateringar.",

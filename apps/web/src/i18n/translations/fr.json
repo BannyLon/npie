@@ -10126,7 +10126,7 @@
   "5004547dc22a40db": "Télécharger",
   "7d04c4f0bdb67741": "À jour",
   "943047215ad556d5": "Rechercher des mises à jour",
-  "ebb3e0b94af05589": "Cette version consulte les versions communautaires sur GitHub ; le téléchargement et l'installation restent manuels.",
+  "1c9ea62b1c2bf640": "This build compares your checkout against the upstream main branch; updating is a git pull you run yourself.",
   "a474bef3f2ff5815": "Mise à jour disponible.",
   "8bf01d9bb1aee8ad": "Version actuelle de l’application.",
   "04252d1e180b2731": "{policy} Les builds Nightly ne sont pas disponibles ; passez à Stable pour continuer à recevoir les mises à jour.",

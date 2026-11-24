@@ -10136,7 +10136,7 @@
   "5004547dc22a40db": "Download",
   "7d04c4f0bdb67741": "Up to Date",
   "943047215ad556d5": "Check for Updates",
-  "ebb3e0b94af05589": "This build checks the community GitHub releases; downloading and installing stay manual.",
+  "1c9ea62b1c2bf640": "This build compares your checkout against the upstream main branch; updating is a git pull you run yourself.",
   "a474bef3f2ff5815": "Update available.",
   "8bf01d9bb1aee8ad": "Current version of the application.",
   "04252d1e180b2731": "{policy} Nightly builds are not available; switch to Stable to keep getting updates.",

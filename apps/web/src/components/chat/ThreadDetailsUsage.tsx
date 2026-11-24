@@ -15,7 +15,8 @@ import {
 import { formatDuration, limitsNotice } from "@t3tools/shared/usageLimitsCopy";
 import { Link } from "@tanstack/react-router";
 import { msg, useGT, useLocale, useMessages } from "gt-react";
-import type { ReactNode } from "react";
+import { type ReactNode, useState } from "react";
+import { normaliseModelId } from "./useModelPickerQuotas";
 
 import { usePrimarySettings } from "../../hooks/useSettings";
 import { useNowMinute } from "../../hooks/useNowMinute";
@@ -93,12 +94,15 @@ export function ThreadDetailsUsage({
 function InstanceRows({
   limits,
   now,
+  model,
 }: {
   readonly limits: ServerProviderUsageLimits;
   readonly now: number;
+  readonly model: string | null;
 }) {
   const gt = useGT();
   const m = useMessages();
+  const [showAll, setShowAll] = useState(false);
   const notice = limitsNotice(limits, m);
   if (notice) {
     return (
@@ -112,7 +116,35 @@ function InstanceRows({
       />
     );
   }
-  return limits.windows.map((window) => <LimitRow key={window.id} window={window} now={now} />);
+  // A provider can report one window per model, which buries the thread in bars. Keep the window
+  // that applies to the model in use; the rest stay one click away.
+  const active = model === null ? null : normaliseModelId(model);
+  const appliesToActive = (window: ServerProviderUsageWindow) =>
+    active !== null &&
+    (window.modelIds ?? []).some((id) => normaliseModelId(id) === active);
+  const current = limits.windows.find(appliesToActive);
+  const ordered =
+    current === undefined
+      ? limits.windows
+      : [current, ...limits.windows.filter((window) => window !== current)];
+  const shown = showAll || current === undefined ? ordered : ordered.slice(0, 1);
+  const hidden = ordered.length - shown.length;
+  return (
+    <>
+      {shown.map((window) => (
+        <LimitRow key={window.id} window={window} now={now} />
+      ))}
+      {hidden > 0 ? (
+        <button
+          type="button"
+          onClick={() => setShowAll(true)}
+          className="col-span-full justify-self-start text-xs text-muted-foreground underline-offset-2 hover:underline"
+        >
+          {gt("Show {count} more", { count: String(hidden) })}
+        </button>
+      ) : null}
+    </>
+  );
 }
 
 /** The thread's context window. The bar fills as context is used; the tick marks auto-compaction. */

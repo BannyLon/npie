@@ -1102,6 +1102,7 @@ function CheckoutGitActionsControl({
   );
   const changesTotals = resolvedChangesTotals ?? { insertions: 0, deletions: 0 };
   const changesBreakdown = resolvedChangesTotals?.breakdown ?? null;
+  const changesCommitCount = resolvedChangesTotals?.commitCount ?? null;
   const changesBaseLabel = resolvedChangesTotals
     ? resolvedChangesTotals.baseRef === null
       ? gt("Uncommitted")
@@ -1726,26 +1727,36 @@ function CheckoutGitActionsControl({
                   {changesBaseLabel}
                 </SharedTooltipTrigger>
               ) : null}
-              <span className="ml-auto flex shrink-0 items-baseline gap-2 ps-2 font-mono tabular-nums">
-                <span
-                  className={
-                    changesTotals.insertions
-                      ? "text-diff-addition-foreground"
-                      : "text-muted-foreground"
-                  }
-                >
-                  +{formatDiffCount(changesTotals.insertions)}
+              {/* A branch comparison counts commits: line totals would mostly restate the size of
+                  whatever was merged in, which says nothing about this work. */}
+              {changesCommitCount !== null ? (
+                <span className="ml-auto shrink-0 ps-2 font-mono tabular-nums text-muted-foreground">
+                  {gt("{count, plural, one {# commit} other {# commits}}", {
+                    count: String(changesCommitCount),
+                  })}
                 </span>
-                <span
-                  className={
-                    changesTotals.deletions
-                      ? "text-diff-deletion-foreground"
-                      : "text-muted-foreground"
-                  }
-                >
-                  -{formatDiffCount(changesTotals.deletions)}
+              ) : (
+                <span className="ml-auto flex shrink-0 items-baseline gap-2 ps-2 font-mono tabular-nums">
+                  <span
+                    className={
+                      changesTotals.insertions
+                        ? "text-diff-addition-foreground"
+                        : "text-muted-foreground"
+                    }
+                  >
+                    +{formatDiffCount(changesTotals.insertions)}
+                  </span>
+                  <span
+                    className={
+                      changesTotals.deletions
+                        ? "text-diff-deletion-foreground"
+                        : "text-muted-foreground"
+                    }
+                  >
+                    -{formatDiffCount(changesTotals.deletions)}
+                  </span>
                 </span>
-              </span>
+              )}
             </span>
           </TooltipTrigger>
           {changesBreakdown && (changesTotals.insertions > 0 || changesTotals.deletions > 0) ? (

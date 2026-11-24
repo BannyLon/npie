@@ -5292,7 +5292,21 @@ export const makeGitVcsDriverCore = Effect.fn("makeGitVcsDriverCore")(function* 
       insertions += file.additions;
       deletions += file.deletions;
     }
-    return { baseRef, insertions, deletions };
+    // Merges excluded: a merge of upstream would otherwise count as one commit carrying hundreds.
+    const countResult = yield* executeGit(
+      "GitVcsDriver.readBranchChangeTotals.count",
+      cwd,
+      ["rev-list", "--count", "--no-merges", `${mergeBase}..HEAD`],
+      { allowNonZeroExit: true },
+    );
+    const commitCount =
+      countResult.exitCode === 0 ? Number.parseInt(countResult.stdout.trim(), 10) : undefined;
+    return {
+      baseRef,
+      insertions,
+      deletions,
+      ...(commitCount === undefined || Number.isNaN(commitCount) ? {} : { commitCount }),
+    };
   }, Effect.scoped);
 
   const reviewCommitError = (cwd: string, detail: string) =>

@@ -5,9 +5,9 @@ import { toastManager } from "./ui/toast";
 import { stackedThreadToast } from "./ui/toastHelpers";
 
 /**
- * The app-level "check for updates" action of a source build: ask the community GitHub releases,
- * report the answer, and open the release page. Nothing is downloaded or installed here, so the
- * same action serves the settings row, the sidebar pill and the macOS menu.
+ * The app-level "check for updates" action of a source build: compare this checkout against the
+ * upstream main branch, report the answer, and open the commit list. Nothing is downloaded or
+ * installed here, so the same action serves the settings row, the sidebar pill and the macOS menu.
  *
  * Both entry points share this so the wording and the behaviour cannot drift apart.
  */

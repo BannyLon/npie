@@ -16,7 +16,6 @@ import { formatDuration, limitsNotice } from "@t3tools/shared/usageLimitsCopy";
 import { Link } from "@tanstack/react-router";
 import { msg, useGT, useLocale, useMessages } from "gt-react";
 import { type ReactNode, useState } from "react";
-import { normaliseModelId } from "./useModelPickerQuotas";
 
 import { usePrimarySettings } from "../../hooks/useSettings";
 import { useNowMinute } from "../../hooks/useNowMinute";
@@ -33,6 +32,9 @@ import {
   resolveThreadDetailsLimits,
   resolveThreadHttpQuotas,
 } from "./ThreadDetailsUsage.logic";
+
+/** Rows the panel shows before asking; enough to see what is tight, not a wall of bars. */
+const VISIBLE_USAGE_ROWS = 2;
 
 const PACE_LABEL: Record<LimitPace, string> = {
   ahead: msg("Ahead of pace"),
@@ -94,11 +96,9 @@ export function ThreadDetailsUsage({
 function InstanceRows({
   limits,
   now,
-  model,
 }: {
   readonly limits: ServerProviderUsageLimits;
   readonly now: number;
-  readonly model: string | null;
 }) {
   const gt = useGT();
   const m = useMessages();
@@ -116,18 +116,13 @@ function InstanceRows({
       />
     );
   }
-  // A provider can report one window per model, which buries the thread in bars. Keep the window
-  // that applies to the model in use; the rest stay one click away.
-  const active = model === null ? null : normaliseModelId(model);
-  const appliesToActive = (window: ServerProviderUsageWindow) =>
-    active !== null &&
-    (window.modelIds ?? []).some((id) => normaliseModelId(id) === active);
-  const current = limits.windows.find(appliesToActive);
-  const ordered =
-    current === undefined
-      ? limits.windows
-      : [current, ...limits.windows.filter((window) => window !== current)];
-  const shown = showAll || current === undefined ? ordered : ordered.slice(0, 1);
+  // Providers report many windows (a bucket per model, plus family rollups), which buries the
+  // thread in bars. Keep the tightest few visible and leave the rest one click away; matching on
+  // model ids is not enough because the rollup buckets carry none.
+  const byTightness = (a: ServerProviderUsageWindow, b: ServerProviderUsageWindow) =>
+    remainingPercent(a) - remainingPercent(b);
+  const ordered = [...limits.windows].sort(byTightness);
+  const shown = showAll ? ordered : ordered.slice(0, VISIBLE_USAGE_ROWS);
   const hidden = ordered.length - shown.length;
   return (
     <>

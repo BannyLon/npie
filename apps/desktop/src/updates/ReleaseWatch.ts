@@ -1,21 +1,19 @@
-// @effect-diagnostics nodeBuiltinImport:off - a release receipt is a plain file, outside the Effect runtime's lifetime.
-// @effect-diagnostics globalDate:off - the receipt records wall-clock time for the user, not a Duration.
+// @effect-diagnostics globalDate:off - the branch-head cache measures a plain elapsed interval, not an Effect Duration.
 // @effect-diagnostics globalTimers:off - polling starts before the app runtime exists and must not need it.
+// @effect-diagnostics nodeBuiltinImport:off - reading the checkout's HEAD is a one-off shell call, not runtime work.
 /**
  * Community-edition release watch. Electron's auto-updater stays off so an official build can
- * never overwrite local changes; this only polls and *tells* the user. Downloading, installing and
- * relaunching stay manual, and the notification opens the page directly.
+ * never overwrite local changes. Upstream commits land hourly, so the background watch only logs
+ * what it finds; telling the user is left to the manual "check for updates" entries.
  */
 import * as Electron from "electron";
 import type { DesktopCommunityReleaseCheck } from "@t3tools/contracts";
 import * as NodeChildProcess from "node:child_process";
-import * as NodeFS from "node:fs";
 import * as NodePath from "node:path";
 
 const CHECK_INTERVAL_MS = 6 * 60 * 60 * 1000;
 const FIRST_CHECK_DELAY_MS = 8_000;
 const REQUEST_TIMEOUT_MS = 15_000;
-const STATE_FILE = "release-watch.json";
 
 /** The release feed this fork follows. Override per checkout with T3_RELEASE_REPO=owner/name. */
 const DEFAULT_REPOSITORY = "pingdotgg/t3code";
@@ -27,12 +25,6 @@ export function resolveReleaseRepository(explicit?: string): string {
   return /^[^/\s]+\/[^/\s]+$/.test(trimmed) ? trimmed : DEFAULT_REPOSITORY;
 }
 
-type WatchState = {
-  /** Tag the user was last told about, so one release never notifies twice a day. */
-  readonly notifiedTag?: string;
-  readonly notifiedAt?: string;
-};
-
 export type ReleaseWatchOptions = {
   /** Version of this build, compared against the release tag. */
   readonly currentVersion: string;
@@ -40,24 +32,6 @@ export type ReleaseWatchOptions = {
   /** Reports the outcome; the desktop log keeps this for support. */
   readonly onResult?: ((message: string) => void) | undefined;
 };
-
-function readState(path: string): WatchState {
-  try {
-    const parsed: unknown = JSON.parse(NodeFS.readFileSync(path, "utf8"));
-    return typeof parsed === "object" && parsed !== null ? (parsed as WatchState) : {};
-  } catch {
-    return {};
-  }
-}
-
-function writeState(path: string, state: WatchState): void {
-  try {
-    NodeFS.mkdirSync(NodePath.dirname(path), { recursive: true });
-    NodeFS.writeFileSync(path, JSON.stringify(state, null, 2));
-  } catch {
-    // A missing receipt only costs one extra notification; never break startup over it.
-  }
-}
 
 /** Numeric semver comparison: 0.1.11 < 0.2.0. Prerelease suffixes compare by their numbers. */
 export function compareVersions(left: string, right: string): number {
@@ -243,7 +217,6 @@ export async function checkCommunityRelease(options: {
  */
 export function startReleaseWatch(options: ReleaseWatchOptions): () => void {
   const repository = resolveReleaseRepository(options.repository);
-  const statePath = NodePath.join(Electron.app.getPath("userData"), STATE_FILE);
   let stopped = false;
   let timer: NodeJS.Timeout | null = null;
 
@@ -261,35 +234,14 @@ export function startReleaseWatch(options: ReleaseWatchOptions): () => void {
       options.onResult?.(`release watch: ${options.currentVersion} is current (${result.version})`);
       return;
     }
-    const tag = result.version ?? "";
-    const url = result.url ?? `https://github.com/${repository}/releases/latest`;
-    try {
-      const state = readState(statePath);
-      if (state.notifiedTag === tag) {
-        options.onResult?.(`release watch: already announced ${tag}`);
-        return;
-      }
-      if (!Electron.Notification.isSupported()) {
-        options.onResult?.(`release watch: ${tag} available, notifications unavailable`);
-        return;
-      }
-      const notification = new Electron.Notification({
-        title: `T3 Npie ${tag} is available`,
-        body: "A newer community release exists. Open the download page to install it yourself.",
-        silent: false,
-      });
-      notification.on("click", () => {
-        void Electron.shell.openExternal(url);
-      });
-      notification.show();
-      writeState(statePath, {
-        notifiedTag: tag,
-        notifiedAt: new Date().toISOString(),
-      });
-      options.onResult?.(`release watch: announced ${tag}`);
-    } catch (error) {
-      options.onResult?.(`release watch failed: ${String(error)}`);
-    }
+    // Upstream commits land hourly, so a background notification would fire constantly. Record
+    // it for support and leave telling the user to the manual "check for updates" entries.
+    const head = result.mainHead;
+    options.onResult?.(
+      head === undefined
+        ? `release watch: ${result.version ?? "a release"} is available`
+        : `release watch: main moved to ${head.sha} (${head.title})`,
+    );
   };
 
   const schedule = () => {

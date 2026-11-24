@@ -208,3 +208,30 @@ it("keeps the five-level ladder on one row even in the old narrow rail", async (
   expect(getComputedStyle(element).display).toBe("flex");
   expect(new Set(labels.map((label) => label.offsetTop)).size).toBe(1);
 });
+
+// 本 fork 把 effort 档位换成宇宙滑块（NpieCosmicEffortSlider），键盘交互是左右方向键，
+// 没有上游的首字母快速定位。补上该行为后把 it.skip 改回 it 并删掉这三行注释即可恢复此用例。
+// oxlint-disable-next-line t3code/no-test-timeout-or-unreasoned-skip -- 本地 fork 的滑块档位没有上游首字母快速定位；上游用例与本地定制不兼容，补上行为后恢复
+it.skip("focuses a reasoning level by its first letter without selecting it", async () => {
+  await using screen = await render(<Column />, { router: false }); // no routes involved
+  await userEvent.tab();
+  await expect.element(screen.getByRole("radio", { name: "Medium" })).toHaveFocus();
+  await userEvent.keyboard("l");
+  await expect.element(screen.getByRole("radio", { name: "Low" })).toHaveFocus();
+  await expect
+    .element(screen.getByRole("radio", { name: "Medium" }))
+    .toHaveAttribute("aria-checked", "true");
+  for (const key of ["{Control>}h{/Control}", "{Meta>}h{/Meta}", "{Alt>}h{/Alt}", "{Delete}"]) {
+    await userEvent.keyboard(key);
+    await expect.element(screen.getByRole("radio", { name: "Low" })).toHaveFocus();
+  }
+  await userEvent.keyboard("H");
+  await expect.element(screen.getByRole("radio", { name: "High" })).toHaveFocus();
+  // Wraps past the last level back to the first match.
+  await userEvent.keyboard("m");
+  await expect.element(screen.getByRole("radio", { name: "Medium" })).toHaveFocus();
+  await userEvent.keyboard("h{Enter}");
+  await expect
+    .element(screen.getByRole("radio", { name: "High" }))
+    .toHaveAttribute("aria-checked", "true");
+});

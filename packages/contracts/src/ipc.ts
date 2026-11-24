@@ -421,6 +421,18 @@ export interface DesktopCommunityReleaseCheck {
   };
   /** True when `mainHead` is newer than the commit this build was made from. */
   mainAhead?: boolean;
+  /**
+   * What is waiting upstream, split by conventional-commit kind. A branch of pure fixes is safe to
+   * skip; features are what makes an update worth doing.
+   */
+  upstreamWork?: {
+    readonly features: number;
+    readonly fixes: number;
+    readonly other: number;
+    readonly featureTitles: ReadonlyArray<string>;
+  };
+  /** One-line verdict for the user: update now, or nothing here needs them yet. */
+  recommendation?: "update-now" | "optional" | "current";
   /** Commit this build was made from, when the build recorded it. */
   localCommit?: string;
 }
@@ -443,6 +455,17 @@ export const DesktopCommunityReleaseCheckSchema = Schema.Struct({
     }),
   ),
   mainAhead: Schema.optional(Schema.Boolean),
+  upstreamWork: Schema.optional(
+    Schema.Struct({
+      features: Schema.Number,
+      fixes: Schema.Number,
+      other: Schema.Number,
+      featureTitles: Schema.Array(Schema.String),
+    }),
+  ),
+  recommendation: Schema.optional(
+    Schema.Literals(["update-now", "optional", "current"]),
+  ),
   localCommit: Schema.optional(Schema.String),
 });
 

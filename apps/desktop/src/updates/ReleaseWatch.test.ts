@@ -1,6 +1,12 @@
 import { describe, expect, it } from "vite-plus/test";
 
-import { compareVersions, parseBranchHeadFeed, resolveReleaseRepository } from "./ReleaseWatch.ts";
+import {
+  compareVersions,
+  parseBranchFeedCommits,
+  parseBranchHeadFeed,
+  resolveReleaseRepository,
+  summarizeCommits,
+} from "./ReleaseWatch.ts";
 
 describe("resolveReleaseRepository", () => {
   it("accepts owner/name and strips a GitHub URL", () => {
@@ -57,5 +63,57 @@ describe("branch head parsing", () => {
 
   it("returns null when the feed carries no commit entry", () => {
     expect(parseBranchHeadFeed("<feed></feed>")).toBeNull();
+  });
+});
+
+describe("parseBranchFeedCommits", () => {
+  it("reads every entry in feed order, newest first", () => {
+    const xml = `<feed>
+  <entry>
+    <id>tag:github.com,2008:Grit::Commit/84a0c0516f53aaaa</id>
+    <updated>2026-11-24T08:12:40Z</updated>
+    <title>fix(server): an image shows as an attachment</title>
+  </entry>
+  <entry>
+    <id>tag:github.com,2008:Grit::Commit/2fe7febc8d73bbbb</id>
+    <updated>2026-11-24T07:57:07Z</updated>
+    <title>feat(web): a new command palette</title>
+  </entry>
+</feed>`;
+    const commits = parseBranchFeedCommits(xml);
+    expect(commits.map((commit) => commit.sha)).toEqual(["84a0c0516f53", "2fe7febc8d73"]);
+    expect(commits[1]?.title).toBe("feat(web): a new command palette");
+    expect(commits[0]?.committedAt).toBe("2026-11-24T08:12:40Z");
+  });
+});
+
+describe("summarizeCommits", () => {
+  const commit = (title: string) => ({ sha: "abc123def456", committedAt: "", title });
+
+  it("counts features separately from fixes", () => {
+    const work = summarizeCommits([
+      commit("feat(web): a new command palette"),
+      commit("feat(server): workflows can be scheduled"),
+      commit("fix(web): a label no longer overlaps"),
+      commit("docs(security): clarify triage"),
+      commit("ci: bump the release job"),
+    ]);
+    expect(work.features).toBe(2);
+    expect(work.fixes).toBe(1);
+    expect(work.other).toBe(2);
+    expect(work.featureTitles).toEqual([
+      "feat(web): a new command palette",
+      "feat(server): workflows can be scheduled",
+    ]);
+  });
+
+  it("treats a branch of pure fixes as nothing that needs the user", () => {
+    const work = summarizeCommits([
+      commit("fix(server): a hook runs at most 60 times a minute"),
+      commit("fix(desktop): a WSL backend answers before ready"),
+      commit("chore(deps): refresh the lockfile"),
+    ]);
+    expect(work.features).toBe(0);
+    expect(work.fixes).toBe(2);
   });
 });

@@ -23,6 +23,15 @@ export async function runCommunityReleaseCheck(bridge: {
       | { readonly sha: string; readonly committedAt: string; readonly title: string }
       | undefined;
     mainAhead?: boolean | undefined;
+    upstreamWork?:
+      | {
+          readonly features: number;
+          readonly fixes: number;
+          readonly other: number;
+          readonly featureTitles: ReadonlyArray<string>;
+        }
+      | undefined;
+    recommendation?: "update-now" | "optional" | "current" | undefined;
     localCommit?: string | undefined;
   }>;
   openExternal: (url: string) => Promise<unknown>;
@@ -37,17 +46,31 @@ export async function runCommunityReleaseCheck(bridge: {
         stackedThreadToast({
           type: "info",
           title: branchMoved
-            ? m(msg("Upstream main has newer commits"))
+            ? result.recommendation === "update-now"
+              ? m(msg("Worth updating: new features are waiting"))
+              : m(msg("Nothing here needs you yet: upstream is only fixing bugs"))
             : m(msg("Community release {version} is available"), {
                 version: result.version ?? "",
               }),
           description: branchMoved
-            ? m(
-                msg(
-                  "Newest commit is {sha}: {title}. Run git pull in your checkout; this build never overwrites your local changes.",
-                ),
-                { sha: head.sha, title: head.title },
-              )
+            ? (() => {
+                const work = result.upstreamWork;
+                const counts =
+                  work === undefined
+                    ? null
+                    : m(
+                        msg(
+                          "{features, plural, =0 {no new features} one {# new feature} other {# new features}} · {fixes, plural, =0 {no fixes} one {# fix} other {# fixes}}",
+                        ),
+                        { features: String(work.features), fixes: String(work.fixes) },
+                      );
+                const newest = work?.featureTitles[0] ?? head.title;
+                return counts === null
+                  ? newest
+                  : `${counts}\n${newest}\n${m(
+                      msg("Run git pull when you choose to; this build never overwrites your local changes."),
+                    )}`;
+              })()
             : m(
                 msg(
                   "You're running {current}. The release page opens in your browser; installing stays manual.",

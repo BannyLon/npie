@@ -98,31 +98,44 @@ const checkCommunityReleaseFromMenu = Effect.fn("desktop.menu.checkCommunityRele
     return;
   }
 
+  const head = result.mainHead;
+
   if (result.status === "current") {
     yield* electronDialog.showMessageBox({
       type: "info",
       title: m(msg("You're up to date!")),
-      message: m(msg("T3 Code {version} is currently the newest version available."), {
-        version: appVersion,
-      }),
-      detail: result.repository,
+      message: head
+        ? m(msg("Your checkout already has the newest commit on main."))
+        : m(msg("T3 Code {version} is currently the newest version available."), {
+            version: appVersion,
+          }),
+      detail: head
+        ? `${result.repository} · main@${head.sha}`
+        : result.repository,
       buttons: [m(msg("OK"))],
     });
     return;
   }
 
   const url = result.url;
+  // A source build advances by pulling `main`, so name the commit instead of a release tag.
   const { response } = yield* electronDialog.showMessageBox({
     type: "info",
     title: m(msg("Update available")),
-    message: m(msg("T3 Code {version} is available."), { version: result.version ?? "" }),
-    detail: m(
-      msg(
-        "This build is compiled from source, so automatic updates are disabled. Update manually.",
-      ),
-    ),
+    message: head
+      ? m(msg("Upstream main has newer commits."))
+      : m(msg("T3 Code {version} is available."), { version: result.version ?? "" }),
+    detail: head
+      ? `${head.title}\n\n${result.repository} · main@${head.sha}\n\n${m(
+          msg("Run git pull in your checkout. This build never overwrites your local changes."),
+        )}`
+      : m(
+          msg(
+            "This build is compiled from source, so automatic updates are disabled. Update manually.",
+          ),
+        ),
     buttons: [
-      m(msg("Download", { $context: "button, downloads an app update" })),
+      m(msg("Open commits", { $context: "button, opens the upstream commit list" })),
       m(msg("Later")),
     ],
     defaultId: 0,

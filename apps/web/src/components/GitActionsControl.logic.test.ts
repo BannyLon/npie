@@ -314,6 +314,37 @@ describe("resolveAutoFeatureBranchName", () => {
 });
 
 describe("resolveChangesTotals", () => {
+  it("carries the branch commit count so the row can show commits instead of line totals", () => {
+    assert.deepInclude(
+      resolveChangesTotals(
+        status({
+          branchChanges: {
+            baseRef: "origin/main",
+            insertions: 21858,
+            deletions: 2382,
+            commitCount: 11,
+          },
+        }),
+      ),
+      { baseRef: "origin/main", commitCount: 11 },
+    );
+  });
+
+  it("leaves the commit count absent for uncommitted work", () => {
+    const totals = resolveChangesTotals(
+      status({
+        hasWorkingTreeChanges: true,
+        branchChanges: { baseRef: "origin/main", insertions: 0, deletions: 0, commitCount: 0 },
+        workingTree: {
+          files: [{ path: "a.ts", insertions: 4, deletions: 1 }],
+          insertions: 4,
+          deletions: 1,
+        },
+      }),
+    );
+    assert.isUndefined(totals?.commitCount);
+  });
+
   it("does not let an empty branchChanges hide a dirty working tree", () => {
     assert.deepInclude(
       resolveChangesTotals(

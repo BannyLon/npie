@@ -247,6 +247,8 @@ const VcsStatusLocalShape = {
       baseRef: Schema.NullOr(GitRefName),
       insertions: NonNegativeInt,
       deletions: NonNegativeInt,
+      /** Commits between the merge base and HEAD, merges excluded. */
+      commitCount: Schema.optional(NonNegativeInt),
     }),
   ),
 };

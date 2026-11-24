@@ -648,6 +648,8 @@ export type ChangesLineTotals = {
   readonly baseRef: string | null;
   /** `null` when the selected totals carry no per-file stats. */
   readonly breakdown: PullRequestChangeBreakdown;
+  /** Commits between the merge base and HEAD, merges excluded; absent when unknown. */
+  readonly commitCount?: number;
 };
 
 // `branchChanges ?? workingTree` treats `{0,0}` as present, so a zero branch total hid a dirty
@@ -685,6 +687,9 @@ export function resolveChangesTotals(
     insertions: selected.insertions,
     deletions: selected.deletions,
     baseRef: selected.baseRef,
+    ...(selected === branch && branch.commitCount !== undefined
+      ? { commitCount: branch.commitCount }
+      : {}),
     breakdown:
       selected === tree
         ? summarizeChangedFiles(

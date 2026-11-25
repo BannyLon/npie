@@ -9018,7 +9018,7 @@
   "f9904f78d3003f58": "Fast worktree checkout",
   "9c2f647882522302": "The selected machines use different agent feedback modes.",
   "31bbf7bf8c0a5279": "Agent feedback",
-  "ba9314da8261e4ca": [
+  "a7a4b8120dab871f": [
     "Share a thread with a guest who watches it live in a browser and sends messages you approve. Needs Npie Connect: sign in and link this machine in",
     " ",
     {
@@ -9026,7 +9026,7 @@
       "i": 1,
       "c": "Sharing & access"
     },
-    ". Turning it off stops every guest link."
+    "."
   ],
   "bff0033ea41eb38e": [
     "Let agents here work on your other machines, and theirs here. Turn it on for each machine, then link them in",
@@ -12668,10 +12668,14 @@
   "dd7a1e58c2553933": "wakes in {duration}",
   "95cc952724dd7310": "about to wake",
   "3cc34921c0128593": "running",
-  "e777db2880f53a46": "nobody answered",
   "dc90739d391a5e67": "You said {choice}",
   "4e96712d839ccbff": "{who} said {choice}",
+  "e777db2880f53a46": "nobody answered",
+  "201490988858b511": "withdrawn by {by}",
   "389f2563b5b763fd": "Quick steps",
+  "99451a5d2d40440f": "Withdrawn by {by}.",
+  "3ee30a50b70fffab": "Withdrawn by {by}: {reason}",
+  "92e129bf413a1220": "withdrawn",
   "a41c8d758121ad81": "slept",
   "9db248b770096984": "waited",
   "c76124517af28686": "running for {duration}",

@@ -79,6 +79,45 @@ async function fetchLatestRelease(repository: string): Promise<ReleaseInfo | nul
   };
 }
 
+/** Resolve a release tag to the commit it points at, following annotated tags. */
+async function fetchReleaseTagSha(repository: string, tag: string): Promise<string | null> {
+  const response = await Electron.net.fetch(
+    `https://api.github.com/repos/${repository}/git/ref/tags/${encodeURIComponent(tag)}`,
+    {
+      headers: {
+        accept: "application/vnd.github+json",
+        "user-agent": "t3-npie-release-watch",
+      },
+      signal: AbortSignal.timeout(REQUEST_TIMEOUT_MS),
+    },
+  );
+  if (!response.ok) return null;
+  const body: unknown = await response.json();
+  if (typeof body !== "object" || body === null) return null;
+  const obj = body as Record<string, unknown>;
+  const ref = obj.object as Record<string, unknown> | undefined;
+  const sha = typeof ref?.sha === "string" ? ref.sha : null;
+  if (!sha) return null;
+  if (ref?.type === "tag") {
+    const tagResponse = await Electron.net.fetch(
+      `https://api.github.com/repos/${repository}/git/tags/${encodeURIComponent(sha)}`,
+      {
+        headers: {
+          accept: "application/vnd.github+json",
+          "user-agent": "t3-npie-release-watch",
+        },
+        signal: AbortSignal.timeout(REQUEST_TIMEOUT_MS),
+      },
+    );
+    if (!tagResponse.ok) return null;
+    const tagBody: unknown = await tagResponse.json();
+    if (typeof tagBody !== "object" || tagBody === null) return null;
+    const target = (tagBody as Record<string, unknown>).object as Record<string, unknown> | undefined;
+    return typeof target?.sha === "string" ? target.sha : null;
+  }
+  return sha;
+}
+
 /**
  * The branch a source build actually follows. A `git pull` here, not a published release, is how
  * this install moves forward, so the check has to read the branch head too.
@@ -218,6 +257,27 @@ function readLocalCommit(): string | undefined {
 }
 
 /**
+ * Whether the local checkout already contains `sha`. A source fork legitimately sits ahead of a
+ * release tag with its own commits, so "update available" must mean the tag is NOT an ancestor of
+ * HEAD — not that local HEAD differs from some upstream ref.
+ */
+function localContainsCommit(sha: string): boolean | undefined {
+  try {
+    const repoRoot = NodePath.resolve(Electron.app.getAppPath(), "../../..");
+    NodeChildProcess.execFileSync(
+      "git",
+      ["merge-base", "--is-ancestor", sha, "HEAD"],
+      { cwd: repoRoot, encoding: "utf8", stdio: ["ignore", "pipe", "ignore"], timeout: 5_000 },
+    );
+    return true;
+  } catch (error) {
+    // exit 1 means "not an ancestor"; any other failure means we cannot tell.
+    const code = (error as { status?: number })?.status;
+    return code === 1 ? false : undefined;
+  }
+}
+
+/**
  * One community release check. The manual "Check for updates" entry points use this instead of
  * electron-updater, which has no feed in a source build; the same call also feeds the watch.
  *
@@ -232,13 +292,37 @@ export async function checkCommunityRelease(options: {
   const base = { currentVersion: options.currentVersion, repository };
   const localCommit = readLocalCommit();
   try {
+    // Ask the latest published release first. A source fork sits ahead of main with its own
+    // commits, so comparing HEAD to the branch tip would report "available" forever. The release
+    // tag is what actually moves this install forward.
+    const release = await fetchLatestRelease(repository).catch(() => null);
+    if (release) {
+      // Resolve the tag to a commit so we can ask whether this checkout already contains it.
+      const tagSha = await fetchReleaseTagSha(repository, release.tag).catch(() => null);
+      const contains = tagSha === null ? undefined : localContainsCommit(tagSha);
+      // Fall back to the declared version when ancestry cannot be determined.
+      const current =
+        contains === true
+          ? true
+          : contains === false
+            ? false
+            : compareVersions(release.tag, options.currentVersion) <= 0;
+      return {
+        ...base,
+        status: current ? "current" : "available",
+        version: release.tag,
+        url: release.url,
+        ...(localCommit === undefined ? {} : { localCommit }),
+      };
+    }
+
     const branch = await fetchBranch(repository, SOURCE_BRANCH).catch(() => null);
     if (branch) {
       const { head } = branch;
-      // Without a recorded local commit the build cannot know what it contains; report the head
-      // and let the UI say the branch moved on rather than claiming the build is current.
-      const mainAhead = localCommit === undefined ? true : head.sha !== localCommit;
-      // Classify only what sits above this build: everything else is already in the checkout.
+      // No published release: fall back to the branch head. Compare ancestry rather than raw
+      // sha equality so a fork's own commits do not look like an update.
+      const containsHead = localContainsCommit(head.sha);
+      const mainAhead = containsHead === false;
       const localIndex = branch.commits.findIndex((commit) => commit.sha === localCommit);
       const waiting = localIndex === -1 ? branch.commits : branch.commits.slice(0, localIndex);
       const work = summarizeCommits(waiting);
@@ -250,30 +334,16 @@ export async function checkCommunityRelease(options: {
         mainHead: head,
         mainAhead,
         ...(mainAhead ? { upstreamWork: work } : {}),
-        recommendation: !mainAhead
-          ? "current"
-          : work.features > 0
-            ? "update-now"
-            : "optional",
+        recommendation: !mainAhead ? "current" : work.features > 0 ? "update-now" : "optional",
         ...(localCommit === undefined ? {} : { localCommit }),
       };
     }
 
-    const release = await fetchLatestRelease(repository);
-    if (!release) {
-      return {
-        ...base,
-        status: "failed",
-        failureReason: "no-data",
-        message: `no release or branch head for ${repository}`,
-      };
-    }
     return {
       ...base,
-      status: compareVersions(release.tag, options.currentVersion) <= 0 ? "current" : "available",
-      version: release.tag,
-      url: release.url,
-      ...(localCommit === undefined ? {} : { localCommit }),
+      status: "failed",
+      failureReason: "no-data",
+      message: `no release or branch head for ${repository}`,
     };
   } catch (error) {
     return {

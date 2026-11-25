@@ -83,20 +83,32 @@ export async function runCommunityReleaseCheck(bridge: {
       return;
     }
     if (result.status === "current") {
+      // A published release is the authoritative answer; only fall back to branch wording when
+      // no release tag was available and the check had to read main.
+      const releaseTag = result.mainHead === undefined ? result.version : undefined;
       toastManager.add(
         stackedThreadToast({
           type: "success",
-          title: head
-            ? m(msg("Your checkout is on the newest commit"))
-            : m(msg("You're on the newest community release")),
-          description: head
-            ? m(msg("Upstream main is at {sha}, the same commit this build runs."), {
-                sha: head.sha,
+          title: releaseTag
+            ? m(msg("You're on the newest community release {version}"), {
+                version: releaseTag,
               })
-            : m(msg("Nothing newer than {current} is published in {repository}."), {
-                current: result.currentVersion,
+            : head
+              ? m(msg("Your checkout already includes the newest upstream commit"))
+              : m(msg("You're on the newest community release")),
+          description: releaseTag
+            ? m(msg("Nothing newer than {version} is published in {repository}."), {
+                version: releaseTag,
                 repository: result.repository,
-              }),
+              })
+            : head
+              ? m(msg("Upstream main is at {sha}, already included in this checkout."), {
+                  sha: head.sha,
+                })
+              : m(msg("Nothing newer than {current} is published in {repository}."), {
+                  current: result.currentVersion,
+                  repository: result.repository,
+                }),
         }),
       );
       return;

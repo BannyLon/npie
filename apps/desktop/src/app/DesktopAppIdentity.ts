@@ -20,10 +20,10 @@ const COMMIT_HASH_DISPLAY_LENGTH = 12;
 
 /**
  * The product name follows the in-app UI language, not the OS locale: an English UI on a
- * Chinese mac must read「T3 Npie」in the menu bar, window title, About panel and sidebar.
+ * Chinese mac must read「Npie」in the menu bar, window title, About panel and sidebar.
  */
-const APP_BASE_NAME_EN = "T3 Npie";
-const APP_BASE_NAME_ZH = "T3 嗯哌";
+const APP_BASE_NAME_EN = "Npie";
+const APP_BASE_NAME_ZH = "嗯哌";
 const localizedBaseName = (locale: string): string =>
   /^zh\b/i.test(locale) ? APP_BASE_NAME_ZH : APP_BASE_NAME_EN;
 

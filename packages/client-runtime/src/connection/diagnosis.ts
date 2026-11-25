@@ -107,28 +107,28 @@ function headline(
     case "offline":
       return resolve(msg("This device is offline"));
     case "session_pending":
-      return resolve(msg("This device is still loading its T3 Connect sign-in"));
+      return resolve(msg("This device is still loading its Npie Connect sign-in"));
     case "approval_pending":
       return resolve(msg("{host} is waiting for someone to approve this device", { host }));
     case "outdated":
-      return resolve(msg("{host} runs an older T3 Code", { host }));
+      return resolve(msg("{host} runs an older Npie", { host }));
     case "clock_skew":
       return resolve(msg("This device's clock is off"));
     case "not_linked":
-      return resolve(msg("{host} is not linked to your T3 Connect account", { host }));
+      return resolve(msg("{host} is not linked to your Npie Connect account", { host }));
     case "relay_error":
-      return resolve(msg("T3 Connect returned an error"));
+      return resolve(msg("Npie Connect returned an error"));
     case "tunnel_pending":
       return resolve(msg("{host}'s tunnel is still being set up", { host }));
     case "tunnel_not_enabled":
-      return resolve(msg("T3 Connect is not turned on for {host}", { host }));
+      return resolve(msg("Npie Connect is not turned on for {host}", { host }));
     case "released":
     case "tunnel_down":
       return resolve(msg("{host}'s tunnel is offline", { host }));
     case "origin_unreachable":
-      return resolve(msg("Tunnel works, but T3 Code on {host} did not answer", { host }));
+      return resolve(msg("Tunnel works, but Npie on {host} did not answer", { host }));
     case "invalid_response":
-      return resolve(msg("T3 Code on {host} sent an unexpected answer", { host }));
+      return resolve(msg("Npie on {host} sent an unexpected answer", { host }));
     case "dns":
       return resolve(msg("{host}'s tunnel address did not resolve", { host }));
     case "tls":
@@ -146,19 +146,19 @@ function headline(
       return resolve(msg("This device could not prepare the connection"));
     case "relay":
       return failure?.reason === "authentication"
-        ? resolve(msg("T3 Connect did not accept this device's sign-in"))
-        : resolve(msg("This device can't reach T3 Connect"));
+        ? resolve(msg("Npie Connect did not accept this device's sign-in"))
+        : resolve(msg("This device can't reach Npie Connect"));
     case "tunnel":
       // The relay already reached the host when this device fails on its own.
       return failure?.reason === "network" ||
         failure?.reason === "transport" ||
         failure?.reason === "timeout"
         ? resolve(msg("This device can't reach {host}'s tunnel", { host }))
-        : resolve(msg("T3 Connect could not reach {host}'s tunnel", { host }));
+        : resolve(msg("Npie Connect could not reach {host}'s tunnel", { host }));
     case "server":
       return failure?.reason === "authentication" || failure?.reason === "permission"
-        ? resolve(msg("T3 Code on {host} did not accept this device", { host }))
-        : resolve(msg("T3 Code on {host} did not answer", { host }));
+        ? resolve(msg("Npie on {host} did not accept this device", { host }))
+        : resolve(msg("Npie on {host} did not answer", { host }));
   }
 }
 
@@ -173,11 +173,11 @@ function steps(
   );
   switch (located.cause) {
     case "offline":
-      return [resolve(msg("Connect this device to the internet. T3 Code reconnects on its own."))];
+      return [resolve(msg("Connect this device to the internet. Npie reconnects on its own."))];
     case "session_pending":
       return [
-        resolve(msg("Wait a moment. T3 Code retries on its own.")),
-        resolve(msg("If it keeps waiting, reload or restart T3 Code on this device.")),
+        resolve(msg("Wait a moment. Npie retries on its own.")),
+        resolve(msg("If it keeps waiting, reload or restart Npie on this device.")),
       ];
     case "approval_pending": {
       const code =
@@ -205,7 +205,7 @@ function steps(
       ];
     }
     case "outdated":
-      return [resolve(msg("Update T3 Code on {host}.", { host }))];
+      return [resolve(msg("Update Npie on {host}.", { host }))];
     case "clock_skew":
       return [
         resolve(
@@ -217,29 +217,29 @@ function steps(
     case "not_linked":
       return [
         resolve(
-          msg("Check that this device is signed in to the same T3 Connect account as the host."),
+          msg("Check that this device is signed in to the same Npie Connect account as the host."),
         ),
         resolve(
-          msg("On {host}, open Settings > Sharing & access and turn T3 Connect on.", { host }),
+          msg("On {host}, open Settings > Sharing & access and turn Npie Connect on.", { host }),
         ),
       ];
     case "tunnel_pending":
-      return [resolve(msg("Wait a minute. T3 Code retries on its own.")), checkHost];
+      return [resolve(msg("Wait a minute. Npie retries on its own.")), checkHost];
     case "relay_error":
       return [
-        resolve(msg("Wait a few minutes. T3 Code retries on its own.")),
+        resolve(msg("Wait a few minutes. Npie retries on its own.")),
         resolve(msg("If it keeps failing, copy the diagnostics and report it.")),
       ];
     case "tunnel_not_enabled":
       return [
         resolve(
-          msg("On {host}, open Settings > Sharing & access and turn T3 Connect on.", { host }),
+          msg("On {host}, open Settings > Sharing & access and turn Npie Connect on.", { host }),
         ),
       ];
     case "released":
     case "tunnel_down":
       return [
-        resolve(msg("Make sure {host} is awake and T3 Code is running on it.", { host })),
+        resolve(msg("Make sure {host} is awake and Npie is running on it.", { host })),
         checkHost,
         resolve(
           msg(
@@ -250,7 +250,7 @@ function steps(
       ];
     case "origin_unreachable":
     case "invalid_response":
-      return [resolve(msg("Open or restart T3 Code on {host}.", { host })), checkHost];
+      return [resolve(msg("Open or restart Npie on {host}.", { host })), checkHost];
     // The relay saw these on its way to the host, so the fix is on the host.
     case "dns":
     case "tls":
@@ -264,17 +264,17 @@ function steps(
   switch (located.hop) {
     case "device":
       return [
-        resolve(msg("Restart T3 Code on this device.")),
+        resolve(msg("Restart Npie on this device.")),
         resolve(
           msg("If it keeps failing, remove {host} from this device and add it again.", { host }),
         ),
       ];
     case "relay":
       return failure?.reason === "authentication"
-        ? [resolve(msg("Sign out of T3 Connect and sign in again."))]
+        ? [resolve(msg("Sign out of Npie Connect and sign in again."))]
         : [
             resolve(msg("Check this device's internet connection.")),
-            resolve(msg("A VPN, firewall, or ad blocker on this device can block T3 Connect.")),
+            resolve(msg("A VPN, firewall, or ad blocker on this device can block Npie Connect.")),
           ];
     case "tunnel":
       return failure?.reason === "network" ||
@@ -296,7 +296,7 @@ function steps(
             ),
           ]
         : [
-            resolve(msg("Make sure T3 Code is running on {host}.", { host })),
+            resolve(msg("Make sure Npie is running on {host}.", { host })),
             resolve(msg("Retry. If it keeps failing, copy the diagnostics.")),
           ];
   }
@@ -372,7 +372,7 @@ function hopLabel(hop: ConnectionHop, host: string, resolve: MFunctionType): str
     case "tunnel":
       return resolve(msg("{host} tunnel", { host }));
     case "server":
-      return resolve(msg("T3 Code on {host}", { host }));
+      return resolve(msg("Npie on {host}", { host }));
   }
 }
 
@@ -453,7 +453,7 @@ const HOP_MARK = { ok: "ok", failed: "FAILED", unchecked: "not checked" } as con
 /** One plain-text block for bug reports. */
 export function connectionDiagnosisText(hostLabel: string, diagnosis: ConnectionDiagnosis): string {
   return [
-    `T3 Code connection to ${hostLabel}: ${diagnosis.headline}`,
+    `Npie connection to ${hostLabel}: ${diagnosis.headline}`,
     "",
     ...diagnosis.hops.map((hop) => `${hop.label}: ${HOP_MARK[hop.result]}`),
     "",

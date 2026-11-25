@@ -65,7 +65,7 @@ export class SpeechModelStore extends Context.Service<
     ) => Effect.Effect<ReadonlyArray<string>, PlatformError>;
     /** The outside file a linked model points at. */
     readonly linkedFrom: (model: ModelFile) => Effect.Effect<string | undefined>;
-    /** Removes T3 Code's file or link; a linked file itself is left in place. */
+    /** Removes Npie's file or link; a linked file itself is left in place. */
     readonly remove: (model: ModelFile) => Effect.Effect<void, PlatformError>;
   }
 >()("t3/speech/SpeechModelStore") {}

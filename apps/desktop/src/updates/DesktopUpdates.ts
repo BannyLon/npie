@@ -522,8 +522,7 @@ export const make = Effect.gen(function* () {
     )
       return Option.some(
         m(
-          msg(
-            "This build points at the upstream T3 Code update feed. Automatic updates are off so an official build never overwrites T3 Npie. Download new versions manually.",
+          msg("This build points at the upstream Npie update feed. Automatic updates are off so an official build never overwrites Npie Npie. Download new versions manually.",
           ),
         ),
       );
@@ -1463,7 +1462,7 @@ export const make = Effect.gen(function* () {
       if (Option.isSome(channelBlockedReason(nextChannel))) {
         return yield* new DesktopUpdateChannelManagedError({
           channel: nextChannel,
-          policyMessage: policy.message ?? "Your administrator manages T3 Code updates.",
+          policyMessage: policy.message ?? "Your administrator manages Npie updates.",
         });
       }
       // A background check holds the updater only briefly, so wait it out instead of refusing.

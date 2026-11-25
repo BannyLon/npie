@@ -115,7 +115,7 @@ const checkCommunityReleaseFromMenu = Effect.fn("desktop.menu.checkCommunityRele
       title: m(msg("You're up to date!")),
       message: head
         ? m(msg("Your checkout already has the newest commit on main."))
-        : m(msg("T3 Code {version} is currently the newest version available."), {
+        : m(msg("Npie {version} is currently the newest version available."), {
             version: appVersion,
           }),
       detail: head
@@ -146,7 +146,7 @@ const checkCommunityReleaseFromMenu = Effect.fn("desktop.menu.checkCommunityRele
     title: m(msg("Update available")),
     message: head
       ? verdict
-      : m(msg("T3 Code {version} is available."), { version: result.version ?? "" }),
+      : m(msg("Npie {version} is available."), { version: result.version ?? "" }),
     detail: head
       ? [
           ...(summary === null ? [] : [summary]),
@@ -187,7 +187,7 @@ const checkForUpdatesFromMenu = Effect.gen(function* () {
     yield* electronDialog.showMessageBox({
       type: "info",
       title: m(msg("You're up to date!")),
-      message: m(msg("T3 Code {version} is currently the newest version available."), {
+      message: m(msg("Npie {version} is currently the newest version available."), {
         version: updateState.currentVersion,
       }),
       buttons: [m(msg("OK"))],
@@ -198,9 +198,9 @@ const checkForUpdatesFromMenu = Effect.gen(function* () {
       title: m(msg("Update available")),
       message:
         updateState.availableVersion === null
-          ? m(msg("A new version of T3 Code is available."))
-          : m(msg("T3 Code {version} is available."), { version: updateState.availableVersion }),
-      detail: m(msg("You're running T3 Code {version}."), {
+          ? m(msg("A new version of Npie is available."))
+          : m(msg("Npie {version} is available."), { version: updateState.availableVersion }),
+      detail: m(msg("You're running Npie {version}."), {
         version: updateState.currentVersion,
       }),
       buttons: [
@@ -217,8 +217,8 @@ const checkForUpdatesFromMenu = Effect.gen(function* () {
       title: m(msg("Update downloading")),
       message:
         updateState.availableVersion === null
-          ? m(msg("A new version of T3 Code is already downloading."))
-          : m(msg("T3 Code {version} is already downloading."), {
+          ? m(msg("A new version of Npie is already downloading."))
+          : m(msg("Npie {version} is already downloading."), {
               version: updateState.availableVersion,
             }),
       buttons: [m(msg("OK"))],
@@ -230,9 +230,9 @@ const checkForUpdatesFromMenu = Effect.gen(function* () {
       title: m(msg("Update ready")),
       message:
         version === null
-          ? m(msg("A new version of T3 Code is ready to install."))
-          : m(msg("T3 Code {version} is ready to install."), { version }),
-      detail: m(msg("T3 Code will restart to install it. Any running tasks will be interrupted.")),
+          ? m(msg("A new version of Npie is ready to install."))
+          : m(msg("Npie {version} is ready to install."), { version }),
+      detail: m(msg("Npie will restart to install it. Any running tasks will be interrupted.")),
       buttons: [m(msg("Restart", { $context: "button, restarts the app" })), m(msg("Later"))],
       defaultId: 0,
       cancelId: 1,

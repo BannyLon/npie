@@ -19,15 +19,15 @@ const hostedAppChannel = import.meta.env.VITE_HOSTED_APP_CHANNEL?.trim().toLower
 export const HOSTED_APP_CHANNEL =
   hostedAppChannel === "latest" || hostedAppChannel === "nightly" ? hostedAppChannel : null;
 export const HOSTED_APP_CHANNEL_LABEL = resolveHostedAppChannelLabel(HOSTED_APP_CHANNEL);
-export const APP_BASE_NAME = injectedDesktopAppBranding?.baseName ?? "T3 嗯哌";
+export const APP_BASE_NAME = injectedDesktopAppBranding?.baseName ?? "嗯哌";
 
 /**
- * The product has two official names: 中文「T3 嗯哌」/ English「T3 Npie」.
+ * The product has two official names: 中文「嗯哌」/ English「Npie」.
  * UI copy must follow the active interface language; desktop-injected branding is
  * always the Chinese form, so map it back by identity rather than by string match.
  */
-export const APP_BASE_NAME_EN = "T3 Npie";
-export const APP_BASE_NAME_ZH = "T3 嗯哌";
+export const APP_BASE_NAME_EN = "Npie";
+export const APP_BASE_NAME_ZH = "嗯哌";
 
 export function localizedAppBaseName(locale: string | null | undefined): string {
   const isChinese =

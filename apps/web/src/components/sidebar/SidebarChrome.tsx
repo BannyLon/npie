@@ -16,7 +16,6 @@ import {
 import { primaryServerKeybindingsAtom } from "../../state/server";
 import { cn } from "../../lib/utils";
 import { useIssuesSupported, usePullRequestsSupported } from "../../state/environments";
-import { T3Wordmark } from "../T3Wordmark";
 import {
   resolveEnvironmentIdentificationPillLabel,
   resolveSidebarStageBackdropVariant,
@@ -77,8 +76,8 @@ export const SidebarChromeHeader = memo(function SidebarChromeHeader({
           aria-label={gt("Toggle main sidebar")}
         />
       </div>
-      <div className="relative z-10 flex h-8 min-w-0 flex-1 flex-wrap content-start items-center gap-x-2 overflow-hidden py-0.5">
-        <div className="flex shrink-0 items-center gap-1">
+      <div className="relative z-10 flex h-8 min-w-0 flex-1 items-center gap-x-2 overflow-hidden">
+        <div className="flex h-7 shrink-0 items-center gap-1">
           <SidebarBrand onBackdrop={backdropVariant !== null} />
           {isElectron ? (
             <div className="hidden items-center md:flex">
@@ -173,7 +172,7 @@ function SidebarBrand({ onBackdrop }: { onBackdrop: boolean }) {
   const gt = useGT();
   return (
     <Link
-      aria-label={gt("T3 Code home")}
+      aria-label={gt("Npie home")}
       className={cn(
         "relative z-10 ml-[var(--workspace-titlebar-content-left)] hidden h-7 w-fit min-w-0 shrink-0 items-center overflow-hidden rounded-md outline-hidden ring-ring focus-visible:ring-2 focus-visible:ring-inset md:flex",
         onBackdrop ? "text-white" : "text-foreground",
@@ -189,15 +188,21 @@ function SidebarBrandMark({ onBackdrop }: { onBackdrop: boolean }) {
   // Follows the active UI language: 中文「嗯哌」/ English「Npie」.
   const shortName = useAppShortName();
   return (
-    <span className="inline-flex min-w-0 items-baseline gap-1 text-sm font-medium tracking-tight">
-      <T3Wordmark aria-label="T3" className="h-[1cap] w-auto shrink-0" />
+    <span
+      className={cn(
+        "inline-flex h-7 min-w-0 items-center text-sm font-semibold tracking-tight",
+        onBackdrop ? "text-white/80" : "text-foreground",
+      )}
+    >
+      {/*
+        The sans stack resolves -apple-system differently in Electron than in
+        Chrome, so CJK glyphs sit lower than the nav icons beside them. Pin the
+        Chinese face and the line box so the brand stays level in both engines.
+      */}
       <span
-        className={cn(
-          "truncate [text-box:trim-both_cap_alphabetic] supports-[text-box:trim-both_cap_alphabetic]:py-1",
-          onBackdrop ? "text-white/70" : "text-muted-foreground",
-        )}
+        className="block truncate text-sm leading-4.25"
+        style={{ translate: "0 -1px" }}
       >
-        {/* oxlint-disable-next-line t3code/no-untranslated-copy -- product wordmark */}
         {shortName}
       </span>
     </span>

@@ -69,7 +69,7 @@ const ensureRelayClientAvailable = Effect.fn("linkEnvironment.ensureRelayClientA
     if (status.status === "unsupported") {
       return yield* new CloudEnvironmentLinkError({
         message: m(
-          msg("T3 Code cannot install the relay client automatically on {platform}-{arch}.", {
+          msg("Npie cannot install the relay client automatically on {platform}-{arch}.", {
             platform: status.platform,
             arch: status.arch,
           }),
@@ -110,7 +110,7 @@ const ensureRelayClientAvailable = Effect.fn("linkEnvironment.ensureRelayClientA
         message:
           installedStatus.status === "unsupported"
             ? m(
-                msg("T3 Code cannot install the relay client automatically on {platform}-{arch}.", {
+                msg("Npie cannot install the relay client automatically on {platform}-{arch}.", {
                   platform: installedStatus.platform,
                   arch: installedStatus.arch,
                 }),
@@ -300,8 +300,8 @@ export const checkCloudReachability: (input: {
         request: ({ client, headers }) => client.checkReachability({ headers }),
       },
       {
-        message: msg("Could not check T3 Connect."),
-        withDetail: msg("Could not check T3 Connect: {detail}"),
+        message: msg("Could not check Npie Connect."),
+        withDetail: msg("Could not check Npie Connect: {detail}"),
       },
     );
   });
@@ -368,8 +368,7 @@ export const unlinkEnvironmentFromCloud: (input: {
         Effect.mapError(
           decodedRelayClientError(
             m(
-              msg(
-                "Disconnected locally, but T3 Connect did not confirm it removed this environment",
+              msg("Disconnected locally, but Npie Connect did not confirm it removed this environment",
               ),
             ),
           ),

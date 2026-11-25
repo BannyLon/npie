@@ -32,7 +32,7 @@ const systemLocale = String(
   Intl.DateTimeFormat().resolvedOptions().locale || NodeOS.locale?.() || "en",
 );
 const brandLocale = uiLanguage === "system" ? systemLocale : uiLanguage;
-const appBaseName = /^zh\b/i.test(String(brandLocale)) ? "T3 嗯哌" : "T3 Npie";
+const appBaseName = /^zh\b/i.test(String(brandLocale)) ? "嗯哌" : "Npie";
 const APP_DISPLAY_NAME = `${appBaseName}${isDevelopment ? " (Dev)" : " (Beta)"}`;
 const APP_BUNDLE_ID = isDevelopment
   ? `com.t3tools.t3code.dev.${devBundleIdSuffix || "local"}`

@@ -31,7 +31,7 @@ function planLabel(link: RelayT3ChatLink): ReactNode {
             target="_blank"
             rel="noopener noreferrer"
           >
-            Upgrade on T3 Chat
+            Upgrade on Npie Chat
           </a>{" "}
           to Premier for <Var>{T3CHAT_PLAN_TUNNEL_LIMITS.premier}</Var>.
         </T>
@@ -45,7 +45,7 @@ function planLabel(link: RelayT3ChatLink): ReactNode {
             target="_blank"
             rel="noopener noreferrer"
           >
-            Upgrade on T3 Chat
+            Upgrade on Npie Chat
           </a>{" "}
           for more tunnels
         </T>
@@ -65,7 +65,7 @@ export function T3ChatUserProfilePage() {
   return (
     <ClerkUserProfilePage
       title="T3 Chat"
-      description={gt`Link a paid T3 Chat account for more T3 Connect tunnels: up to ${{ pro: T3CHAT_PLAN_TUNNEL_LIMITS.pro }} with Pro, ${{ premier: T3CHAT_PLAN_TUNNEL_LIMITS.premier }} with Premier.`}
+      description={gt`Link a paid Npie Chat account for more Npie Connect tunnels: up to ${{ pro: T3CHAT_PLAN_TUNNEL_LIMITS.pro }} with Pro, ${{ premier: T3CHAT_PLAN_TUNNEL_LIMITS.premier }} with Premier.`}
       action={
         <ClerkUserProfileRefreshButton
           disabled={pending !== null}
@@ -77,13 +77,13 @@ export function T3ChatUserProfilePage() {
       {linkState.error ? (
         <div className="border-t py-3 text-xs" role="alert">
           <p className="font-medium text-destructive-foreground">
-            <T>Could not load T3 Chat link</T>
+            <T>Could not load Npie Chat link</T>
           </p>
           <p className="mt-0.5 text-muted-foreground">{linkState.error}</p>
         </div>
       ) : data === null ? null : !data.available ? (
         <p className="border-t py-4 text-xs text-muted-foreground">
-          <T>This T3 Connect server does not support T3 Chat linking.</T>
+          <T>This Npie Connect server does not support Npie Chat linking.</T>
         </p>
       ) : (
         <ul className="border-t">
@@ -125,7 +125,7 @@ export function T3ChatUserProfilePage() {
                 </Button>
               ) : (
                 <Button size="sm" disabled={pending !== null} onClick={() => void handleLink()}>
-                  {pending === "link" ? gt`Opening…` : gt`Link T3 Chat`}
+                  {pending === "link" ? gt`Opening…` : gt`Link Npie Chat`}
                 </Button>
               )}
             </div>

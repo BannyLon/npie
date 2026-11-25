@@ -103,7 +103,7 @@ function T3ConnectEnvironmentRow(props: {
               </p>
               <p className="mt-4 max-w-xl text-xs leading-4.5 text-muted-foreground">
                 <T>
-                  T3 Connect access will be revoked, any managed tunnel will be removed, and a host
+                  Npie Connect access will be revoked, any managed tunnel will be removed, and a host
                   space will become available. Local connections on your devices are not changed.
                 </T>
               </p>
@@ -162,7 +162,7 @@ function T3ConnectTunnelUsage() {
               {tunnelUpgradeCopy(usage.upgrade, m)}{" "}
               {usage.upgrade === "link" ? (
                 <InlineButton disabled={t3Chat.pending !== null} onClick={() => void t3Chat.link()}>
-                  {t3Chat.pending === "link" ? gt`Opening…` : gt`Link T3 Chat`}
+                  {t3Chat.pending === "link" ? gt`Opening…` : gt`Link Npie Chat`}
                 </InlineButton>
               ) : (
                 <a
@@ -171,7 +171,7 @@ function T3ConnectTunnelUsage() {
                   target="_blank"
                   rel="noopener noreferrer"
                 >
-                  <T>Upgrade on T3 Chat</T>
+                  <T>Upgrade on Npie Chat</T>
                 </a>
               )}
             </>
@@ -227,7 +227,7 @@ export function T3ConnectUserProfilePage() {
       toastManager.add({
         type: "success",
         title: gt`Server deregistered`,
-        description: gt`T3 Connect access was revoked and a host space is now available.`,
+        description: gt`Npie Connect access was revoked and a host space is now available.`,
       });
       return;
     }
@@ -293,7 +293,7 @@ export function T3ConnectUserProfilePage() {
         {environmentsState.error ? (
           <div className="mb-4 border-t border-destructive/35 py-3 text-xs" role="alert">
             <p className="font-medium text-destructive-foreground">
-              <T>Could not load T3 Connect environments</T>
+              <T>Could not load Npie Connect environments</T>
             </p>
             <p className="mt-1 text-xs text-muted-foreground">{environmentsState.error}</p>
           </div>
@@ -326,12 +326,12 @@ export function T3ConnectUserProfilePage() {
               </EmptyMedia>
               <EmptyHeader>
                 <EmptyTitle>
-                  <T>No T3 Connect environments</T>
+                  <T>No Npie Connect environments</T>
                 </EmptyTitle>
                 <EmptyDescription>
                   <T>
-                    Link an environment from its local Settings to make it available through T3
-                    Connect.
+                    Link an environment from its local Settings to make it available through
+                    Npie Connect.
                   </T>
                 </EmptyDescription>
               </EmptyHeader>

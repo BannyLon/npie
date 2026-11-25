@@ -1,4 +1,4 @@
-// Reactive product name: 中文「T3 嗯哌」/ English「T3 Npie」follows the active UI locale.
+// Reactive product name: 中文「嗯哌」/ English「Npie」follows the active UI locale.
 import { useLocale } from "gt-react";
 
 import { localizedAppBaseName } from "./branding";
@@ -8,7 +8,10 @@ export function useAppBaseName(): string {
   return localizedAppBaseName(locale);
 }
 
-/** Short form used next to the T3 wordmark, which already renders the "T3" glyph. */
+/**
+ * Short form used next to the wordmark. The mark already renders the Nπ glyph,
+ * so the brand name is shown on its own.
+ */
 export function useAppShortName(): string {
-  return useAppBaseName().replace(/^T3\s*/, "");
+  return useAppBaseName();
 }

@@ -190,6 +190,11 @@ function SidebarBrandMark({ onBackdrop }: { onBackdrop: boolean }) {
   const shortName = useAppShortName();
   return (
     <span className="inline-flex min-w-0 items-baseline gap-1 text-sm font-medium tracking-tight">
+      {/*
+        The T3 wordmark that used to sit here set the baseline this row aligns to.
+        Keep an empty box of the same metrics so the label keeps its old position.
+      */}
+      <span aria-hidden className="h-[1cap] w-0 shrink-0" />
       <span
         className={cn(
           "truncate [text-box:trim-both_cap_alphabetic] supports-[text-box:trim-both_cap_alphabetic]:py-1",

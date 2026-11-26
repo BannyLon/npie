@@ -78,7 +78,7 @@ export function useCloudLinkController(environmentId: EnvironmentId | null) {
   const reportUpdateFailure = (cause: unknown, reason?: string) => {
     const message = thrownErrorMessage(cause, m) ?? m(msg("Could not update Npie Connect access."));
     const traceId = findErrorTraceId(cause);
-    console.error("[t3-connect] Could not update T3 Connect", { message, traceId, cause });
+    console.error("[t3-connect] Could not update Npie Connect", { message, traceId, cause });
     setOperationError(
       traceId ? m(msg("{message} Trace ID: {traceId}", { message, traceId })) : message,
     );
@@ -195,7 +195,8 @@ export function useCloudLinkController(environmentId: EnvironmentId | null) {
           reportUpdateFailure(
             new Error(
               m(
-                msg("This connection needs the relay configuration permission to configure Npie Connect.",
+                msg(
+                  "This connection needs the relay configuration permission to configure Npie Connect.",
                 ),
               ),
             ),

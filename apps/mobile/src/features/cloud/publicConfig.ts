@@ -73,7 +73,15 @@ export function resolveCloudPublicConfig(extra: ExpoExtra = Constants.expoConfig
   } satisfies CloudPublicConfig;
 }
 
+/**
+ * Npie Connect needs a relay service and a Clerk project this build does not operate, so no
+ * entry point renders. Flip this once that infrastructure exists.
+ */
+const CONNECT_ENABLED = false;
+
 export function hasCloudPublicConfig(): boolean {
+  if (!CONNECT_ENABLED) return false;
+
   const config = resolveCloudPublicConfig();
   return Boolean(config.clerk.publishableKey && config.clerk.jwtTemplate && config.relay.url);
 }

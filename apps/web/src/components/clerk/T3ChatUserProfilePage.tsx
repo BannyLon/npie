@@ -53,7 +53,7 @@ function planLabel(link: RelayT3ChatLink): ReactNode {
   }
 }
 
-/** Links a T3 Chat account so paid subscribers get more tunnels. */
+/** Links a Npie Chat account so paid subscribers get more tunnels. */
 export function T3ChatUserProfilePage() {
   const { linkState, pending, linkUrl, link: handleLink, unlink: handleUnlink } = useT3ChatLink();
   const usage = useManagedTunnelUsage();
@@ -64,8 +64,9 @@ export function T3ChatUserProfilePage() {
 
   return (
     <ClerkUserProfilePage
-      title="T3 Chat"
-      description={gt("Link a paid Npie Chat account for more Npie Connect tunnels: up to {pro} with Pro, {premier} with Premier.",
+      title="Npie Chat"
+      description={gt(
+        "Link a paid Npie Chat account for more Npie Connect tunnels: up to {pro} with Pro, {premier} with Premier.",
         { pro: T3CHAT_PLAN_TUNNEL_LIMITS.pro, premier: T3CHAT_PLAN_TUNNEL_LIMITS.premier },
       )}
       action={

@@ -3,6 +3,7 @@ import * as FileSystem from "effect/FileSystem";
 import * as Redacted from "effect/Redacted";
 import * as Schema from "effect/Schema";
 import * as Base64 from "effect/encoding/Base64";
+import * as HostProcess from "@t3tools/shared/HostProcess";
 
 import * as GitHubAppAccess from "./GitHubAppAccess.ts";
 import * as SourceControlHost from "@t3tools/source-control-core/server/SourceControlHost";
@@ -45,7 +46,8 @@ export const cascadeRebaseStack = Effect.fn("cascadeRebaseStack")(function* (inp
   readonly remote?: string;
 }) {
   const appAccess = yield* GitHubAppAccess.GitHubAppAccess;
-  const { process } = yield* SourceControlHost.SourceControlHost;
+  const { process: gitProcess } = yield* SourceControlHost.SourceControlHost;
+  const hostEnvironment = yield* HostProcess.Environment;
   const fileSystem = yield* FileSystem.FileSystem;
   // A push takes one credential up front, so it must be one that reaches the repository.
   const { token } = yield* appAccess.credentialFor(input.host, input.repository);
@@ -73,10 +75,11 @@ export const cascadeRebaseStack = Effect.fn("cascadeRebaseStack")(function* (inp
     GIT_CONFIG_KEY_1: "user.name",
     GIT_CONFIG_VALUE_1: "Npie",
     GIT_CONFIG_KEY_2: "user.email",
-    GIT_CONFIG_VALUE_2: "noreply@t3.codes",
+    // Overridable so a self-hosted install commits under its own identity, not the upstream one.
+    GIT_CONFIG_VALUE_2: hostEnvironment.NPIE_GIT_AUTHOR_EMAIL?.trim() || "npie@localhost",
   };
   const git = (args: ReadonlyArray<string>, allowNonZeroExit = false) =>
-    process.run({
+    gitProcess.run({
       operation: "cascadeRebaseStack",
       command: "git",
       args,

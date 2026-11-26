@@ -293,9 +293,9 @@ export function describeUpdateErrorCause(cause: unknown): string {
 }
 
 /**
- * True when the update feed baked into the app (app-update.yml) names the upstream T3 Code
- * project. T3 嗯哌 (Npie) is built from source with local changes, so an upstream feed must be
- * ignored: auto-updating would overwrite this fork with an official build.
+ * True when the update feed baked into the app (app-update.yml) still names the upstream
+ * publisher. Npie is built from source with local changes, so an upstream feed must be ignored:
+ * auto-updating would overwrite this build with a different product's release.
  */
 export function updateFeedPointsUpstream(feed: Readonly<Record<string, string>>): boolean {
   const owner = feed.owner?.trim().toLowerCase();
@@ -502,17 +502,6 @@ export const make = Effect.gen(function* () {
   );
 
   const resolveDisabledReason = Effect.gen(function* () {
-    const customBuild = yield* fileSystem
-      .exists(environment.path.join(environment.resourcesPath, "npie-build.json"))
-      .pipe(Effect.orElseSucceed(() => false));
-    if (customBuild)
-      return Option.some(
-        m(
-          msg(
-            "This build is compiled from source, so automatic updates are disabled. Update manually.",
-          ),
-        ),
-      );
     const bakedFeed = Option.getOrUndefined(yield* Ref.get(appUpdateYmlConfigRef));
     if (
       bakedFeed !== undefined &&
@@ -522,7 +511,8 @@ export const make = Effect.gen(function* () {
     )
       return Option.some(
         m(
-          msg("This build points at the upstream Npie update feed. Automatic updates are off so an official build never overwrites Npie Npie. Download new versions manually.",
+          msg(
+            "This build points at an upstream update feed. Automatic updates are off so an official build never overwrites Npie. Download new versions manually.",
           ),
         ),
       );
@@ -879,23 +869,23 @@ export const make = Effect.gen(function* () {
     channel: DesktopUpdateChannel,
     disabledReason: Option.Option<string>,
   ) {
-      const notAppliedVersion = yield* Ref.get(notAppliedVersionRef);
-      // No feed means no build of this fork can ever install itself; the renderer still offers the
-      // community GitHub-release check, so the state says so instead of leaving a dead end.
-      const communityOnly = Option.isSome(disabledReason) && !(yield* hasUpdateFeedConfig);
-      return {
-        ...createBaseUpdateState(channel, disabledReason, environment),
-        ...(communityOnly ? { communityOnly: true as const } : {}),
-        // Callers fall back to the channel's reason only when nothing else turns updates off.
-        ...(Option.isSome(disabledReason) &&
-        disabledReason.value === Option.getOrUndefined(channelBlockedReason(channel))
-          ? { channelBlockedByPolicy: true as const }
-          : {}),
-        ...Option.match(notAppliedVersion, {
-          onNone: () => ({}),
-          onSome: (version) => ({ notAppliedVersion: version }),
-        }),
-      };
+    const notAppliedVersion = yield* Ref.get(notAppliedVersionRef);
+    // No feed means no build of this fork can ever install itself; the renderer still offers the
+    // community GitHub-release check, so the state says so instead of leaving a dead end.
+    const communityOnly = Option.isSome(disabledReason) && !(yield* hasUpdateFeedConfig);
+    return {
+      ...createBaseUpdateState(channel, disabledReason, environment),
+      ...(communityOnly ? { communityOnly: true as const } : {}),
+      // Callers fall back to the channel's reason only when nothing else turns updates off.
+      ...(Option.isSome(disabledReason) &&
+      disabledReason.value === Option.getOrUndefined(channelBlockedReason(channel))
+        ? { channelBlockedByPolicy: true as const }
+        : {}),
+      ...Option.match(notAppliedVersion, {
+        onNone: () => ({}),
+        onSome: (version) => ({ notAppliedVersion: version }),
+      }),
+    };
   });
 
   const resetInstallAction = Effect.all(

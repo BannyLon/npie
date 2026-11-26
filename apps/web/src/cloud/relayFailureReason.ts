@@ -7,12 +7,13 @@ import { m } from "../i18n/messages";
 const isRequestFailed = Schema.is(ManagedRelay.ManagedRelayRequestFailedError);
 const isRequestTimeout = Schema.is(ManagedRelay.ManagedRelayRequestTimeoutError);
 
-/** One short line for an error toast saying why a T3 Connect request failed. */
+/** One short line for an error toast saying why a Npie Connect request failed. */
 export function relayFailureReason(cause: unknown): string | null {
   for (let current = cause, depth = 0; current instanceof Error && depth < 4; depth += 1) {
     if (isRequestTimeout(current)) return m(msg("Npie Connect timed out. Try again."));
     if (isRequestFailed(current)) {
-      if (current.transportFailed) return m(msg("Could not reach Npie Connect. Check your network."));
+      if (current.transportFailed)
+        return m(msg("Could not reach Npie Connect. Check your network."));
       if (current.relayError) {
         return current.relayError._tag === "RelayInternalError"
           ? m(msg("Npie Connect is unavailable. Try again."))

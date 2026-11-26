@@ -2,7 +2,6 @@ import { thrownErrorMessage } from "@t3tools/client-runtime/errors";
 import { m as resolveMessage } from "~/i18n/messages";
 import { useAtomValue } from "@effect/atom-react";
 import { NotificationSettings } from "./NotificationSettings";
-import { PRIVACY_POLICY_URL } from "../../legalLinks";
 import { CheckIcon } from "lucide-react";
 import { msg, T, useGT, useMessages } from "gt-react";
 import { Link, useNavigate } from "@tanstack/react-router";
@@ -40,7 +39,6 @@ import { APP_VERSION, HOSTED_APP_CHANNEL, HOSTED_APP_CHANNEL_LABEL } from "../..
 import { AboutVersionTitle } from "./AboutVersionTitle";
 import { runCommunityReleaseCheck } from "../communityRelease";
 import { CliCommandSettingsRow } from "./CliCommandSettingsRow";
-import { MobileAppSettingsRow } from "./MobileAppSettingsRow";
 import {
   canCheckForUpdate,
   getDesktopUpdateActionError,
@@ -224,10 +222,7 @@ function AboutVersionSection() {
 
     // A source build has no update feed, so the button asks the community releases instead and
     // opens the release page: nothing is downloaded or installed for the user.
-    if (
-      updateState?.communityOnly === true &&
-      typeof bridge.checkCommunityRelease === "function"
-    ) {
+    if (updateState?.communityOnly === true && typeof bridge.checkCommunityRelease === "function") {
       if (isUpdateActionPending) return;
       setIsUpdateActionPending(true);
       // The check reports its own failures as toasts, so it never throws here.
@@ -336,9 +331,8 @@ function AboutVersionSection() {
   // A source build reports communityOnly: no feed, so the button does the GitHub-release check and
   // its description says so instead of naming a missing update feed.
   const communityOnly = updateState?.communityOnly === true;
-  const buttonTooltip = updateState && !communityOnly
-    ? getDesktopUpdateButtonTooltip(updateState, messages)
-    : null;
+  const buttonTooltip =
+    updateState && !communityOnly ? getDesktopUpdateButtonTooltip(updateState, messages) : null;
   const buttonDisabled = communityOnly
     ? isUpdateActionPending
     : action === "none"
@@ -2603,7 +2597,6 @@ export function AboutSettingsPanel() {
             />
           </>
         )}
-        <MobileAppSettingsRow />
         {primaryEnvironmentId === null ? null : (
           <SettingsRow
             {...setting("welcome-page")}
@@ -2618,21 +2611,15 @@ export function AboutSettingsPanel() {
       </SettingsSection>
 
       <SettingsSection id="legal" title={gt("Legal")}>
+        {/* No policy URL ships with this build: pointing at the upstream project's policy would
+            describe someone else's data handling. Supply your own and link it here when ready. */}
         <SettingsRow
           {...setting("privacy-policy")}
           description={
-            telemetryOff === undefined
-              ? gt("How we handle your data, including the anonymous usage data Npie collects.")
-              : gt("How we handle your data. {telemetryOff}", { telemetryOff })
-          }
-          control={
-            <Button
-              render={<a href={PRIVACY_POLICY_URL} target="_blank" rel="noreferrer noopener" />}
-              size="sm"
-              variant="outline"
-            >
-              <T>View policy</T>
-            </Button>
+            telemetryOff ??
+            gt(
+              "Your data stays on this machine. No usage data leaves it unless the server administrator configures an analytics endpoint.",
+            )
           }
         />
         <SettingsRow

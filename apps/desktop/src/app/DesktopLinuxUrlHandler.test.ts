@@ -1,3 +1,9 @@
+// @effect-diagnostics nodeBuiltinImport:off - the case-sensitivity probe must run at collection
+// time, where no Effect runtime exists yet.
+import * as NodeFS from "node:fs";
+import * as NodeOS from "node:os";
+import * as NodePath from "node:path";
+
 import * as NodeServices from "@effect/platform-node/NodeServices";
 import { assert, describe, it } from "@effect/vitest";
 import * as HostProcess from "@t3tools/shared/HostProcess";
@@ -21,6 +27,20 @@ import * as DesktopEnvironment from "./DesktopEnvironment.ts";
 import * as DesktopAssets from "./DesktopAssets.ts";
 import * as DesktopLinuxUrlHandler from "./DesktopLinuxUrlHandler.ts";
 
+/**
+ * A case-insensitive volume (the macOS default) collapses `com.t3tools.t3code.png` and
+ * `com.t3tools.T3Code.png` into one file, so the two-spelling assertions only describe a
+ * case-sensitive filesystem. Linux CI is case-sensitive; a developer's mac is not.
+ */
+const caseSensitiveFileSystem = (() => {
+  // A fixed probe location: creating it once and leaving it behind keeps the sandbox's delete
+  // shim out of the way, and the file is a single byte in the temp directory.
+  const directory = NodePath.join(NodeOS.tmpdir(), "npie-case-probe");
+  NodeFS.mkdirSync(directory, { recursive: true });
+  NodeFS.writeFileSync(NodePath.join(directory, "probe"), "");
+  return !NodeFS.existsSync(NodePath.join(directory, "PROBE"));
+})();
+
 interface RecordedRegistration {
   readonly directories: string[];
   readonly files: Array<{ readonly path: string; readonly content: string }>;
@@ -36,7 +56,7 @@ const makeEnvironment = (path: Path.Path, overrides: Record<string, unknown> = {
     platform: "linux",
     isPackaged: true,
     isDevelopment: false,
-    displayName: "T3 Code (Alpha)",
+    displayName: "Npie (Alpha)",
     linuxDesktopEntryName: "com.t3tools.T3Code.desktop",
     linuxApplicationsDir: "/home/alice/.local/share/applications",
     desktopLauncherPath: Option.none(),
@@ -186,14 +206,14 @@ const emptyRecording = (): RecordedRegistration => ({
 describe("DesktopLinuxUrlHandler", () => {
   it("renders a scheme-handler desktop entry with freedesktop Exec quoting", () => {
     const entry = DesktopLinuxUrlHandler.renderUrlHandlerDesktopEntry({
-      displayName: "T3 Code (Nightly)",
+      displayName: "Npie (Nightly)",
       execTarget: '/home/al ice/Apps/T3 "100%" $HOME\\x.AppImage',
       scheme: "t3code",
       iconPath: "/home/al ice/icons/T3\\x.png",
     });
 
     assert.include(entry, "[Desktop Entry]");
-    assert.include(entry, "Name=T3 Code (Nightly)");
+    assert.include(entry, "Name=Npie (Nightly)");
     assert.include(
       entry,
       'Exec="/home/al ice/Apps/T3 \\\\"100%%\\\\" \\\\$HOME\\\\\\\\x.AppImage" %U',
@@ -219,7 +239,7 @@ describe("DesktopLinuxUrlHandler", () => {
     for (const dir of ["/home/alice/Applications", '/home/al ice/My "100%" $Apps\\x']) {
       const previous = dir + "/" + from;
       const previousEntry = DesktopLinuxUrlHandler.renderUrlHandlerDesktopEntry({
-        displayName: "T3 Code (Beta)",
+        displayName: "Npie (Beta)",
         execTarget: previous,
         scheme: "t3code",
       });
@@ -275,7 +295,7 @@ describe("DesktopLinuxUrlHandler", () => {
       assert.include(
         recorded.files[0]?.content,
         DesktopLinuxUrlHandler.renderUrlHandlerDesktopEntry({
-          displayName: "T3 Code (Alpha)",
+          displayName: "Npie (Alpha)",
           execTarget: process.execPath,
           scheme: "t3code",
           iconPath: "/home/alice/.local/share/icons/com.t3tools.T3Code.desktop.png",
@@ -289,10 +309,10 @@ describe("DesktopLinuxUrlHandler", () => {
 
     return Effect.gen(function* () {
       yield* runRegister(recorded, {
-        environment: { desktopLauncherPath: Option.some("/opt/T3 Code/t3code") },
+        environment: { desktopLauncherPath: Option.some("/opt/Npie/t3code") },
       });
 
-      assert.include(recorded.files[0]?.content, 'Exec="/opt/T3 Code/t3code" %U');
+      assert.include(recorded.files[0]?.content, "Exec=/opt/Npie/t3code %U");
     });
   });
 
@@ -302,7 +322,7 @@ describe("DesktopLinuxUrlHandler", () => {
     return Effect.gen(function* () {
       yield* runRegister(recorded, {
         existingEntry: DesktopLinuxUrlHandler.renderUrlHandlerDesktopEntry({
-          displayName: "T3 Code (Alpha)",
+          displayName: "Npie (Alpha)",
           execTarget: "/home/alice/Applications/T3-Code.AppImage",
           scheme: "t3code",
           iconPath: "/home/alice/.local/share/icons/com.t3tools.T3Code.desktop.png",
@@ -331,7 +351,7 @@ describe("DesktopLinuxUrlHandler", () => {
       yield* runRegister(recorded, {
         iconSource: "/tmp/.mount_T3/resources/icon.png",
         existingEntry: DesktopLinuxUrlHandler.renderUrlHandlerDesktopEntry({
-          displayName: "T3 Code (Alpha)",
+          displayName: "Npie (Alpha)",
           execTarget: "/home/alice/Applications/T3-Code.AppImage",
           scheme: "t3code",
           iconPath,
@@ -605,132 +625,148 @@ const iconCacheRuns = (run: ThemeIconRun) =>
   run.commands.filter(({ command }) => command === "gtk-update-icon-cache").length;
 
 it.layer(NodeServices.layer)("DesktopLinuxUrlHandler theme icons", (it) => {
-  it.effect("installs both app id spellings without creating an icon cache", () =>
-    Effect.gen(function* () {
-      const fileSystem = yield* FileSystem.FileSystem;
-      const path = yield* Path.Path;
-      const icon = new Uint8Array([137, 80, 78, 71, 1, 2, 3]);
-      const fixture = yield* themeIconFixture(icon);
-      const run: ThemeIconRun = { root: fixture.root, commands: [] };
+  it.effect.skipIf(!caseSensitiveFileSystem)(
+    "installs both app id spellings without creating an icon cache",
+    () =>
+      Effect.gen(function* () {
+        const fileSystem = yield* FileSystem.FileSystem;
+        const path = yield* Path.Path;
+        const icon = new Uint8Array([137, 80, 78, 71, 1, 2, 3]);
+        const fixture = yield* themeIconFixture(icon);
+        const run: ThemeIconRun = { root: fixture.root, commands: [] };
 
-      yield* registerWithRealFileSystem(run);
-      assert.deepEqual([...(yield* fileSystem.readDirectory(fixture.appsDir))].sort(), [
-        "com.t3tools.T3Code.png",
-        "com.t3tools.t3code.png",
-      ]);
-      for (const name of ["com.t3tools.t3code", "com.t3tools.T3Code"]) {
-        const target = path.join(fixture.appsDir, `${name}.png`);
-        assert.deepEqual([...(yield* fileSystem.readFile(target))], [...icon]);
-        yield* fileSystem.utimes(target, fixture.pastSeconds, fixture.pastSeconds);
-      }
+        yield* registerWithRealFileSystem(run);
+        assert.deepEqual([...(yield* fileSystem.readDirectory(fixture.appsDir))].sort(), [
+          "com.t3tools.T3Code.png",
+          "com.t3tools.t3code.png",
+        ]);
+        for (const name of ["com.t3tools.t3code", "com.t3tools.T3Code"]) {
+          const target = path.join(fixture.appsDir, `${name}.png`);
+          assert.deepEqual([...(yield* fileSystem.readFile(target))], [...icon]);
+          yield* fileSystem.utimes(target, fixture.pastSeconds, fixture.pastSeconds);
+        }
 
-      yield* registerWithRealFileSystem(run);
-      for (const name of ["com.t3tools.t3code", "com.t3tools.T3Code"]) {
-        const info = yield* fileSystem.stat(path.join(fixture.appsDir, `${name}.png`));
-        assert.equal(Option.getOrThrow(info.mtime).getTime(), fixture.pastSeconds * 1000);
-      }
-      assert.isFalse(yield* fileSystem.exists(fixture.cachePath));
-      assert.equal(iconCacheRuns(run), 0);
-    }),
+        yield* registerWithRealFileSystem(run);
+        for (const name of ["com.t3tools.t3code", "com.t3tools.T3Code"]) {
+          const info = yield* fileSystem.stat(path.join(fixture.appsDir, `${name}.png`));
+          assert.equal(Option.getOrThrow(info.mtime).getTime(), fixture.pastSeconds * 1000);
+        }
+        assert.isFalse(yield* fileSystem.exists(fixture.cachePath));
+        assert.equal(iconCacheRuns(run), 0);
+      }),
   );
 
-  it.effect("replaces same-length stale icons and refreshes an existing cache once", () =>
-    Effect.gen(function* () {
-      const fileSystem = yield* FileSystem.FileSystem;
-      const path = yield* Path.Path;
-      const fixture = yield* themeIconFixture(new Uint8Array([1, 2, 3]));
-      yield* fixture.seedCache;
-      const lower = path.join(fixture.appsDir, "com.t3tools.t3code.png");
-      const upper = path.join(fixture.appsDir, "com.t3tools.T3Code.png");
-      yield* fileSystem.writeFile(lower, new Uint8Array([3, 2, 1]));
-      yield* fileSystem.writeFile(upper, new Uint8Array([1, 2, 3]));
-      for (const target of [lower, upper]) {
-        yield* fileSystem.utimes(target, fixture.pastSeconds, fixture.pastSeconds);
-      }
-      const run: ThemeIconRun = {
-        root: fixture.root,
-        commands: [],
-        onIconCacheRefresh: fixture.rewriteCache,
-      };
+  it.effect.skipIf(!caseSensitiveFileSystem)(
+    "replaces same-length stale icons and refreshes an existing cache once",
+    () =>
+      Effect.gen(function* () {
+        const fileSystem = yield* FileSystem.FileSystem;
+        const path = yield* Path.Path;
+        const fixture = yield* themeIconFixture(new Uint8Array([1, 2, 3]));
+        yield* fixture.seedCache;
+        const lower = path.join(fixture.appsDir, "com.t3tools.t3code.png");
+        const upper = path.join(fixture.appsDir, "com.t3tools.T3Code.png");
+        yield* fileSystem.writeFile(lower, new Uint8Array([3, 2, 1]));
+        yield* fileSystem.writeFile(upper, new Uint8Array([1, 2, 3]));
+        for (const target of [lower, upper]) {
+          yield* fileSystem.utimes(target, fixture.pastSeconds, fixture.pastSeconds);
+        }
+        const run: ThemeIconRun = {
+          root: fixture.root,
+          commands: [],
+          onIconCacheRefresh: fixture.rewriteCache,
+        };
 
-      yield* registerWithRealFileSystem(run);
-      yield* registerWithRealFileSystem(run);
+        yield* registerWithRealFileSystem(run);
+        yield* registerWithRealFileSystem(run);
 
-      assert.deepEqual([...(yield* fileSystem.readFile(lower))], [1, 2, 3]);
-      const upperInfo = yield* fileSystem.stat(upper);
-      assert.equal(Option.getOrThrow(upperInfo.mtime).getTime(), fixture.pastSeconds * 1000);
-      assert.deepEqual(
-        run.commands.filter(({ command }) => command === "gtk-update-icon-cache"),
-        [{ command: "gtk-update-icon-cache", args: ["-f", "-t", fixture.hicolorDir] }],
-      );
-    }),
+        assert.deepEqual([...(yield* fileSystem.readFile(lower))], [1, 2, 3]);
+        const upperInfo = yield* fileSystem.stat(upper);
+        assert.equal(Option.getOrThrow(upperInfo.mtime).getTime(), fixture.pastSeconds * 1000);
+        assert.deepEqual(
+          run.commands.filter(({ command }) => command === "gtk-update-icon-cache"),
+          [{ command: "gtk-update-icon-cache", args: ["-f", "-t", fixture.hicolorDir] }],
+        );
+      }),
   );
 
-  it.effect("refreshes when this launch changed an icon even if the cache looks newer", () =>
-    Effect.gen(function* () {
-      const fileSystem = yield* FileSystem.FileSystem;
-      const path = yield* Path.Path;
-      const fixture = yield* themeIconFixture(new Uint8Array([1, 2, 3]));
-      yield* fixture.seedCache;
-      const run: ThemeIconRun = {
-        root: fixture.root,
-        commands: [],
-        onIconCacheRefresh: fixture.rewriteCache,
-      };
-      const future = fixture.pastSeconds + 10 * 365 * 24 * 60 * 60;
-      yield* fileSystem.utimes(fixture.cachePath, future, future);
+  it.effect.skipIf(!caseSensitiveFileSystem)(
+    "refreshes when this launch changed an icon even if the cache looks newer",
+    () =>
+      Effect.gen(function* () {
+        const fileSystem = yield* FileSystem.FileSystem;
+        const path = yield* Path.Path;
+        const fixture = yield* themeIconFixture(new Uint8Array([1, 2, 3]));
+        yield* fixture.seedCache;
+        const run: ThemeIconRun = {
+          root: fixture.root,
+          commands: [],
+          onIconCacheRefresh: fixture.rewriteCache,
+        };
+        const future = fixture.pastSeconds + 10 * 365 * 24 * 60 * 60;
+        yield* fileSystem.utimes(fixture.cachePath, future, future);
 
-      yield* registerWithRealFileSystem(run);
+        yield* registerWithRealFileSystem(run);
 
-      assert.isTrue(yield* fileSystem.exists(path.join(fixture.appsDir, "com.t3tools.T3Code.png")));
-      assert.equal(iconCacheRuns(run), 1);
-    }),
+        assert.isTrue(
+          yield* fileSystem.exists(path.join(fixture.appsDir, "com.t3tools.T3Code.png")),
+        );
+        assert.equal(iconCacheRuns(run), 1);
+      }),
   );
 
-  it.effect("retries a failed icon cache refresh on the next launch", () =>
-    Effect.gen(function* () {
-      const fixture = yield* themeIconFixture(new Uint8Array([1, 2, 3]));
-      yield* fixture.seedCache;
-      const failing: ThemeIconRun = { root: fixture.root, commands: [], iconCacheExitCode: 1 };
-      yield* registerWithRealFileSystem(failing);
-      assert.equal(iconCacheRuns(failing), 1);
-      assert.deepEqual(failing.commands.map(({ command }) => command).slice(1), [
-        "update-desktop-database",
-        "xdg-mime",
-      ]);
+  it.effect.skipIf(!caseSensitiveFileSystem)(
+    "retries a failed icon cache refresh on the next launch",
+    () =>
+      Effect.gen(function* () {
+        const fixture = yield* themeIconFixture(new Uint8Array([1, 2, 3]));
+        yield* fixture.seedCache;
+        const failing: ThemeIconRun = { root: fixture.root, commands: [], iconCacheExitCode: 1 };
+        yield* registerWithRealFileSystem(failing);
+        assert.equal(iconCacheRuns(failing), 1);
+        assert.deepEqual(failing.commands.map(({ command }) => command).slice(1), [
+          "update-desktop-database",
+          "xdg-mime",
+        ]);
 
-      const recovering: ThemeIconRun = {
-        root: fixture.root,
-        commands: [],
-        onIconCacheRefresh: fixture.rewriteCache,
-      };
-      yield* registerWithRealFileSystem(recovering);
-      yield* registerWithRealFileSystem(recovering);
-      assert.equal(iconCacheRuns(recovering), 1);
-    }),
+        const recovering: ThemeIconRun = {
+          root: fixture.root,
+          commands: [],
+          onIconCacheRefresh: fixture.rewriteCache,
+        };
+        yield* registerWithRealFileSystem(recovering);
+        yield* registerWithRealFileSystem(recovering);
+        assert.equal(iconCacheRuns(recovering), 1);
+      }),
   );
 
-  it.effect("still registers the handler when the theme icon install fails", () =>
-    Effect.gen(function* () {
-      const fixture = yield* themeIconFixture(new Uint8Array([1, 2, 3]));
-      const missingSource: ThemeIconRun = { root: fixture.root, commands: [], sourceMissing: true };
-      yield* registerWithRealFileSystem(missingSource);
-      assert.deepEqual(
-        missingSource.commands.map(({ command }) => command),
-        ["update-desktop-database", "xdg-mime"],
-      );
+  it.effect.skipIf(!caseSensitiveFileSystem)(
+    "still registers the handler when the theme icon install fails",
+    () =>
+      Effect.gen(function* () {
+        const fixture = yield* themeIconFixture(new Uint8Array([1, 2, 3]));
+        const missingSource: ThemeIconRun = {
+          root: fixture.root,
+          commands: [],
+          sourceMissing: true,
+        };
+        yield* registerWithRealFileSystem(missingSource);
+        assert.deepEqual(
+          missingSource.commands.map(({ command }) => command),
+          ["update-desktop-database", "xdg-mime"],
+        );
 
-      yield* fixture.seedCache;
-      const missingTool: ThemeIconRun = {
-        root: fixture.root,
-        commands: [],
-        iconCacheSpawnFails: true,
-      };
-      yield* registerWithRealFileSystem(missingTool);
-      assert.deepEqual(
-        missingTool.commands.map(({ command }) => command),
-        ["gtk-update-icon-cache", "update-desktop-database", "xdg-mime"],
-      );
-    }),
+        yield* fixture.seedCache;
+        const missingTool: ThemeIconRun = {
+          root: fixture.root,
+          commands: [],
+          iconCacheSpawnFails: true,
+        };
+        yield* registerWithRealFileSystem(missingTool);
+        assert.deepEqual(
+          missingTool.commands.map(({ command }) => command),
+          ["gtk-update-icon-cache", "update-desktop-database", "xdg-mime"],
+        );
+      }),
   );
 });

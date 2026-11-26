@@ -1,4 +1,4 @@
-// T3 Npie V9 Spotlight 搜索：命令/会话结果的模糊匹配排序与聚合。
+// Npie V9 Spotlight 搜索：命令/会话结果的模糊匹配排序与聚合。
 // 移植自社区 fork 的 CommandPalette.spotlight.ts，i18n 改用 portI18n，
 // 类型以本地扩展声明适配目标工程已有的 CommandPalette.logic 类型（不改动目标类型）。
 import { uiText } from "~/portI18n";

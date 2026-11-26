@@ -20,7 +20,12 @@ import * as DesktopEnvironment from "./DesktopEnvironment.ts";
 import * as DesktopObservability from "./DesktopObservability.ts";
 import * as DesktopState from "./DesktopState.ts";
 
-const RELEASES_URL = "https://github.com/pingdotgg/t3code/releases";
+// Only a build that knows its own release repository offers a download link: sending someone to
+// another product's releases would install that product over this one.
+const releasesUrl = (): string | null => {
+  const repository = process.env.NPIE_RELEASE_REPOSITORY?.trim();
+  return repository ? `https://github.com/${repository}/releases` : null;
+};
 const LAST_STARTED_VERSION_FILE = "desktop-last-started-version";
 // Buttons are plain links to this host; will-navigate cancels them and runs the action.
 const ACTION_ORIGIN = "https://startup-recovery.invalid";
@@ -103,9 +108,7 @@ function describeOffer(offer: StartupRecoveryOffer): { text: string; action: str
                 version: offer.version,
               })
             : m(
-                msg(
-                  "Downloading {version} ({percent}%). Npie restarts when the download is done.",
-                ),
+                msg("Downloading {version} ({percent}%). Npie restarts when the download is done."),
                 { version: offer.version, percent: String(Math.floor(offer.percent / 10) * 10) },
               ),
         action: "",
@@ -255,14 +258,18 @@ export const listen: Effect.Effect<
         yield* updates.installPrepared(downloadedVersion);
         return;
       }
-      case "reinstall":
-        if (current._tag === "Reinstall") {
-          yield* electronShell.openExternal(`${RELEASES_URL}/tag/v${current.version}`);
+      case "reinstall": {
+        const url = releasesUrl();
+        if (current._tag === "Reinstall" && url !== null) {
+          yield* electronShell.openExternal(`${url}/tag/v${current.version}`);
         }
         return;
-      case "releases":
-        yield* electronShell.openExternal(RELEASES_URL);
+      }
+      case "releases": {
+        const url = releasesUrl();
+        if (url !== null) yield* electronShell.openExternal(url);
         return;
+      }
       case "copy": {
         const failure = yield* Ref.get(failureRef);
         if (Option.isNone(failure)) return;

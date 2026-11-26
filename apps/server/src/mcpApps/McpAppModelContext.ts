@@ -108,16 +108,28 @@ export const layer = Layer.effect(
               AND json_extract(b.payload_json, '$.restartContinuationOfRunId') IS NULL
             )
             -- Mirrors isScheduledFreshRun: the run's first prompt, else its userMessageId's row.
+            -- The priority rides in a column rather than an ORDER BY over b: SQLite refuses an
+            -- outer reference in a subquery's ORDER BY and reports "no such column: b.run_id".
             AND (
-              SELECT json_extract(ti.payload_json, '$.scheduledTaskId')
-              FROM orchestration_v2_projection_turn_items AS ti
-              WHERE ti.thread_id = b.thread_id
-                AND ti.type = 'user_message'
-                AND (
-                  ti.run_id = b.run_id
-                  OR json_extract(ti.payload_json, '$.messageId') = json_extract(b.payload_json, '$.userMessageId')
-                )
-              ORDER BY ti.run_id = b.run_id DESC, ti.ordinal
+              SELECT picked.scheduled_task_id
+              FROM (
+                SELECT json_extract(ti.payload_json, '$.scheduledTaskId') AS scheduled_task_id,
+                  0 AS priority,
+                  ti.ordinal AS ordinal
+                FROM orchestration_v2_projection_turn_items AS ti
+                WHERE ti.thread_id = b.thread_id
+                  AND ti.type = 'user_message'
+                  AND ti.run_id = b.run_id
+                UNION ALL
+                SELECT json_extract(ti.payload_json, '$.scheduledTaskId') AS scheduled_task_id,
+                  1 AS priority,
+                  ti.ordinal AS ordinal
+                FROM orchestration_v2_projection_turn_items AS ti
+                WHERE ti.thread_id = b.thread_id
+                  AND ti.type = 'user_message'
+                  AND json_extract(ti.payload_json, '$.messageId') = json_extract(b.payload_json, '$.userMessageId')
+              ) AS picked
+              ORDER BY picked.priority, picked.ordinal
               LIMIT 1
             ) IS NULL
         )

@@ -648,7 +648,7 @@ describe("buildThreadActionItems", () => {
     });
     const items = buildThreadActionItems({
       threads: [idThread, titleThread],
-      projectByKey: new Map([[`${LOCAL_ENVIRONMENT_ID}:${PROJECT_ID}`, { title: "T3 Code" }]]),
+      projectByKey: new Map([[`${LOCAL_ENVIRONMENT_ID}:${PROJECT_ID}`, { title: "Npie" }]]),
       icon: null,
       runThread: async (_thread) => undefined,
     });
@@ -1020,7 +1020,11 @@ describe("spotlight root search", () => {
     });
 
   it("answers a keyword with ranked conversation rows instead of per-group hits", () => {
-    const groups = search({ query: "动画", spotlight: true, threadSearchItems: [thread("t1", "动画")] });
+    const groups = search({
+      query: "动画",
+      spotlight: true,
+      threadSearchItems: [thread("t1", "动画")],
+    });
     expect(groups.map((group) => group.value)).toEqual(["spotlight-results"]);
     expect(groups[0]?.items.map((item) => item.value)).toEqual(["t1"]);
   });

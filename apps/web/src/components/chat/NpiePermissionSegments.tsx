@@ -1,4 +1,4 @@
-// T3 Npie V9 输入台：三段式弹性权限滑块。
+// Npie V9 输入台：三段式弹性权限滑块。
 // 移植自社区 fork 的 InlinePermissions（V9 .perm-row / .seg-pill / .seg），
 // 去掉原有品牌字样，i18n 改用目标工程的 portI18n 体系。
 import type { RuntimeMode } from "@t3tools/contracts";

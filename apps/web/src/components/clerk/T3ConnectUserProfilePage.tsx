@@ -99,8 +99,9 @@ function T3ConnectEnvironmentRow(props: {
               </p>
               <p className="mt-4 max-w-xl text-xs leading-4.5 text-muted-foreground">
                 <T>
-                  Npie Connect access will be revoked, any managed tunnel will be removed, and a host
-                  space will become available. Local connections on your devices are not changed.
+                  Npie Connect access will be revoked, any managed tunnel will be removed, and a
+                  host space will become available. Local connections on your devices are not
+                  changed.
                 </T>
               </p>
               <div className="mt-4 flex justify-end gap-2">
@@ -274,7 +275,7 @@ export function T3ConnectUserProfilePage() {
 
   return (
     <ClerkUserProfilePage
-      title="T3 Connect"
+      title="Npie Connect"
       description={gt(
         "Environments registered to your account. Connections on this device are managed in Settings.",
       )}
@@ -328,8 +329,8 @@ export function T3ConnectUserProfilePage() {
                 </EmptyTitle>
                 <EmptyDescription>
                   <T>
-                    Link an environment from its local Settings to make it available through
-                    Npie Connect.
+                    Link an environment from its local Settings to make it available through Npie
+                    Connect.
                   </T>
                 </EmptyDescription>
               </EmptyHeader>

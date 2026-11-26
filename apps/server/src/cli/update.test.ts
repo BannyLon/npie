@@ -28,6 +28,10 @@ import {
 } from "../cloud/pinnedRuntime.ts";
 import * as ManagedPolicy from "../policy/ManagedPolicy.ts";
 import * as ProcessRunner from "../processRunner.ts";
+
+// Downloads only run with a release source configured; the tests that reach one point it at a
+// throwaway repository. The refusal itself is covered by its own case below.
+process.env.NPIE_RELEASE_REPOSITORY ??= "example/npie";
 import {
   repointLauncher,
   resolveMirrorVersion,
@@ -67,7 +71,10 @@ it.effect("authenticates each release page until the requested channel is found"
       return Effect.succeed(HttpClientResponse.fromWeb(request, Response.json([{ tag_name }])));
     });
     const version = yield* resolveNewestVersion("stable").pipe(
-      Effect.provideService(HostProcess.Environment, { GH_TOKEN: "gh-token" }),
+      Effect.provideService(HostProcess.Environment, {
+        GH_TOKEN: "gh-token",
+        NPIE_RELEASE_REPOSITORY: "pingdotgg/t3code",
+      }),
       Effect.provideService(HttpClient.HttpClient, httpClient),
     );
     assert.equal(version, "1.2.3");
@@ -158,7 +165,20 @@ it.layer(NodeServices.layer)("t3 update under a managed policy", (it) => {
   it.effect("refuses to update when updates are off", () =>
     Effect.gen(function* () {
       const error = yield* runWithPolicy({ mode: "off" });
-      assert.equal(error.message, "Example Corp manages T3 Code updates.");
+      assert.equal(error.message, "Example Corp manages Npie updates.");
+    }),
+  );
+
+  it.effect("refuses to update when this build names no release channel", () =>
+    Effect.gen(function* () {
+      const error = yield* runWithPolicy({ mode: "auto" }).pipe(
+        Effect.provideService(HostProcess.Environment, {
+          PATH: "",
+          NPIE_RELEASE_REPOSITORY: "",
+          T3CODE_RELEASE_BASE_URL: "",
+        }),
+      );
+      assert.include(error.message, "has no release channel configured");
     }),
   );
 
@@ -175,7 +195,7 @@ it.layer(NodeServices.layer)("t3 update under a managed policy", (it) => {
       for (const error of [byChannel, byVersion]) {
         assert.equal(
           error.message,
-          "Example Corp manages T3 Code updates. Only stable releases can be installed.",
+          "Example Corp manages Npie updates. Only stable releases can be installed.",
         );
       }
     }),
@@ -351,7 +371,7 @@ it.layer(NodeServices.layer)("t3 update launcher", (it) => {
       if (recorded !== undefined) {
         yield* fs.writeFileString(path.join(root, "runtime/launchers"), recorded);
       }
-      // A launcher in the T3 home itself, which neither PATH nor the default bin dir reaches.
+      // A launcher in the Npie home itself, which neither PATH nor the default bin dir reaches.
       const launcher = path.join(root, "t3");
       yield* fs.symlink(path.join(root, "runtime/versions/1.0.0/t3"), launcher);
 

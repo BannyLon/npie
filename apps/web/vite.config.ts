@@ -260,7 +260,9 @@ function bootstrapTitlePlugin(): Plugin {
         hostedAppChannel: configuredHostedAppChannel,
         development,
       });
-      const title = formatAppDisplayName({ baseName: "嗯哌", stageLabel });
+      // The title the app resolves once loaded is localized; this bootstrap value stays ASCII so
+      // an English tab never flashes the Chinese name.
+      const title = formatAppDisplayName({ baseName: "Npie", stageLabel });
       return html.replace(/<title>[^<]*<\/title>/, `<title>${title}</title>`);
     },
   };

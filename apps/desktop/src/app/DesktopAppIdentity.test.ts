@@ -18,15 +18,18 @@ import * as DesktopAssets from "./DesktopAssets.ts";
 import * as DesktopConfig from "./DesktopConfig.ts";
 import * as DesktopEnvironment from "./DesktopEnvironment.ts";
 
+// Compiled once: the schema is constant, so rebuilding the decoder per fixture call is wasted work.
+const decodeClientSettings = Schema.decodeSync(ClientSettingsSchema);
+
 const defaultEnvironmentInput = {
   dirname: "/repo/apps/desktop/dist-electron",
   homeDirectory: "/Users/alice",
   platform: "darwin",
   processArch: "arm64",
   appVersion: "1.2.3",
-  appPath: "/Applications/T3 Code.app/Contents/Resources/app.asar",
+  appPath: "/Applications/Npie.app/Contents/Resources/app.asar",
   isPackaged: true,
-  resourcesPath: "/Applications/T3 Code.app/Contents/Resources",
+  resourcesPath: "/Applications/Npie.app/Contents/Resources",
   runningUnderArm64Translation: false,
 } satisfies DesktopEnvironment.MakeDesktopEnvironmentInput;
 
@@ -46,7 +49,7 @@ const layerElectronApp = (
 ) =>
   Layer.succeed(ElectronApp.ElectronApp, {
     metadata: Effect.die("unexpected metadata read"),
-    name: Effect.succeed("T3 Code"),
+    name: Effect.succeed("Npie"),
     systemLocale: Effect.succeed(preferredSystemLanguages[0] ?? "en-US"),
     preferredSystemLanguages: Effect.succeed(preferredSystemLanguages),
     whenReady: Effect.void,
@@ -130,7 +133,7 @@ const withIdentity = <A, E, R>(
     setDockIcon: [],
     setName: [],
   };
-  const settings = Schema.decodeSync(ClientSettingsSchema)({
+  const settings = decodeClientSettings({
     language: input.language ?? "en",
   });
 
@@ -144,6 +147,7 @@ const withIdentity = <A, E, R>(
               input.legacyPathProbeError
                 ? Effect.fail(input.legacyPathProbeError)
                 : Effect.succeed(
+                    // Legacy profiles predate the rename, so the old folder name is the match.
                     input.legacyPathExists === true && /T3 Code \((Alpha|Dev)\)/.test(path),
                   ),
             readFileString: () =>
@@ -212,9 +216,9 @@ describe("DesktopAppIdentity", () => {
 
         const runtimeName = calls.setName[0];
         assert.isDefined(runtimeName);
-        assert.equal(runtimeName, `T3 Npie ${stage}`);
+        assert.equal(runtimeName, `Npie ${stage}`);
         assert.match(runtimeName.replaceAll(" ", ""), /^[!#$%&'*+\-.^_`|~0-9A-Za-z]+$/);
-        assert.equal(calls.setAboutPanelOptions[0]?.applicationName, `T3 Npie (${stage})`);
+        assert.equal(calls.setAboutPanelOptions[0]?.applicationName, `Npie (${stage})`);
       }),
       { calls, environment },
     );
@@ -230,7 +234,7 @@ describe("DesktopAppIdentity", () => {
       Effect.gen(function* () {
         const identity = yield* DesktopAppIdentity.DesktopAppIdentity;
         yield* identity.configure;
-        assert.equal(calls.setName[0], "T3 Npie Dev");
+        assert.equal(calls.setName[0], "Npie Dev");
       }),
       {
         calls,
@@ -251,7 +255,7 @@ describe("DesktopAppIdentity", () => {
       Effect.gen(function* () {
         const identity = yield* DesktopAppIdentity.DesktopAppIdentity;
         yield* identity.configure;
-        assert.equal(calls.setName[0], "T3 嗯哌 Dev");
+        assert.equal(calls.setName[0], "嗯哌 Dev");
       }),
       {
         calls,

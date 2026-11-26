@@ -25,8 +25,11 @@ import {
 } from "./providerCompatibility.ts";
 import * as ModelCatalog from "@t3tools/provider-core/server/ModelCatalog";
 
-const MODEL_MANIFEST_URL =
-  "https://raw.githubusercontent.com/pingdotgg/t3code/main/apps/server/src/provider/model-manifest.json";
+/**
+ * Optional source of a newer model catalog. Npie ships the bundled manifest and never calls a
+ * third-party host on its own: an operator running their own catalog sets this variable.
+ */
+const MODEL_MANIFEST_URL = (process.env.T3CODE_MODEL_MANIFEST_URL ?? "").trim();
 
 const MANIFEST_TTL_MS = 60 * 60 * 1000;
 
@@ -252,6 +255,8 @@ export const make = Effect.gen(function* () {
       Effect.catchCause(() => Effect.succeed(null)),
     );
     if (settings !== null && !settings.enableProviderUpdateChecks) return manifest;
+    // No catalog source configured: the bundled (and any cached) manifest is the whole catalog.
+    if (MODEL_MANIFEST_URL === "") return manifest;
 
     lastAttemptMs = now;
     const fetched = yield* httpClient.get(MODEL_MANIFEST_URL).pipe(

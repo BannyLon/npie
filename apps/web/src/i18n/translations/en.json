@@ -2235,14 +2235,6 @@
   "0bafdf01b3799538": "Commit",
   "2d786f6466f42ba1": "Abort",
   "809d74fd98dd8b0f": "Check out feature branch & continue",
-  "88b4d905ceab8dd2": "Starring…",
-  "a3b65ac8567c151f": "Thanks for the star!",
-  "30cb487e23a50689": "It really helps Npie grow.",
-  "627b9319f42ac2d5": "Open GitHub",
-  "1ec6a91f5e20de96": "Enjoying Npie?",
-  "7ffe3705e7b0ed0b": "Give us a star on GitHub to let us know!",
-  "4c58cf06d9a4496c": "Star on GitHub",
-  "5bbf199afe39d5e1": "Dismiss",
   "6df5a5badc04a75a": "This computer is off",
   "ae659281075cedc6": "No computer connected",
   "3ad17519c118edf8": "Turn it back on, or connect a different computer.",
@@ -2256,22 +2248,24 @@
   "c65de112b48a66ed": "Add pairing link",
   "bc8ab792af1d656f": "Run on your computer:",
   "0ba14e4e920cfa00": "Or download the desktop app",
+  "2c262b8c3450f3a3": "Install Npie on that computer the same way this one was installed, then run the command below.",
+  "d9a1c16c61c210b5": "Install on that computer",
   "0e79b7a6508a6286": "Then",
-  "363b9991fa23d36b": [
-    "Skip the install if you already have ",
+  "444a6dc42f70dc5f": [
+    "Skip the install if ",
     {
       "t": "code",
       "i": 1,
       "c": "t3"
     },
-    ". If",
+    " is already on that computer. If",
     " ",
     {
       "t": "code",
       "i": 2,
       "c": "t3"
     },
-    " is not found after installing, add the folder the installer names to your PATH."
+    " is not found afterwards, add the folder the installer names to your PATH."
   ],
   "87b24d00c08f54bb": "Unable to open keybindings file",
   "0ee16208cbfcdbf4": "Unknown error opening file.",
@@ -2308,6 +2302,7 @@
   "d95275127354650e": "Permissions have changed for {label}",
   "c87e4484112112e3": "This connection still uses the old permissions, so some actions may no longer be available. Pair again using a new link with the permissions you need.",
   "41ef5fd3a5051f37": "Open Sharing & access",
+  "5bbf199afe39d5e1": "Dismiss",
   "5f1f54e42cd5b57a": "Previous worktree",
   "b11375ba00e506b5": "Cloning {name}",
   "00ad8aeed0a6c461": "Cancel",
@@ -3253,10 +3248,7 @@
     {
       "t": "span",
       "i": 2,
-      "c": [
-        " ",
-        "on the computer that opened this page"
-      ]
+      "c": [" ", "on the computer that opened this page"]
     }
   ],
   "b2d53b4d1d48fbef": [
@@ -3268,10 +3260,7 @@
     {
       "t": "span",
       "i": 2,
-      "c": [
-        " ",
-        "· whoever runs it gets this access"
-      ]
+      "c": [" ", "· whoever runs it gets this access"]
     }
   ],
   "c54cc9c75db9dc58": "Only approve a sign-in you just started.",
@@ -6269,7 +6258,7 @@
   "bd2304f25f6f999e": "{selected, plural, one {{selected} of {total} selected} other {{selected} of {total} selected}}",
   "228cd9fd55a55070": "Could not check projects again. {error}",
   "1cc599c5f5874014": "Phone",
-  "61b77f4e52d84938": "Npie app for iPhone and Android",
+  "71ae816fa73b3832": "Npie on this server",
   "4e04358191933c86": "Check Npie Connect",
   "ed7be9cfe76aace5": "Npie Connect is on, but the app cannot reach this computer.",
   "96557a906f6167b9": "Signed in. Share this computer so the app can reach it.",
@@ -6301,26 +6290,7 @@
   ],
   "216ab7514aea1d61": "Start without an agent",
   "501ce2d99da8bfd1": "Set up one agent to start.",
-  "1dff1f51e16451d9": [
-    "Npie collects anonymous usage data to improve the app. To opt out, see the",
-    " ",
-    {
-      "t": "a",
-      "i": 1,
-      "c": "privacy policy"
-    },
-    "."
-  ],
-  "b33f35083757b42c": [
-    "See the",
-    " ",
-    {
-      "t": "a",
-      "i": 1,
-      "c": "privacy policy"
-    },
-    "."
-  ],
+  "d0620cf837a1f9e5": "This server sends no usage data unless its administrator enables analytics.",
   "f77d000c0710f066": "Turn on",
   "4ed27bf946e504db": "Set up",
   "7a26eaacff0607f7": [
@@ -6353,7 +6323,7 @@
     " history"
   ],
   "f23bffec49e2b3a2": "Use Npie on your phone",
-  "37c66042ce1906da": "Scan with your phone to get the app.",
+  "54aa6ce930c0d8c1": "Scan with your phone camera to open this server.",
   "77005e0fbea31aa6": "Could not check Npie Connect.",
   "7b10d40dd15938e5": "Your phone can reach this computer. Sign in to the app with the same account.",
   "909fb8b4e2452abc": "Npie Connect is on for this computer. Sign in to the app with the same account.",
@@ -9155,10 +9125,6 @@
   "0be6b2546df12f66": "Stop",
   "7dbd7e8943e8931f": "Opening microphone…",
   "efa31f38b611e912": "Could not play this recording. Try recording again.",
-  "0cebac0a2a6bdc99": "iPhone and iPad",
-  "d797c9687a256a50": "Connect to your server from your phone or tablet.",
-  "c21858dee1b62639": "{store} link",
-  "cdcdc54a444a3636": "Scan with your phone camera.",
   "236b4d7359528af9": [
     "We do not recommend managing multiple ",
     {
@@ -10384,8 +10350,7 @@
   "c424bee294b9f778": "This environment is managed by {organization}. Some settings and features follow its policy.",
   "82d9538af590f58c": "See your agents, import projects, and set up your phone.",
   "6a48fd0a37e725a1": "Legal",
-  "564a9e11d1c8df2a": "How we handle your data, including the anonymous usage data Npie collects.",
-  "e741b1ab9396053a": "How we handle your data. {telemetryOff}",
+  "ffb39b45a4ebf570": "Your data stays on this machine. No usage data leaves it unless the server administrator configures an analytics endpoint.",
   "e37c903c7b4fe913": "Notices for dependencies, assets, and optional tools used by Npie.",
   "e39a57514be028e9": "Review",
   "7c0512387c3a42ea": "Stable",
@@ -10415,7 +10380,6 @@
   "5fe5a45199fa9c07": "No text generation providers available.",
   "99ceba64591c9257": "View diagnostics",
   "eb576a5feda7b535": "Open",
-  "66647e8c8123a51f": "View policy",
   "6d59e1e516e53d17": "View licenses",
   "941d08db15f62d17": "Archived",
   "e122b2428c0d03a5": "Open all environments",
@@ -11998,7 +11962,7 @@
   "8f71bc7c325e23e3": "hide tool calls commands edits searches work log activity quiet chat zen final answers only",
   "5a3af411a0d5354c": "accessibility a11y screen reader nvda jaws voiceover orca narrator speech announce read aloud messages activity steps",
   "d443390c4d2dcfd4": "accessibility a11y screen reader nvda jaws voiceover orca narrator window title tab title alt tab taskbar thread status order working approval",
-  "6826fa9579c22035": "beta share guest invite link teammate watch t3 connect tunnel",
+  "1dc53dcfb98a48f0": "beta share guest invite link teammate watch npie connect tunnel",
   "f10c06cba0cdf7fe": "beta link another machine vps peer agents work there delegate",
   "bc0b409d89ce086e": "beta workflow durable runs automation steps schedule webhook folder",
   "4b2669dcdb7d3776": "workflow history retention delete old skipped runs webhook",
@@ -12065,8 +12029,6 @@
   "d65bdf6748801734": "release channel stable latest nightly prerelease",
   "0767c794edea8f03": "t3 command",
   "46dd4dc08c1e552f": "cli terminal shell path install command line",
-  "86479042bae0e2db": "Mobile app",
-  "dc2a999ca67ccf31": "phone tablet iPhone iPad iOS Android App Store Google Play QR",
   "6310b97b04ef239f": "Welcome page",
   "df9fa3a9cb004b9b": "onboarding setup first run getting started agents import projects",
   "3188bc3b3c4508bc": "Privacy policy",

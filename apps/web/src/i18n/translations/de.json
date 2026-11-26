@@ -2235,14 +2235,6 @@
   "0bafdf01b3799538": "Committen",
   "2d786f6466f42ba1": "Abbrechen",
   "809d74fd98dd8b0f": "Feature-Branch auschecken & fortfahren",
-  "88b4d905ceab8dd2": "Stern wird vergeben…",
-  "a3b65ac8567c151f": "Danke für den Stern!",
-  "30cb487e23a50689": "Das hilft Npie wirklich beim Wachsen.",
-  "627b9319f42ac2d5": "GitHub öffnen",
-  "1ec6a91f5e20de96": "Gefällt dir Npie?",
-  "7ffe3705e7b0ed0b": "Gib uns einen Stern auf GitHub und lass es uns wissen!",
-  "4c58cf06d9a4496c": "Stern auf GitHub",
-  "5bbf199afe39d5e1": "Verwerfen",
   "6df5a5badc04a75a": "Dieser Computer ist aus",
   "ae659281075cedc6": "Kein Computer verbunden",
   "3ad17519c118edf8": "Schalte ihn wieder ein oder verbinde einen anderen Computer.",
@@ -2256,22 +2248,24 @@
   "c65de112b48a66ed": "Kopplungslink hinzufügen",
   "bc8ab792af1d656f": "Auf deinem Computer ausführen:",
   "0ba14e4e920cfa00": "Oder lade die Desktop-App herunter",
+  "2c262b8c3450f3a3": "Install Npie on that computer the same way this one was installed, then run the command below.",
+  "d9a1c16c61c210b5": "Install on that computer",
   "0e79b7a6508a6286": "Dann",
-  "363b9991fa23d36b": [
-    "Überspringe die Installation, wenn du ",
+  "444a6dc42f70dc5f": [
+    "Skip the install if ",
     {
       "t": "code",
       "i": 1,
       "c": "t3"
     },
-    " bereits hast. Wenn",
+    " is already on that computer. If",
     " ",
     {
       "t": "code",
       "i": 2,
       "c": "t3"
     },
-    " nach der Installation nicht gefunden wird, füge den Ordner, den das Installationsprogramm nennt, zu deinem PATH hinzu."
+    " is not found afterwards, add the folder the installer names to your PATH."
   ],
   "87b24d00c08f54bb": "Tastenkürzel-Datei kann nicht geöffnet werden",
   "0ee16208cbfcdbf4": "Unbekannter Fehler beim Öffnen der Datei.",
@@ -2308,6 +2302,7 @@
   "d95275127354650e": "Die Berechtigungen für {label} haben sich geändert",
   "c87e4484112112e3": "Diese Verbindung verwendet noch die alten Berechtigungen, daher sind einige Aktionen möglicherweise nicht mehr verfügbar. Kopple erneut über einen neuen Link mit den benötigten Berechtigungen.",
   "41ef5fd3a5051f37": "Freigabe & Zugriff öffnen",
+  "5bbf199afe39d5e1": "Verwerfen",
   "5f1f54e42cd5b57a": "Vorheriger Worktree",
   "b11375ba00e506b5": "{name} wird geklont",
   "00ad8aeed0a6c461": "Abbrechen",
@@ -3254,10 +3249,7 @@
     {
       "t": "span",
       "i": 2,
-      "c": [
-        " ",
-        "auf dem Computer, der diese Seite geöffnet hat"
-      ]
+      "c": [" ", "auf dem Computer, der diese Seite geöffnet hat"]
     }
   ],
   "b2d53b4d1d48fbef": [
@@ -3269,10 +3261,7 @@
     {
       "t": "span",
       "i": 2,
-      "c": [
-        " ",
-        "· wer es ausführt, erhält diesen Zugriff"
-      ]
+      "c": [" ", "· wer es ausführt, erhält diesen Zugriff"]
     }
   ],
   "c54cc9c75db9dc58": "Genehmige nur eine Anmeldung, die du gerade selbst gestartet hast.",
@@ -6268,7 +6257,7 @@
   "bd2304f25f6f999e": "{selected, plural, one {{selected} von {total} ausgewählt} other {{selected} von {total} ausgewählt}}",
   "228cd9fd55a55070": "Projekte konnten nicht erneut geprüft werden. {error}",
   "1cc599c5f5874014": "Smartphone",
-  "61b77f4e52d84938": "Npie-Code-App für iPhone und Android",
+  "71ae816fa73b3832": "Npie on this server",
   "4e04358191933c86": "Npie Connect prüfen",
   "ed7be9cfe76aace5": "Npie Connect ist aktiv, aber die App kann diesen Computer nicht erreichen.",
   "96557a906f6167b9": "Angemeldet. Gib diesen Computer frei, damit die App ihn erreichen kann.",
@@ -6298,26 +6287,7 @@
   ],
   "216ab7514aea1d61": "Ohne Agenten starten",
   "501ce2d99da8bfd1": "Richte einen Agenten ein, um zu starten.",
-  "1dff1f51e16451d9": [
-    "Npie collects anonymous usage data to improve the app. To opt out, see the",
-    " ",
-    {
-      "t": "a",
-      "i": 1,
-      "c": "privacy policy"
-    },
-    "."
-  ],
-  "b33f35083757b42c": [
-    "Siehe",
-    " ",
-    {
-      "t": "a",
-      "i": 1,
-      "c": "Datenschutzerklärung"
-    },
-    "."
-  ],
+  "d0620cf837a1f9e5": "This server sends no usage data unless its administrator enables analytics.",
   "f77d000c0710f066": "Aktivieren",
   "4ed27bf946e504db": "Einrichten",
   "7a26eaacff0607f7": [
@@ -6349,7 +6319,7 @@
     "-Verlauf"
   ],
   "f23bffec49e2b3a2": "Npie auf dem Smartphone nutzen",
-  "37c66042ce1906da": "Scanne mit deinem Smartphone, um die App zu holen.",
+  "54aa6ce930c0d8c1": "Scan with your phone camera to open this server.",
   "77005e0fbea31aa6": "Npie Connect konnte nicht geprüft werden.",
   "7b10d40dd15938e5": "Dein Smartphone kann diesen Computer erreichen. Melde dich in der App mit demselben Konto an.",
   "909fb8b4e2452abc": "Npie Connect ist für diesen Computer aktiv. Melde dich in der App mit demselben Konto an.",
@@ -9147,10 +9117,6 @@
   "0be6b2546df12f66": "Stoppen",
   "7dbd7e8943e8931f": "Mikrofon wird geöffnet…",
   "efa31f38b611e912": "Diese Aufnahme konnte nicht abgespielt werden. Versuch erneut aufzunehmen.",
-  "0cebac0a2a6bdc99": "iPhone und iPad",
-  "d797c9687a256a50": "Verbinde dich von deinem Smartphone oder Tablet mit deinem Server.",
-  "c21858dee1b62639": "{store}-Link",
-  "cdcdc54a444a3636": "Mit der Kamera deines Smartphones scannen.",
   "236b4d7359528af9": [
     "We do not recommend managing multiple ",
     {
@@ -10375,8 +10341,7 @@
   "c424bee294b9f778": "Diese Umgebung wird von {organization} verwaltet. Einige Einstellungen und Funktionen folgen deren Richtlinie.",
   "82d9538af590f58c": "Sieh deine Agenten, importiere Projekte und richte dein Smartphone ein.",
   "6a48fd0a37e725a1": "Rechtliches",
-  "564a9e11d1c8df2a": "Wie wir mit deinen Daten umgehen, einschließlich der anonymen Nutzungsdaten, die Npie erfasst.",
-  "e741b1ab9396053a": "Wie wir mit deinen Daten umgehen. {telemetryOff}",
+  "ffb39b45a4ebf570": "Your data stays on this machine. No usage data leaves it unless the server administrator configures an analytics endpoint.",
   "e37c903c7b4fe913": "Hinweise zu Abhängigkeiten, Assets und optionalen Tools, die Npie verwendet.",
   "e39a57514be028e9": "Prüfen",
   "7c0512387c3a42ea": "Stable",
@@ -10406,7 +10371,6 @@
   "5fe5a45199fa9c07": "Keine Anbieter für Textgenerierung verfügbar.",
   "99ceba64591c9257": "Diagnose anzeigen",
   "eb576a5feda7b535": "Öffnen",
-  "66647e8c8123a51f": "Richtlinie anzeigen",
   "6d59e1e516e53d17": "Lizenzen anzeigen",
   "941d08db15f62d17": "Archiviert",
   "e122b2428c0d03a5": "Alle Umgebungen öffnen",
@@ -11990,7 +11954,7 @@
   "8f71bc7c325e23e3": "tool-aufrufe ausblenden befehle bearbeitungen suchen arbeitsprotokoll aktivität ruhiger chat zen nur endgültige antworten",
   "5a3af411a0d5354c": "barrierefreiheit a11y screenreader nvda jaws voiceover orca sprachausgabe ansagen vorlesen nachrichten aktivität schritte",
   "d443390c4d2dcfd4": "barrierefreiheit a11y screenreader nvda jaws voiceover orca sprachausgabe fenstertitel tab-titel alt tab taskleiste thread status reihenfolge arbeitet genehmigung",
-  "6826fa9579c22035": "beta teilen gast einladen link teammitglied zuschauen t3 connect tunnel",
+  "1dc53dcfb98a48f0": "beta share guest invite link teammate watch npie connect tunnel",
   "f10c06cba0cdf7fe": "beta anderen rechner verknüpfen vps peer agenten dort arbeiten delegieren",
   "bc0b409d89ce086e": "beta workflow dauerhafte läufe automatisierung schritte zeitplan webhook ordner",
   "4b2669dcdb7d3776": "workflow verlauf aufbewahrung löschen alte übersprungene läufe webhook history retention skipped runs",
@@ -12057,8 +12021,6 @@
   "d65bdf6748801734": "release-kanal stabil latest nightly vorabversion",
   "0767c794edea8f03": "t3-Befehl",
   "46dd4dc08c1e552f": "cli terminal shell pfad installieren kommandozeile",
-  "86479042bae0e2db": "Mobile App",
-  "dc2a999ca67ccf31": "telefon tablet iPhone iPad iOS Android App Store Google Play QR",
   "6310b97b04ef239f": "Willkommensseite",
   "df9fa3a9cb004b9b": "onboarding einrichtung erster start erste schritte agenten import projekte",
   "3188bc3b3c4508bc": "Datenschutzerklärung",

@@ -1,5 +1,5 @@
 // Welcome productivity cards: surface the skills the user reaches for most in this
-// project so a fresh chat can start with one click. Ported and rebranded for T3 Npie.
+// project so a fresh chat can start with one click. Ported and rebranded for Npie.
 import { useAtomValue } from "@effect/atom-react";
 import { Atom } from "effect/reactivity";
 import { BotIcon } from "lucide-react";
@@ -67,7 +67,9 @@ export function WelcomeBoostCards({
     .filter((skill) => skill.enabled && skill.userInvocable !== false);
 
   const messages = useAtomValue(
-    recentMessages(JSON.stringify(recent.map((thread) => scopeThreadRef(thread.environmentId, thread.id)))),
+    recentMessages(
+      JSON.stringify(recent.map((thread) => scopeThreadRef(thread.environmentId, thread.id))),
+    ),
   );
   const frequent = skillFrequency(messages, new Set(skills.map((skill) => skill.name)));
 
@@ -75,9 +77,7 @@ export function WelcomeBoostCards({
 
   return (
     <section data-welcome-boost className="mt-5 flex flex-col gap-2">
-      <h2 className="text-xs font-medium text-muted-foreground">
-        {uiText("Frequent starters")}
-      </h2>
+      <h2 className="text-xs font-medium text-muted-foreground">{uiText("Frequent starters")}</h2>
       <div className="grid grid-cols-1 gap-2 sm:grid-cols-3">
         {frequent.map(([name, count], index) => {
           const skill = skills.find((candidate) => candidate.name === name);

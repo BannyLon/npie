@@ -77,9 +77,18 @@ export const resolveNewestVersion = Effect.fn("cli.update.resolve_newest")(funct
 ) {
   const httpClient = yield* HttpClient.HttpClient;
   const environment = yield* HostProcess.Environment;
+  // Npie publishes its own builds from source; the upstream release channel belongs to a
+  // different product, so installing from it would replace this app. Require an explicit owner.
+  const repository = environment.NPIE_RELEASE_REPOSITORY?.trim();
+  if (!repository) {
+    return yield* new CliUpdateError({
+      reason:
+        "This build has no release channel configured, so it cannot update itself. Set NPIE_RELEASE_REPOSITORY (owner/name) or update from source.",
+    });
+  }
   const githubToken = environment.GH_TOKEN?.trim() || environment.GITHUB_TOKEN?.trim() || undefined;
   for (let page = 1; page <= RELEASE_INDEX_MAX_PAGES; page += 1) {
-    const request = HttpClientRequest.get(cliReleaseIndexPageUrl(page)).pipe(
+    const request = HttpClientRequest.get(cliReleaseIndexPageUrl(page, repository)).pipe(
       HttpClientRequest.setHeader("Accept", "application/vnd.github+json"),
     );
     const authenticatedRequest =
@@ -462,6 +471,20 @@ export const runUpdate = Effect.fn("cli.update.run")(function* (input: {
       Effect.orElseSucceed(() => false),
     );
 
+  // A download happens only when the target runtime is not already on disk. Without a mirror, a
+  // release base URL, or Npie's own repository, that download would be another product's archive,
+  // so refuse here rather than installing it — including the explicit `--version` path.
+  const releaseSourceConfigured =
+    mirror !== undefined ||
+    (environment[CLI_RELEASE_BASE_URL_ENV]?.trim() ?? "") !== "" ||
+    (environment.NPIE_RELEASE_REPOSITORY?.trim() ?? "") !== "";
+  if (!alreadyOnDisk && !releaseSourceConfigured) {
+    return yield* new CliUpdateError({
+      reason:
+        "This build has no release channel configured, so it cannot download a release. Set NPIE_RELEASE_REPOSITORY (owner/name), T3CODE_RELEASE_BASE_URL, or update from source.",
+    });
+  }
+
   progress.heading(
     executableCurrent && restartPending
       ? `The background service is still running the version before ${targetVersion} (${targetChannel}).`
@@ -477,7 +500,7 @@ export const runUpdate = Effect.fn("cli.update.run")(function* (input: {
   let restartService = false;
   if (serviceInstalled && !serviceCurrent) {
     yield* Console.log(
-      "  A background service is installed for this T3 home. Restarting it interrupts anything running in it: agent turns, terminals, remote clients.",
+      "  A background service is installed for this Npie home. Restarting it interrupts anything running in it: agent turns, terminals, remote clients.",
     );
     if (input.assumeYes) {
       restartService = true;
@@ -626,7 +649,7 @@ export const runUpdate = Effect.fn("cli.update.run")(function* (input: {
     );
   } else if (status.installed && !servesThisHome) {
     yield* Console.log(
-      `  The background service serves ${status.installedBaseDir ?? "another T3 home"} and was left unchanged.`,
+      `  The background service serves ${status.installedBaseDir ?? "another Npie home"} and was left unchanged.`,
     );
   }
   if (foreground !== undefined) {

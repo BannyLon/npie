@@ -280,7 +280,9 @@ export const make = Effect.gen(function* () {
       projectOrganization: true,
       ignoredFileListing: true,
       ignoredFileSearch: true,
-      triage: true,
+      // Npie has no support team or issue tracker of its own; triage would file the user's
+      // report against the upstream project, so the capability stays off.
+      triage: false,
       oneTimeSchedules: true,
       freshContext: true,
       scheduledTaskThreadModes: true,

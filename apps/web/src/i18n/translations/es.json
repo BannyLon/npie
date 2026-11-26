@@ -2235,14 +2235,6 @@
   "0bafdf01b3799538": "Hacer commit",
   "2d786f6466f42ba1": "Abortar",
   "809d74fd98dd8b0f": "Hacer checkout de la rama de funcionalidad y continuar",
-  "88b4d905ceab8dd2": "Dando estrella…",
-  "a3b65ac8567c151f": "¡Gracias por la estrella!",
-  "30cb487e23a50689": "Ayuda mucho a que Npie crezca.",
-  "627b9319f42ac2d5": "Abrir GitHub",
-  "1ec6a91f5e20de96": "¿Te gusta Npie?",
-  "7ffe3705e7b0ed0b": "¡Danos una estrella en GitHub para que lo sepamos!",
-  "4c58cf06d9a4496c": "Dar estrella en GitHub",
-  "5bbf199afe39d5e1": "Descartar",
   "6df5a5badc04a75a": "Este equipo está apagado",
   "ae659281075cedc6": "No hay ningún equipo conectado",
   "3ad17519c118edf8": "Vuelve a encenderlo o conecta otro equipo.",
@@ -2256,22 +2248,24 @@
   "c65de112b48a66ed": "Añadir enlace de emparejamiento",
   "bc8ab792af1d656f": "Ejecuta en tu equipo:",
   "0ba14e4e920cfa00": "O descarga la app de escritorio",
+  "2c262b8c3450f3a3": "Install Npie on that computer the same way this one was installed, then run the command below.",
+  "d9a1c16c61c210b5": "Install on that computer",
   "0e79b7a6508a6286": "Después",
-  "363b9991fa23d36b": [
-    "Omite la instalación si ya tienes ",
+  "444a6dc42f70dc5f": [
+    "Skip the install if ",
     {
       "t": "code",
       "i": 1,
       "c": "t3"
     },
-    ". Si no se encuentra",
+    " is already on that computer. If",
     " ",
     {
       "t": "code",
       "i": 2,
       "c": "t3"
     },
-    " después de instalarlo, añade a tu PATH la carpeta que indique el instalador."
+    " is not found afterwards, add the folder the installer names to your PATH."
   ],
   "87b24d00c08f54bb": "No se puede abrir el archivo de atajos de teclado",
   "0ee16208cbfcdbf4": "Error desconocido al abrir el archivo.",
@@ -2308,6 +2302,7 @@
   "d95275127354650e": "Los permisos de {label} han cambiado",
   "c87e4484112112e3": "Esta conexión aún usa los permisos anteriores, así que puede que algunas acciones ya no estén disponibles. Vuelve a emparejar con un enlace nuevo que tenga los permisos que necesitas.",
   "41ef5fd3a5051f37": "Abrir Compartir y acceso",
+  "5bbf199afe39d5e1": "Descartar",
   "5f1f54e42cd5b57a": "Worktree anterior",
   "b11375ba00e506b5": "Clonando {name}",
   "00ad8aeed0a6c461": "Cancelar",
@@ -3253,10 +3248,7 @@
     {
       "t": "span",
       "i": 2,
-      "c": [
-        " ",
-        "en el ordenador que abrió esta página"
-      ]
+      "c": [" ", "en el ordenador que abrió esta página"]
     }
   ],
   "b2d53b4d1d48fbef": [
@@ -3268,10 +3260,7 @@
     {
       "t": "span",
       "i": 2,
-      "c": [
-        " ",
-        "· quien lo ejecute obtiene este acceso"
-      ]
+      "c": [" ", "· quien lo ejecute obtiene este acceso"]
     }
   ],
   "c54cc9c75db9dc58": "Aprueba solo un inicio de sesión que acabes de iniciar.",
@@ -6267,7 +6256,7 @@
   "bd2304f25f6f999e": "{selected, plural, one {{selected} de {total} seleccionado} other {{selected} de {total} seleccionados}}",
   "228cd9fd55a55070": "No se pudieron volver a comprobar los proyectos. {error}",
   "1cc599c5f5874014": "Teléfono",
-  "61b77f4e52d84938": "App de Npie para iPhone y Android",
+  "71ae816fa73b3832": "Npie on this server",
   "4e04358191933c86": "Comprobar Npie Connect",
   "ed7be9cfe76aace5": "Npie Connect está activado, pero la app no puede acceder a este equipo.",
   "96557a906f6167b9": "Sesión iniciada. Comparte este equipo para que la app pueda acceder a él.",
@@ -6299,26 +6288,7 @@
   ],
   "216ab7514aea1d61": "Empezar sin agente",
   "501ce2d99da8bfd1": "Configura un agente para empezar.",
-  "1dff1f51e16451d9": [
-    "Npie collects anonymous usage data to improve the app. To opt out, see the",
-    " ",
-    {
-      "t": "a",
-      "i": 1,
-      "c": "privacy policy"
-    },
-    "."
-  ],
-  "b33f35083757b42c": [
-    "Consulta la",
-    " ",
-    {
-      "t": "a",
-      "i": 1,
-      "c": "política de privacidad"
-    },
-    "."
-  ],
+  "d0620cf837a1f9e5": "This server sends no usage data unless its administrator enables analytics.",
   "f77d000c0710f066": "Activar",
   "4ed27bf946e504db": "Configurar",
   "7a26eaacff0607f7": [
@@ -6350,7 +6320,7 @@
     }
   ],
   "f23bffec49e2b3a2": "Usa Npie en tu teléfono",
-  "37c66042ce1906da": "Escanéalo con tu teléfono para obtener la app.",
+  "54aa6ce930c0d8c1": "Scan with your phone camera to open this server.",
   "77005e0fbea31aa6": "No se pudo comprobar Npie Connect.",
   "7b10d40dd15938e5": "Tu teléfono puede acceder a este equipo. Inicia sesión en la app con la misma cuenta.",
   "909fb8b4e2452abc": "Npie Connect está activado en este equipo. Inicia sesión en la app con la misma cuenta.",
@@ -9146,10 +9116,6 @@
   "0be6b2546df12f66": "Detener",
   "7dbd7e8943e8931f": "Abriendo micrófono…",
   "efa31f38b611e912": "No se pudo reproducir esta grabación. Vuelve a grabar.",
-  "0cebac0a2a6bdc99": "iPhone y iPad",
-  "d797c9687a256a50": "Conéctate a tu servidor desde el teléfono o la tableta.",
-  "c21858dee1b62639": "Enlace de {store}",
-  "cdcdc54a444a3636": "Escanéalo con la cámara del teléfono.",
   "236b4d7359528af9": [
     "We do not recommend managing multiple ",
     {
@@ -10373,8 +10339,7 @@
   "c424bee294b9f778": "Este entorno lo gestiona {organization}. Algunos ajustes y funciones siguen su política.",
   "82d9538af590f58c": "Consulta tus agentes, importa proyectos y configura tu teléfono.",
   "6a48fd0a37e725a1": "Legal",
-  "564a9e11d1c8df2a": "Cómo tratamos tus datos, incluidos los datos de uso anónimos que recopila Npie.",
-  "e741b1ab9396053a": "Cómo tratamos tus datos. {telemetryOff}",
+  "ffb39b45a4ebf570": "Your data stays on this machine. No usage data leaves it unless the server administrator configures an analytics endpoint.",
   "e37c903c7b4fe913": "Avisos de las dependencias, recursos y herramientas opcionales que usa Npie.",
   "e39a57514be028e9": "Revisar",
   "7c0512387c3a42ea": "Estable",
@@ -10404,7 +10369,6 @@
   "5fe5a45199fa9c07": "No hay proveedores de generación de texto disponibles.",
   "99ceba64591c9257": "Ver diagnóstico",
   "eb576a5feda7b535": "Abrir",
-  "66647e8c8123a51f": "Ver política",
   "6d59e1e516e53d17": "Ver licencias",
   "941d08db15f62d17": "Archivado",
   "e122b2428c0d03a5": "Abrir todos los entornos",
@@ -11984,7 +11948,7 @@
   "8f71bc7c325e23e3": "ocultar llamadas a herramientas comandos ediciones búsquedas registro de trabajo actividad chat silencioso zen solo respuestas finales",
   "5a3af411a0d5354c": "accesibilidad a11y lector de pantalla nvda jaws voiceover orca narrador voz anunciar leer en voz alta mensajes actividad pasos",
   "d443390c4d2dcfd4": "accesibilidad a11y lector de pantalla nvda jaws voiceover orca narrador título de ventana título de pestaña alt tab barra de tareas estado del hilo orden en curso aprobación",
-  "6826fa9579c22035": "beta compartir invitado invitar enlace compañero ver t3 connect túnel",
+  "1dc53dcfb98a48f0": "beta share guest invite link teammate watch npie connect tunnel",
   "f10c06cba0cdf7fe": "beta vincular otra máquina vps agentes pares trabajar allí delegar",
   "bc0b409d89ce086e": "beta flujo de trabajo workflow ejecuciones duraderas automatización pasos programación webhook carpeta",
   "4b2669dcdb7d3776": "workflow flujo historial retención eliminar antiguas ejecuciones omitidas webhook history retention skipped runs",
@@ -12051,8 +12015,6 @@
   "d65bdf6748801734": "canal de versiones estable latest nightly preliminar",
   "0767c794edea8f03": "Comando t3",
   "46dd4dc08c1e552f": "cli terminal shell ruta instalar línea de comandos",
-  "86479042bae0e2db": "App móvil",
-  "dc2a999ca67ccf31": "teléfono tableta iPhone iPad iOS Android App Store Google Play QR",
   "6310b97b04ef239f": "Página de bienvenida",
   "df9fa3a9cb004b9b": "bienvenida configuración primer inicio primeros pasos agentes importar proyectos",
   "3188bc3b3c4508bc": "Política de privacidad",

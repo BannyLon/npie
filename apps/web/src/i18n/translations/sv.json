@@ -2235,14 +2235,6 @@
   "0bafdf01b3799538": "Committa",
   "2d786f6466f42ba1": "Avbryt",
   "809d74fd98dd8b0f": "Checka ut funktionsgren och fortsätt",
-  "88b4d905ceab8dd2": "Stjärnmärker…",
-  "a3b65ac8567c151f": "Tack för stjärnan!",
-  "30cb487e23a50689": "Det hjälper verkligen Npie att växa.",
-  "627b9319f42ac2d5": "Öppna GitHub",
-  "1ec6a91f5e20de96": "Gillar du Npie?",
-  "7ffe3705e7b0ed0b": "Ge oss en stjärna på GitHub och berätta det!",
-  "4c58cf06d9a4496c": "Stjärnmärk på GitHub",
-  "5bbf199afe39d5e1": "Stäng",
   "6df5a5badc04a75a": "Den här datorn är avstängd",
   "ae659281075cedc6": "Ingen dator ansluten",
   "3ad17519c118edf8": "Slå på den igen eller anslut en annan dator.",
@@ -2256,22 +2248,24 @@
   "c65de112b48a66ed": "Lägg till parkopplingslänk",
   "bc8ab792af1d656f": "Kör på din dator:",
   "0ba14e4e920cfa00": "Eller ladda ned skrivbordsappen",
+  "2c262b8c3450f3a3": "Install Npie on that computer the same way this one was installed, then run the command below.",
+  "d9a1c16c61c210b5": "Install on that computer",
   "0e79b7a6508a6286": "Sedan",
-  "363b9991fa23d36b": [
-    "Hoppa över installationen om du redan har ",
+  "444a6dc42f70dc5f": [
+    "Skip the install if ",
     {
       "t": "code",
       "i": 1,
       "c": "t3"
     },
-    ". Om",
+    " is already on that computer. If",
     " ",
     {
       "t": "code",
       "i": 2,
       "c": "t3"
     },
-    " inte hittas efter installationen, lägg till mappen som installationsprogrammet anger i din PATH."
+    " is not found afterwards, add the folder the installer names to your PATH."
   ],
   "87b24d00c08f54bb": "Det gick inte att öppna filen med kortkommandon",
   "0ee16208cbfcdbf4": "Okänt fel när filen öppnades.",
@@ -2308,6 +2302,7 @@
   "d95275127354650e": "Behörigheterna har ändrats för {label}",
   "c87e4484112112e3": "Den här anslutningen använder fortfarande de gamla behörigheterna, så vissa åtgärder kanske inte längre är tillgängliga. Parkoppla igen med en ny länk med de behörigheter du behöver.",
   "41ef5fd3a5051f37": "Öppna Delning och åtkomst",
+  "5bbf199afe39d5e1": "Stäng",
   "5f1f54e42cd5b57a": "Föregående worktree",
   "b11375ba00e506b5": "Klonar {name}",
   "00ad8aeed0a6c461": "Avbryt",
@@ -3253,10 +3248,7 @@
     {
       "t": "span",
       "i": 2,
-      "c": [
-        " ",
-        "på datorn som öppnade den här sidan"
-      ]
+      "c": [" ", "på datorn som öppnade den här sidan"]
     }
   ],
   "b2d53b4d1d48fbef": [
@@ -3268,10 +3260,7 @@
     {
       "t": "span",
       "i": 2,
-      "c": [
-        " ",
-        "· den som kör den får den här åtkomsten"
-      ]
+      "c": [" ", "· den som kör den får den här åtkomsten"]
     }
   ],
   "c54cc9c75db9dc58": "Godkänn bara en inloggning som du själv precis har startat.",
@@ -6268,7 +6257,7 @@
   "bd2304f25f6f999e": "{selected, plural, one {{selected} av {total} markerad} other {{selected} av {total} markerade}}",
   "228cd9fd55a55070": "Kunde inte kontrollera projekten igen. {error}",
   "1cc599c5f5874014": "Telefon",
-  "61b77f4e52d84938": "Npie-appen för iPhone och Android",
+  "71ae816fa73b3832": "Npie on this server",
   "4e04358191933c86": "Kontrollera Npie Connect",
   "ed7be9cfe76aace5": "Npie Connect är på, men appen kan inte nå den här datorn.",
   "96557a906f6167b9": "Inloggad. Dela den här datorn så att appen kan nå den.",
@@ -6300,26 +6289,7 @@
   ],
   "216ab7514aea1d61": "Starta utan agent",
   "501ce2d99da8bfd1": "Konfigurera en agent för att starta.",
-  "1dff1f51e16451d9": [
-    "Npie collects anonymous usage data to improve the app. To opt out, see the",
-    " ",
-    {
-      "t": "a",
-      "i": 1,
-      "c": "privacy policy"
-    },
-    "."
-  ],
-  "b33f35083757b42c": [
-    "Se",
-    " ",
-    {
-      "t": "a",
-      "i": 1,
-      "c": "integritetspolicyn"
-    },
-    "."
-  ],
+  "d0620cf837a1f9e5": "This server sends no usage data unless its administrator enables analytics.",
   "f77d000c0710f066": "Aktivera",
   "4ed27bf946e504db": "Konfigurera",
   "7a26eaacff0607f7": [
@@ -6352,7 +6322,7 @@
     "-historik"
   ],
   "f23bffec49e2b3a2": "Använd Npie på telefonen",
-  "37c66042ce1906da": "Skanna med telefonen för att skaffa appen.",
+  "54aa6ce930c0d8c1": "Scan with your phone camera to open this server.",
   "77005e0fbea31aa6": "Kunde inte kontrollera Npie Connect.",
   "7b10d40dd15938e5": "Din telefon kan nå den här datorn. Logga in i appen med samma konto.",
   "909fb8b4e2452abc": "Npie Connect är på för den här datorn. Logga in i appen med samma konto.",
@@ -9154,10 +9124,6 @@
   "0be6b2546df12f66": "Stoppa",
   "7dbd7e8943e8931f": "Öppnar mikrofonen…",
   "efa31f38b611e912": "Kunde inte spela upp inspelningen. Försök spela in igen.",
-  "0cebac0a2a6bdc99": "iPhone och iPad",
-  "d797c9687a256a50": "Anslut till din server från din telefon eller surfplatta.",
-  "c21858dee1b62639": "Länk till {store}",
-  "cdcdc54a444a3636": "Skanna med telefonens kamera.",
   "236b4d7359528af9": [
     "We do not recommend managing multiple ",
     {
@@ -10383,8 +10349,7 @@
   "c424bee294b9f778": "Miljön hanteras av {organization}. Vissa inställningar och funktioner följer dess policy.",
   "82d9538af590f58c": "Se dina agenter, importera projekt och konfigurera din telefon.",
   "6a48fd0a37e725a1": "Juridiskt",
-  "564a9e11d1c8df2a": "Hur vi hanterar dina data, inklusive de anonyma användningsdata som Npie samlar in.",
-  "e741b1ab9396053a": "Hur vi hanterar dina data. {telemetryOff}",
+  "ffb39b45a4ebf570": "Your data stays on this machine. No usage data leaves it unless the server administrator configures an analytics endpoint.",
   "e37c903c7b4fe913": "Meddelanden för beroenden, resurser och valfria verktyg som Npie använder.",
   "e39a57514be028e9": "Granska",
   "7c0512387c3a42ea": "Stable",
@@ -10414,7 +10379,6 @@
   "5fe5a45199fa9c07": "Inga leverantörer för textgenerering tillgängliga.",
   "99ceba64591c9257": "Visa diagnostik",
   "eb576a5feda7b535": "Öppna",
-  "66647e8c8123a51f": "Visa policy",
   "6d59e1e516e53d17": "Visa licenser",
   "941d08db15f62d17": "Arkiverat",
   "e122b2428c0d03a5": "Öppna alla miljöer",
@@ -11997,7 +11961,7 @@
   "8f71bc7c325e23e3": "dölj verktygsanrop kommandon redigeringar sökningar arbetslogg aktivitet tyst chatt zen bara slutliga svar",
   "5a3af411a0d5354c": "tillgänglighet a11y skärmläsare nvda jaws voiceover orca skärmläsaren tal meddela läs upp meddelanden aktivitet steg",
   "d443390c4d2dcfd4": "tillgänglighet a11y skärmläsare nvda jaws voiceover orca skärmläsaren fönstertitel fliktitel alt tab aktivitetsfält trådstatus ordning arbetar godkännande",
-  "6826fa9579c22035": "beta dela gäst bjud in länk kollega titta t3 connect tunnel",
+  "1dc53dcfb98a48f0": "beta share guest invite link teammate watch npie connect tunnel",
   "f10c06cba0cdf7fe": "beta länka en annan dator vps peer agenter arbetar där delegera",
   "bc0b409d89ce086e": "beta arbetsflöde workflow beständiga körningar automatisering steg schema webhook mapp",
   "4b2669dcdb7d3776": "arbetsflöde historik lagring ta bort gamla överhoppade körningar webhook workflow history retention skipped runs",
@@ -12064,8 +12028,6 @@
   "d65bdf6748801734": "versionskanal stabil latest nightly förhandsversion",
   "0767c794edea8f03": "Kommandot t3",
   "46dd4dc08c1e552f": "cli terminal skal sökväg installera kommandorad",
-  "86479042bae0e2db": "Mobilapp",
-  "dc2a999ca67ccf31": "telefon surfplatta iPhone iPad iOS Android App Store Google Play QR",
   "6310b97b04ef239f": "Välkomstsida",
   "df9fa3a9cb004b9b": "introduktion konfiguration första start kom igång agenter importera projekt",
   "3188bc3b3c4508bc": "Integritetspolicy",

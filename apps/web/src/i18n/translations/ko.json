@@ -2234,14 +2234,6 @@
   "0bafdf01b3799538": "커밋",
   "2d786f6466f42ba1": "중단",
   "809d74fd98dd8b0f": "기능 브랜치 체크아웃 후 계속",
-  "88b4d905ceab8dd2": "별표 추가하는 중…",
-  "a3b65ac8567c151f": "별표를 주셔서 감사합니다!",
-  "30cb487e23a50689": "Npie가 성장하는 데 큰 도움이 됩니다.",
-  "627b9319f42ac2d5": "GitHub 열기",
-  "1ec6a91f5e20de96": "Npie가 마음에 드시나요?",
-  "7ffe3705e7b0ed0b": "GitHub에서 별표로 알려 주세요!",
-  "4c58cf06d9a4496c": "GitHub에서 별표 주기",
-  "5bbf199afe39d5e1": "닫기",
   "6df5a5badc04a75a": "이 컴퓨터가 꺼져 있습니다",
   "ae659281075cedc6": "연결된 컴퓨터 없음",
   "3ad17519c118edf8": "다시 켜거나 다른 컴퓨터를 연결하세요.",
@@ -2255,22 +2247,24 @@
   "c65de112b48a66ed": "페어링 링크 추가",
   "bc8ab792af1d656f": "컴퓨터에서 실행:",
   "0ba14e4e920cfa00": "또는 데스크톱 앱 다운로드",
+  "2c262b8c3450f3a3": "Install Npie on that computer the same way this one was installed, then run the command below.",
+  "d9a1c16c61c210b5": "Install on that computer",
   "0e79b7a6508a6286": "그다음",
-  "363b9991fa23d36b": [
-    "이미 ",
+  "444a6dc42f70dc5f": [
+    "Skip the install if ",
     {
       "t": "code",
       "i": 1,
       "c": "t3"
     },
-    "이(가) 있다면 설치를 건너뛰세요. 설치 후",
+    " is already on that computer. If",
     " ",
     {
       "t": "code",
       "i": 2,
       "c": "t3"
     },
-    "을(를) 찾을 수 없으면 설치 프로그램이 알려 주는 폴더를 PATH에 추가하세요."
+    " is not found afterwards, add the folder the installer names to your PATH."
   ],
   "87b24d00c08f54bb": "단축키 파일을 열 수 없습니다",
   "0ee16208cbfcdbf4": "파일을 여는 중 알 수 없는 오류가 발생했습니다.",
@@ -2307,6 +2301,7 @@
   "d95275127354650e": "{label}의 권한이 변경되었습니다",
   "c87e4484112112e3": "이 연결은 아직 이전 권한을 사용하므로 일부 작업을 더 이상 사용하지 못할 수 있습니다. 필요한 권한이 있는 새 링크로 다시 페어링하세요.",
   "41ef5fd3a5051f37": "공유 및 액세스 열기",
+  "5bbf199afe39d5e1": "닫기",
   "5f1f54e42cd5b57a": "이전 워크트리",
   "b11375ba00e506b5": "{name} 복제하는 중",
   "00ad8aeed0a6c461": "취소",
@@ -3252,10 +3247,7 @@
     {
       "t": "span",
       "i": 2,
-      "c": [
-        " ",
-        "(이 페이지를 연 컴퓨터)"
-      ]
+      "c": [" ", "(이 페이지를 연 컴퓨터)"]
     }
   ],
   "b2d53b4d1d48fbef": [
@@ -3267,10 +3259,7 @@
     {
       "t": "span",
       "i": 2,
-      "c": [
-        " ",
-        "· 실행하는 사람이 이 액세스 권한을 얻습니다"
-      ]
+      "c": [" ", "· 실행하는 사람이 이 액세스 권한을 얻습니다"]
     }
   ],
   "c54cc9c75db9dc58": "방금 시작한 로그인만 승인하세요.",
@@ -6250,7 +6239,7 @@
   "bd2304f25f6f999e": "{selected, plural, other {{total}개 중 {selected}개 선택됨}}",
   "228cd9fd55a55070": "프로젝트를 다시 확인할 수 없습니다. {error}",
   "1cc599c5f5874014": "휴대폰",
-  "61b77f4e52d84938": "iPhone 및 Android용 Npie 앱",
+  "71ae816fa73b3832": "Npie on this server",
   "4e04358191933c86": "Npie Connect 확인",
   "ed7be9cfe76aace5": "Npie Connect가 켜져 있지만 앱이 이 컴퓨터에 연결할 수 없습니다.",
   "96557a906f6167b9": "로그인했습니다. 앱이 연결할 수 있도록 이 컴퓨터를 공유하세요.",
@@ -6280,24 +6269,7 @@
   ],
   "216ab7514aea1d61": "에이전트 없이 시작",
   "501ce2d99da8bfd1": "시작하려면 에이전트를 하나 설정하세요.",
-  "1dff1f51e16451d9": [
-    "Npie collects anonymous usage data to improve the app. To opt out, see the",
-    " ",
-    {
-      "t": "a",
-      "i": 1,
-      "c": "privacy policy"
-    },
-    "."
-  ],
-  "b33f35083757b42c": [
-    {
-      "t": "a",
-      "i": 1,
-      "c": "개인정보처리방침"
-    },
-    "을 확인하세요."
-  ],
+  "d0620cf837a1f9e5": "This server sends no usage data unless its administrator enables analytics.",
   "f77d000c0710f066": "켜기",
   "4ed27bf946e504db": "설정",
   "7a26eaacff0607f7": [
@@ -6327,7 +6299,7 @@
     " 기록에서"
   ],
   "f23bffec49e2b3a2": "휴대폰에서 Npie 사용",
-  "37c66042ce1906da": "휴대폰으로 스캔하여 앱을 받으세요.",
+  "54aa6ce930c0d8c1": "Scan with your phone camera to open this server.",
   "77005e0fbea31aa6": "Npie Connect를 확인할 수 없습니다.",
   "7b10d40dd15938e5": "휴대폰에서 이 컴퓨터에 연결할 수 있습니다. 같은 계정으로 앱에 로그인하세요.",
   "909fb8b4e2452abc": "이 컴퓨터에서 Npie Connect가 켜져 있습니다. 같은 계정으로 앱에 로그인하세요.",
@@ -9110,10 +9082,6 @@
   "0be6b2546df12f66": "중지",
   "7dbd7e8943e8931f": "마이크 여는 중…",
   "efa31f38b611e912": "이 녹음을 재생할 수 없습니다. 다시 녹음해 보세요.",
-  "0cebac0a2a6bdc99": "iPhone 및 iPad",
-  "d797c9687a256a50": "휴대폰이나 태블릿에서 서버에 연결하세요.",
-  "c21858dee1b62639": "{store} 링크",
-  "cdcdc54a444a3636": "휴대폰 카메라로 스캔하세요.",
   "236b4d7359528af9": [
     "We do not recommend managing multiple ",
     {
@@ -10333,8 +10301,7 @@
   "c424bee294b9f778": "이 환경은 {organization}에서 관리합니다. 일부 설정과 기능은 해당 정책을 따릅니다.",
   "82d9538af590f58c": "에이전트를 확인하고, 프로젝트를 가져오고, 휴대폰을 설정하세요.",
   "6a48fd0a37e725a1": "법적 고지",
-  "564a9e11d1c8df2a": "Npie가 수집하는 익명 사용 데이터를 포함해 데이터를 처리하는 방법입니다.",
-  "e741b1ab9396053a": "데이터를 처리하는 방법입니다. {telemetryOff}",
+  "ffb39b45a4ebf570": "Your data stays on this machine. No usage data leaves it unless the server administrator configures an analytics endpoint.",
   "e37c903c7b4fe913": "Npie에서 사용하는 종속성, 에셋, 선택적 도구에 대한 고지입니다.",
   "e39a57514be028e9": "검토",
   "7c0512387c3a42ea": "Stable",
@@ -10364,7 +10331,6 @@
   "5fe5a45199fa9c07": "사용 가능한 텍스트 생성 제공자가 없습니다.",
   "99ceba64591c9257": "진단 보기",
   "eb576a5feda7b535": "열기",
-  "66647e8c8123a51f": "정책 보기",
   "6d59e1e516e53d17": "라이선스 보기",
   "941d08db15f62d17": "보관됨",
   "e122b2428c0d03a5": "모든 환경 열기",
@@ -11939,7 +11905,7 @@
   "8f71bc7c325e23e3": "숨기기 도구 호출 명령 편집 검색 작업 로그 활동 조용한 채팅 젠 최종 답변만",
   "5a3af411a0d5354c": "접근성 a11y 화면 낭독기 nvda jaws voiceover orca 내레이터 음성 알림 소리 내어 읽기 메시지 활동 단계",
   "d443390c4d2dcfd4": "접근성 a11y 화면 낭독기 nvda jaws voiceover orca 내레이터 창 제목 탭 제목 alt tab 작업 표시줄 스레드 상태 순서 작업 중 승인",
-  "6826fa9579c22035": "베타 공유 게스트 초대 링크 팀원 지켜보기 Npie Connect 터널",
+  "1dc53dcfb98a48f0": "beta share guest invite link teammate watch npie connect tunnel",
   "f10c06cba0cdf7fe": "베타 다른 머신 연결 vps 피어 에이전트 원격 작업 위임",
   "bc0b409d89ce086e": "베타 워크플로 workflow 지속 실행 자동화 단계 일정 webhook 폴더",
   "4b2669dcdb7d3776": "워크플로 기록 보관 삭제 오래된 건너뛴 실행 webhook workflow history retention skipped runs",
@@ -12006,8 +11972,6 @@
   "d65bdf6748801734": "릴리스 채널 안정 latest nightly 사전 릴리스",
   "0767c794edea8f03": "t3 명령",
   "46dd4dc08c1e552f": "CLI 터미널 셸 경로 설치 명령줄",
-  "86479042bae0e2db": "모바일 앱",
-  "dc2a999ca67ccf31": "휴대폰 태블릿 iPhone iPad iOS Android App Store Google Play QR",
   "6310b97b04ef239f": "시작 페이지",
   "df9fa3a9cb004b9b": "온보딩 설정 첫 실행 시작하기 에이전트 프로젝트 가져오기",
   "3188bc3b3c4508bc": "개인정보 처리방침",

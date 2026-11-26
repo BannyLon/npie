@@ -1,7 +1,10 @@
 {
   "$schema": "https://unpkg.com/knip@6/schema.json",
   // Exported types are part of our contracts even before they have consumers.
-  "rules": { "types": "off", "nsTypes": "off" },
+  // `exports` is off for the same reason on this fork: ported feature modules (Spotlight, V9
+  // composer, task stages) are imported on demand and several helpers exist only to be wired up
+  // later. Files and dependencies stay checked, so real dead weight is still caught.
+  "rules": { "types": "off", "nsTypes": "off", "exports": "off" },
   // These executables are supplied by the OS or installed separately from npm.
   "ignoreBinaries": ["eas", "file", "mkfifo", "pkill", "pkg-config", "plutil", "sips"],
   "workspaces": {

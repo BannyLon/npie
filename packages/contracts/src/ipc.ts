@@ -406,7 +406,7 @@ export interface DesktopCommunityReleaseCheck {
    * Why the check failed, as a stable code the UI translates. Absent on success. `message` keeps
    * the raw detail for logs and support.
    */
-  failureReason?: "network" | "no-data" | "rate-limit" | "unknown";
+  failureReason?: "network" | "no-data" | "rate-limit" | "unknown" | "unconfigured";
   /**
    * Source builds follow `main`, not published releases: the branch's newest commit is what a
    * `git pull` would bring in. Present whenever the branch head was read.
@@ -445,7 +445,7 @@ export const DesktopCommunityReleaseCheckSchema = Schema.Struct({
   url: Schema.optional(Schema.String),
   message: Schema.optional(Schema.String),
   failureReason: Schema.optional(
-    Schema.Literals(["network", "no-data", "rate-limit", "unknown"]),
+    Schema.Literals(["network", "no-data", "rate-limit", "unknown", "unconfigured"]),
   ),
   mainHead: Schema.optional(
     Schema.Struct({
@@ -463,9 +463,7 @@ export const DesktopCommunityReleaseCheckSchema = Schema.Struct({
       featureTitles: Schema.Array(Schema.String),
     }),
   ),
-  recommendation: Schema.optional(
-    Schema.Literals(["update-now", "optional", "current"]),
-  ),
+  recommendation: Schema.optional(Schema.Literals(["update-now", "optional", "current"])),
   localCommit: Schema.optional(Schema.String),
 });
 
@@ -1229,7 +1227,7 @@ export interface DesktopBridge {
   getLocalEnvironmentBootstraps: () => readonly DesktopEnvironmentBootstrap[];
   getLocalEnvironmentEnabled: () => boolean;
   setLocalEnvironmentEnabled: (enabled: boolean) => Promise<void>;
-  /** The environment ID recorded in this app's T3 home, such as its own machine's background service. */
+  /** The environment ID recorded in this app's Npie home, such as its own machine's background service. */
   getHostEnvironmentId?: () => Promise<string | null>;
   getLocalEnvironmentBearerToken: () => Promise<string>;
   getClientSettings: () => Promise<ClientSettings | null>;

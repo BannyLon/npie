@@ -15,14 +15,21 @@ const CHECK_INTERVAL_MS = 6 * 60 * 60 * 1000;
 const FIRST_CHECK_DELAY_MS = 8_000;
 const REQUEST_TIMEOUT_MS = 15_000;
 
-/** The release feed this fork follows. Override per checkout with T3_RELEASE_REPO=owner/name. */
-const DEFAULT_REPOSITORY = "pingdotgg/t3code";
+/** Where update checks read from: the upstream this source fork was built from. Read-only (a tag
+ * and a commit list, never an installer), so it cannot overwrite this build. Set
+ * `NPIE_RELEASE_REPO=owner/name` for another source, or an empty value to switch it off. */
+const UPSTREAM_REPOSITORY = "pingdotgg/t3code";
 
-/** Repository the community check asks; `T3_RELEASE_REPO` wins so a fork can point at itself. */
-export function resolveReleaseRepository(explicit?: string): string {
-  const candidate = explicit ?? process.env.T3_RELEASE_REPO ?? DEFAULT_REPOSITORY;
-  const trimmed = candidate.trim().replace(/^https?:\/\/github\.com\//i, "").replace(/\/+$/, "");
-  return /^[^/\s]+\/[^/\s]+$/.test(trimmed) ? trimmed : DEFAULT_REPOSITORY;
+/** `null` means "do not check at all"; the caller hides the entry point. */
+export function resolveReleaseRepository(explicit?: string): string | null {
+  const configured = explicit ?? process.env.NPIE_RELEASE_REPO ?? process.env.T3_RELEASE_REPO;
+  // An explicit empty value is an opt-out, not a fallback to upstream.
+  if (configured !== undefined && configured.trim() === "") return null;
+  const trimmed = (configured ?? UPSTREAM_REPOSITORY)
+    .trim()
+    .replace(/^https?:\/\/github\.com\//i, "")
+    .replace(/\/+$/, "");
+  return /^[^/\s]+\/[^/\s]+$/.test(trimmed) ? trimmed : null;
 }
 
 export type ReleaseWatchOptions = {
@@ -112,7 +119,9 @@ async function fetchReleaseTagSha(repository: string, tag: string): Promise<stri
     if (!tagResponse.ok) return null;
     const tagBody: unknown = await tagResponse.json();
     if (typeof tagBody !== "object" || tagBody === null) return null;
-    const target = (tagBody as Record<string, unknown>).object as Record<string, unknown> | undefined;
+    const target = (tagBody as Record<string, unknown>).object as
+      | Record<string, unknown>
+      | undefined;
     return typeof target?.sha === "string" ? target.sha : null;
   }
   return sha;
@@ -126,9 +135,8 @@ const SOURCE_BRANCH = "main";
 
 type BranchHead = { sha: string; committedAt: string; title: string };
 
-let branchHeadCache:
-  | { head: BranchHead; commits: ReadonlyArray<FeedCommit>; at: number }
-  | null = null;
+let branchHeadCache: { head: BranchHead; commits: ReadonlyArray<FeedCommit>; at: number } | null =
+  null;
 const BRANCH_HEAD_TTL_MS = 5 * 60 * 1000;
 
 /**
@@ -264,11 +272,12 @@ function readLocalCommit(): string | undefined {
 function localContainsCommit(sha: string): boolean | undefined {
   try {
     const repoRoot = NodePath.resolve(Electron.app.getAppPath(), "../../..");
-    NodeChildProcess.execFileSync(
-      "git",
-      ["merge-base", "--is-ancestor", sha, "HEAD"],
-      { cwd: repoRoot, encoding: "utf8", stdio: ["ignore", "pipe", "ignore"], timeout: 5_000 },
-    );
+    NodeChildProcess.execFileSync("git", ["merge-base", "--is-ancestor", sha, "HEAD"], {
+      cwd: repoRoot,
+      encoding: "utf8",
+      stdio: ["ignore", "pipe", "ignore"],
+      timeout: 5_000,
+    });
     return true;
   } catch (error) {
     // exit 1 means "not an ancestor"; any other failure means we cannot tell.
@@ -289,6 +298,15 @@ export async function checkCommunityRelease(options: {
   readonly repository?: string | undefined;
 }): Promise<DesktopCommunityReleaseCheck> {
   const repository = resolveReleaseRepository(options.repository);
+  if (repository === null) {
+    return {
+      currentVersion: options.currentVersion,
+      repository: "",
+      status: "failed",
+      failureReason: "unconfigured",
+      message: "no release channel configured (set NPIE_RELEASE_REPO=owner/name)",
+    };
+  }
   const base = { currentVersion: options.currentVersion, repository };
   const localCommit = readLocalCommit();
   try {
@@ -360,6 +378,11 @@ export async function checkCommunityRelease(options: {
  */
 export function startReleaseWatch(options: ReleaseWatchOptions): () => void {
   const repository = resolveReleaseRepository(options.repository);
+  // Nothing to poll: asking another project's feed would report its releases as ours.
+  if (repository === null) {
+    options.onResult?.("release watch: no release channel configured");
+    return () => {};
+  }
   let stopped = false;
   let timer: NodeJS.Timeout | null = null;
 

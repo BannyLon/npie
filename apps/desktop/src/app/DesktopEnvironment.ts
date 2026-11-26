@@ -85,7 +85,9 @@ export class DesktopEnvironment extends Context.Service<
   }
 >()("@t3tools/desktop/app/DesktopEnvironment") {}
 
-const APP_BASE_NAME = "嗯哌";
+// The bundled identity: instal paths, .desktop entries and window classes stay ASCII, which keeps
+// Windows and Linux scripts safe. The Chinese name is applied per UI language at runtime.
+const APP_BASE_NAME = "Npie";
 
 function resolveDesktopAppStageLabel(input: {
   readonly isDevelopment: boolean;

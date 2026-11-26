@@ -132,7 +132,7 @@ export const make = Effect.gen(function* () {
     );
     const baseName = localizedBaseName(locale);
     // Electron strips spaces but keeps parentheses in its User-Agent token, breaking Turnstile
-    // in preview sessions, so keep the "T3 Npie Dev" space-separated form here.
+    // in preview sessions, so keep the "Npie Dev" space-separated form here.
     yield* electronApp.setName(`${baseName} ${environment.branding.stageLabel}`);
     yield* electronApp.setAboutPanelOptions({
       applicationName: `${baseName} (${environment.branding.stageLabel})`,
@@ -143,7 +143,10 @@ export const make = Effect.gen(function* () {
 
   const configure = Effect.gen(function* () {
     const commitHash = yield* resolveAboutCommitHash;
-    yield* Ref.set(aboutVersion, Option.getOrElse(commitHash, () => "unknown"));
+    yield* Ref.set(
+      aboutVersion,
+      Option.getOrElse(commitHash, () => "unknown"),
+    );
     yield* applyBrandName;
 
     if (environment.platform === "win32") {

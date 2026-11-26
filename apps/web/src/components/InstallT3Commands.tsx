@@ -1,11 +1,13 @@
 import { T } from "gt-react";
+import { CLI_INSTALL_COMMAND } from "~/branding";
 import { cn } from "~/lib/utils";
 
 import { CommandBlock } from "./CommandBlock";
 
 /**
- * Setup steps for another computer: install `t3`, then run `command`. Both installers are shown
- * because the browser showing this is often not the computer being set up.
+ * Setup steps for another computer: install this app there, then run `command`. The installer is
+ * whatever this deployment publishes; without one the block says so rather than pointing at a
+ * different product's installer.
  */
 export function InstallT3Commands({
   command,
@@ -16,18 +18,29 @@ export function InstallT3Commands({
 }) {
   return (
     <div className={cn("space-y-2", className)}>
-      <p className="text-xs text-muted-foreground">macOS, Linux</p>
-      <CommandBlock command="curl -fsSL https://t3.codes/install.sh | sh" />
-      <p className="text-xs text-muted-foreground">Windows (PowerShell)</p>
-      <CommandBlock command="irm https://t3.codes/install.ps1 | iex" />
+      {CLI_INSTALL_COMMAND === null ? (
+        <p className="text-xs text-muted-foreground">
+          <T>
+            Install Npie on that computer the same way this one was installed, then run the command
+            below.
+          </T>
+        </p>
+      ) : (
+        <>
+          <p className="text-xs text-muted-foreground">
+            <T>Install on that computer</T>
+          </p>
+          <CommandBlock command={CLI_INSTALL_COMMAND} />
+        </>
+      )}
       <p className="text-xs text-muted-foreground">
         <T>Then</T>
       </p>
       <CommandBlock command={command} />
       <p className="text-xs text-muted-foreground">
         <T>
-          Skip the install if you already have <code className="font-mono">t3</code>. If{" "}
-          <code className="font-mono">t3</code> is not found after installing, add the folder the
+          Skip the install if <code className="font-mono">t3</code> is already on that computer. If{" "}
+          <code className="font-mono">t3</code> is not found afterwards, add the folder the
           installer names to your PATH.
         </T>
       </p>

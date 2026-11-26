@@ -405,7 +405,11 @@ describe("spotlight root search", () => {
     });
 
   it("answers a keyword with ranked conversation rows instead of per-group hits", () => {
-    const groups = search({ query: "动画", spotlight: true, threadSearchItems: [thread("t1", "动画")] });
+    const groups = search({
+      query: "动画",
+      spotlight: true,
+      threadSearchItems: [thread("t1", "动画")],
+    });
     expect(groups.map((group) => group.value)).toEqual(["spotlight-results"]);
     expect(groups[0]?.items.map((item) => item.value)).toEqual(["t1"]);
   });

@@ -14,6 +14,20 @@ import * as DesktopEnvironment from "./DesktopEnvironment.ts";
 import * as DesktopAssets from "./DesktopAssets.ts";
 import * as DesktopLinuxUrlHandler from "./DesktopLinuxUrlHandler.ts";
 
+/**
+ * A case-insensitive volume (the macOS default) collapses `com.t3tools.t3code.png` and
+ * `com.t3tools.T3Code.png` into one file, so the two-spelling assertions only describe a
+ * case-sensitive filesystem. Linux CI is case-sensitive; a developer's mac is not.
+ */
+const caseSensitiveFileSystem = (() => {
+  // A fixed probe location: creating it once and leaving it behind keeps the sandbox's delete
+  // shim out of the way, and the file is a single byte in the temp directory.
+  const directory = NodePath.join(NodeOS.tmpdir(), "npie-case-probe");
+  NodeFS.mkdirSync(directory, { recursive: true });
+  NodeFS.writeFileSync(NodePath.join(directory, "probe"), "");
+  return !NodeFS.existsSync(NodePath.join(directory, "PROBE"));
+})();
+
 interface RecordedRegistration {
   readonly directories: string[];
   readonly files: Array<{ readonly path: string; readonly content: string }>;
@@ -36,7 +50,7 @@ const makeEnvironment = (path: Path.Path, overrides: Record<string, unknown> = {
     platform: "linux",
     isPackaged: true,
     isDevelopment: false,
-    displayName: "T3 Code (Alpha)",
+    displayName: "Npie (Alpha)",
     linuxDesktopEntryName: "com.t3tools.T3Code.desktop",
     linuxApplicationsDir: "/home/alice/.local/share/applications",
     desktopLauncherPath: Option.none(),
@@ -205,7 +219,7 @@ describe("DesktopLinuxUrlHandler", () => {
     for (const dir of ["/home/alice/Applications", '/home/al ice/My "100%" $Apps\\x']) {
       const previous = dir + "/" + from;
       const previousEntry = DesktopLinuxUrlHandler.renderUrlHandlerDesktopEntry({
-        displayName: "T3 Code (Beta)",
+        displayName: "Npie (Beta)",
         execTarget: previous,
         scheme: "t3code",
       });
@@ -270,7 +284,7 @@ describe("DesktopLinuxUrlHandler", () => {
       assert.include(
         recorded.files[0]?.content,
         DesktopLinuxUrlHandler.renderUrlHandlerDesktopEntry({
-          displayName: "T3 Code (Alpha)",
+          displayName: "Npie (Alpha)",
           execTarget: process.execPath,
           scheme: "t3code",
           iconPath: "/home/alice/.local/share/icons/com.t3tools.T3Code.desktop.png",

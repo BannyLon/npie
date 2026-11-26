@@ -15,11 +15,21 @@ describe("resolveReleaseRepository", () => {
     expect(resolveReleaseRepository("https://github.com/someone/t3code/")).toBe("someone/t3code");
   });
 
-  it("falls back to the default repository for empty or malformed input", () => {
-    expect(resolveReleaseRepository("")).toBe("pingdotgg/t3code");
-    expect(resolveReleaseRepository("   ")).toBe("pingdotgg/t3code");
-    expect(resolveReleaseRepository("no-slash")).toBe("pingdotgg/t3code");
-    expect(resolveReleaseRepository("a/b/c")).toBe("pingdotgg/t3code");
+  it("falls back to the upstream source repository when nothing is configured", () => {
+    const previous = process.env.NPIE_RELEASE_REPO;
+    delete process.env.NPIE_RELEASE_REPO;
+    try {
+      expect(resolveReleaseRepository()).toBe("pingdotgg/t3code");
+    } finally {
+      if (previous !== undefined) process.env.NPIE_RELEASE_REPO = previous;
+    }
+  });
+
+  it("treats an explicit empty value as an opt-out", () => {
+    expect(resolveReleaseRepository("")).toBeNull();
+    expect(resolveReleaseRepository("   ")).toBeNull();
+    expect(resolveReleaseRepository("no-slash")).toBeNull();
+    expect(resolveReleaseRepository("a/b/c")).toBeNull();
   });
 });
 

@@ -94,7 +94,18 @@ export function resolveRelayTracingConfig() {
     : null;
 }
 
+/**
+ * Npie Connect (managed tunnels, account sign-in, guest links) needs a relay service and a Clerk
+ * project this build does not operate, so every entry point is off. Setting
+ * `VITE_NPIE_CONNECT_ENABLED=1` brings the surface back once that infrastructure exists.
+ */
+const CONNECT_ENABLED = import.meta.env.VITE_NPIE_CONNECT_ENABLED === "1";
+
 export function hasCloudPublicConfig(): boolean {
+  if (!CONNECT_ENABLED) {
+    return false;
+  }
+
   const config = resolveCloudPublicConfig();
   if (!config.clerkPublishableKey || !config.clerkJwtTemplate || !config.relayUrl) {
     return false;

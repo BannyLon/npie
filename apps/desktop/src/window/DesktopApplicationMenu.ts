@@ -83,20 +83,24 @@ const checkCommunityReleaseFromMenu = Effect.fn("desktop.menu.checkCommunityRele
   appVersion: string,
 ) {
   const electronDialog = yield* ElectronDialog.ElectronDialog;
-  const result = yield* Effect.promise(() =>
-    checkCommunityRelease({ currentVersion: appVersion }),
-  );
+  const result = yield* Effect.promise(() => checkCommunityRelease({ currentVersion: appVersion }));
 
   if (result.status === "failed") {
     // The reason is translated; `message` stays in the log for support, never in the dialog.
     const detail =
-      result.failureReason === "rate-limit"
-        ? m(msg("GitHub is limiting how often this can be asked. Try again in a few minutes."))
-        : result.failureReason === "no-data"
-          ? m(msg("No commits or releases were found for {repository}."), {
-              repository: result.repository,
-            })
-          : m(msg("Check your network connection and try again."));
+      result.failureReason === "unconfigured"
+        ? m(
+            msg(
+              "This build follows no release channel, so there is nothing to check. Builds from source update with git pull.",
+            ),
+          )
+        : result.failureReason === "rate-limit"
+          ? m(msg("GitHub is limiting how often this can be asked. Try again in a few minutes."))
+          : result.failureReason === "no-data"
+            ? m(msg("No commits or releases were found for {repository}."), {
+                repository: result.repository,
+              })
+            : m(msg("Check your network connection and try again."));
     yield* electronDialog.showMessageBox({
       type: "warning",
       title: m(msg("Update check failed")),
@@ -118,9 +122,7 @@ const checkCommunityReleaseFromMenu = Effect.fn("desktop.menu.checkCommunityRele
         : m(msg("Npie {version} is currently the newest version available."), {
             version: appVersion,
           }),
-      detail: head
-        ? `${result.repository} · main@${head.sha}`
-        : result.repository,
+      detail: head ? `${result.repository} · main@${head.sha}` : result.repository,
       buttons: [m(msg("OK"))],
     });
     return;
@@ -134,7 +136,9 @@ const checkCommunityReleaseFromMenu = Effect.fn("desktop.menu.checkCommunityRele
     work === undefined
       ? null
       : m(
-          msg("{features, plural, =0 {no new features} one {# new feature} other {# new features}} · {fixes, plural, =0 {no fixes} one {# fix} other {# fixes}}"),
+          msg(
+            "{features, plural, =0 {no new features} one {# new feature} other {# new features}} · {fixes, plural, =0 {no fixes} one {# fix} other {# fixes}}",
+          ),
           { features: String(work.features), fixes: String(work.fixes) },
         );
   const verdict =
@@ -175,7 +179,7 @@ const checkCommunityReleaseFromMenu = Effect.fn("desktop.menu.checkCommunityRele
   if (response === 0 && url) {
     yield* Effect.promise(() => Electron.shell.openExternal(url));
   }
-  });
+});
 
 const checkForUpdatesFromMenu = Effect.gen(function* () {
   const updates = yield* DesktopUpdates.DesktopUpdates;

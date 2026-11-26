@@ -7,11 +7,12 @@ import { ComboboxItem } from "../ui/combobox";
 import { Button } from "../ui/button";
 import { Badge } from "../ui/badge";
 import { Kbd } from "../ui/kbd";
-import { Tooltip, TooltipPopup, TooltipTrigger } from "../ui/tooltip";
 import { cn } from "~/lib/utils";
 import { modelPickerModelKey } from "./modelPickerKeys";
 import { ProviderInstanceIcon } from "./ProviderInstanceIcon";
 import { SpotlightHighlight } from "./SpotlightHighlight";
+import { SharedTooltipTrigger } from "../ui/shared-tooltip";
+import { Tooltip, TooltipPopup, TooltipTrigger } from "../ui/tooltip";
 import type { ModelPickerQuota } from "./useModelPickerQuotas";
 
 function ModelQuotaBadge({
@@ -27,11 +28,11 @@ function ModelQuotaBadge({
   const critical = remaining < 20;
   const low = remaining < 40;
   const tone = critical
-    ? "border-rose-500/45 bg-rose-500/12 text-rose-600 dark:text-rose-400"
+    ? "border-error/45 bg-error-surface text-error-foreground"
     : low
-      ? "border-amber-500/40 bg-amber-500/10 text-amber-700 dark:text-amber-400"
+      ? "border-warning/40 bg-warning-surface text-warning-foreground"
       : "border-border/70 bg-muted/60 text-muted-foreground";
-  const fill = critical ? "bg-rose-500" : low ? "bg-amber-500" : "bg-emerald-500/85";
+  const fill = critical ? "bg-error" : low ? "bg-warning" : "bg-success/85";
   const reset = quota.resetsAt ? new Date(quota.resetsAt).toLocaleString() : null;
 
   return (
@@ -147,10 +148,7 @@ export const ModelListRow = memo(function ModelListRow(props: {
           }}
         >
           {props.highlightQuery ? (
-            <SpotlightHighlight
-              text={getDisplayModelName(model)}
-              query={props.highlightQuery}
-            />
+            <SpotlightHighlight text={getDisplayModelName(model)} query={props.highlightQuery} />
           ) : (
             getDisplayModelName(model)
           )}
@@ -163,12 +161,14 @@ export const ModelListRow = memo(function ModelListRow(props: {
           <ModelQuotaBadge quota={props.quota} compact={!props.isSelected} />
         ) : null}
         {props.modelTagLabel ? (
-          <span
-            className="shrink-0 rounded border border-emerald-500/40 bg-emerald-500/10 px-1 py-px text-3xs font-medium leading-none text-emerald-700 dark:text-emerald-400"
-            title={props.modelTagLabel}
+          <SharedTooltipTrigger
+            render={
+              <span className="shrink-0 rounded border border-success/40 bg-success/10 px-1 py-px text-3xs font-medium leading-none text-success-foreground" />
+            }
+            label={props.modelTagLabel}
           >
             {props.modelTagLabel}
-          </span>
+          </SharedTooltipTrigger>
         ) : null}
         {props.subProvider ? (
           <span className="min-w-0 shrink truncate text-xs text-muted-foreground/70">
@@ -191,37 +191,34 @@ export const ModelListRow = memo(function ModelListRow(props: {
       </div>
 
       <div className="flex shrink-0 items-center gap-1.5">
-        <Tooltip>
-          <TooltipTrigger
-            render={
-              <Button
-                size="icon-xs"
-                variant="ghost-muted"
-                onClick={(event) => {
-                  event.stopPropagation();
-                  props.onToggleFavorite(props.instanceId, props.slug);
-                }}
-                onKeyDown={(event) => {
-                  event.stopPropagation();
-                }}
-                disabled={Boolean(props.disabledReason)}
-                aria-label={props.isFavorite ? gt("Remove from favorites") : gt("Add to favorites")}
-              >
-                <StarIcon
-                  className={cn(
-                    "size-3.5 sm:size-3",
-                    props.isFavorite && "fill-current text-warning",
-                    (!props.isFavorite || props.favoriteStarOnHover) &&
-                      "opacity-0 group-hover:opacity-100 group-data-highlighted:opacity-100 in-focus-visible:opacity-100 pointer-coarse:opacity-100",
-                  )}
-                />
-              </Button>
-            }
-          />
-          <TooltipPopup side="top" align="center">
-            {props.isFavorite ? gt("Remove from favorites") : gt("Add to favorites")}
-          </TooltipPopup>
-        </Tooltip>
+        <SharedTooltipTrigger
+          render={
+            <Button
+              size="icon-xs"
+              variant="ghost-muted"
+              onClick={(event) => {
+                event.stopPropagation();
+                props.onToggleFavorite(props.instanceId, props.slug);
+              }}
+              onKeyDown={(event) => {
+                event.stopPropagation();
+              }}
+              disabled={Boolean(props.disabledReason)}
+              aria-label={props.isFavorite ? gt("Remove from favorites") : gt("Add to favorites")}
+            >
+              <StarIcon
+                className={cn(
+                  "size-3.5 sm:size-3",
+                  props.isFavorite && "fill-current text-warning",
+                  (!props.isFavorite || props.favoriteStarOnHover) &&
+                    "opacity-0 group-hover:opacity-100 group-data-highlighted:opacity-100 in-focus-visible:opacity-100 pointer-coarse:opacity-100",
+                )}
+              />
+            </Button>
+          }
+          label={props.isFavorite ? gt("Remove from favorites") : gt("Add to favorites")}
+          align="center"
+        />
         {props.jumpLabel ? <Kbd>{props.jumpLabel}</Kbd> : null}
       </div>
     </ComboboxItem>
@@ -232,11 +229,6 @@ export const ModelListRow = memo(function ModelListRow(props: {
   }
 
   return (
-    <Tooltip>
-      <TooltipTrigger render={row} />
-      <TooltipPopup side="left" align="center">
-        {props.disabledReason}
-      </TooltipPopup>
-    </Tooltip>
+    <SharedTooltipTrigger render={row} label={props.disabledReason} side="left" align="center" />
   );
 });

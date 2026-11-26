@@ -75,6 +75,7 @@ const CORE_WHEN_VARIABLES = [
   "terminalFocus",
   "terminalOpen",
   "previewOpen",
+  "composerEmpty",
   "isWeb",
   "isDesktop",
   "true",
@@ -519,10 +520,7 @@ const COMMAND_LABELS: Partial<Record<KeybindingCommand, string>> = {
 };
 
 // Whole labels: search titles keep the encoded message, which cannot nest another one.
-const USAGE_COMMAND_LABELS: Record<
-  (typeof USAGE_SHORTCUT_OPTIONS)[number]["command"],
-  string
-> = {
+const USAGE_COMMAND_LABELS: Record<(typeof USAGE_SHORTCUT_OPTIONS)[number]["command"], string> = {
   "usage.cost": msg("Usage: Cost"),
   "usage.tokens": msg("Usage: Tokens"),
   "usage.limits": msg("Usage: Limits"),

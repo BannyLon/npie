@@ -2,7 +2,10 @@ import { m } from "../i18n/messages";
 import { thrownErrorMessage } from "@t3tools/client-runtime/errors";
 import { useGT, useMessages } from "gt-react";
 import { ChildThreadApprovals } from "./chat/ChildThreadApprovals";
-import { draftSupportedRuntimeModes } from "./chat/runtimeModeConfig";
+import {
+  draftRuntimeModeLimitsInstance,
+  draftSupportedRuntimeModes,
+} from "./chat/runtimeModeConfig";
 import { SessionStatsBar } from "./chat/SessionStatsBar";
 import { WelcomeBoostCards } from "./chat/WelcomeBoostCards";
 import { workspaceAreaProps } from "../lib/workspaceFocus";
@@ -197,7 +200,11 @@ import {
   ThreadPreviewMiniPlayer,
   useThreadPreviewCanvasSource,
 } from "./preview/ThreadPreviewMiniPlayer";
-import { createChatCanvasStore, resolveChatCanvasModel } from "./chat/canvasStore";
+import {
+  createChatCanvasStore,
+  resolveChatCanvasModel,
+  selectCanvasMeasurements,
+} from "./chat/canvasStore";
 import { usePreviewSession } from "./preview/usePreviewSession";
 import { getConfiguredPreviewUrls } from "./preview/previewEmptyStateLogic";
 
@@ -362,10 +369,7 @@ import { useProactivePanels } from "../hooks/useProactivePanels";
 import { useIncrementalTimelineEntries } from "../hooks/useIncrementalTimelineEntries";
 import { useRightPanelSurfaceClose } from "../hooks/useRightPanelSurfaceClose";
 import { ComposerBannerStack, type ComposerBannerStackItem } from "./chat/ComposerBannerStack";
-import {
-  modelFallbackBannerItem,
-  modelQuotaWarningBannerItem,
-} from "./chat/ComposerUsageLimits";
+import { modelFallbackBannerItem, modelQuotaWarningBannerItem } from "./chat/ComposerUsageLimits";
 import { resolveModelQuota, useModelPickerQuotas } from "./chat/useModelPickerQuotas";
 import { ComposerSurface } from "./chat/ComposerSurface";
 import { resolveThreadSyncPhase } from "../threadSync";
@@ -2137,7 +2141,7 @@ export default function ChatView(props: ChatViewProps) {
     chatCanvasStore,
     (state) =>
       resolveChatCanvasModel({
-        measurements: state.measurements,
+        measurements: selectCanvasMeasurements(state, rightPanelOpen),
         detailsCardMeasurement: state.detailsCardMeasurement,
         threadRef: activeThreadRef,
         preview: canvasPreview,
@@ -3452,9 +3456,7 @@ export default function ChatView(props: ChatViewProps) {
       <TaskPlanSummary
         key={planKey}
         progress={taskTrailProgress}
-        details={
-          taskTrailDetailsValue ?? taskTrailDetails(taskTrailProgress, serverProjection)
-        }
+        details={taskTrailDetailsValue ?? taskTrailDetails(taskTrailProgress, serverProjection)}
         onOpenFile={openFileSurfaceStable}
       />
     ) : null;
@@ -3725,6 +3727,7 @@ export default function ChatView(props: ChatViewProps) {
               enabled: threadFindEnabled,
             }}
             store={chatCanvasStore}
+            rightPanelOpen={rightPanelOpen}
             threadRef={activeThreadRef}
             preview={canvasPreview}
             detailsCardTopInset={isThreadFindActive ? THREAD_FIND_BAR_RESERVED_HEIGHT : 0}
@@ -3931,7 +3934,9 @@ export default function ChatView(props: ChatViewProps) {
                     <ChildThreadApprovals threadRef={activeThreadRef} />
                     <div className="relative">
                       {taskTrail ? (
+                        // eslint-disable-next-line shadcn/no-unknown-classes -- Positioning lives in taskPlanCapsule.css, which Tailwind never scans.
                         <div className="plan-anchor" data-composer-float-anchor="true">
+                          {/* eslint-disable-next-line shadcn/no-unknown-classes -- Same stylesheet as .plan-anchor above. */}
                           <div className="plan-anchor-slot">{taskTrail}</div>
                         </div>
                       ) : null}
@@ -4200,6 +4205,11 @@ export default function ChatView(props: ChatViewProps) {
                                               multipleModelSelections,
                                               providerStatuses,
                                             )}
+                                            instanceId={draftRuntimeModeLimitsInstance(
+                                              activeProviderStatus?.instanceId,
+                                              multipleModelSelections,
+                                            )}
+                                            cwd={gitCwd}
                                             onRuntimeModeChange={handleRuntimeModeChangeStable}
                                           />
                                         ),
@@ -4211,7 +4221,10 @@ export default function ChatView(props: ChatViewProps) {
                         </div>
                       </ComposerSurface.Shell>
                       {isDraftHeroState ? (
-                        <WelcomeBoostCards project={activeProjectRef} target={composerDraftTarget} />
+                        <WelcomeBoostCards
+                          project={activeProjectRef}
+                          target={composerDraftTarget}
+                        />
                       ) : null}
                       {isDraftHeroState && composerBannerItems.length > 0 ? (
                         // Out of flow, like the headline, so a notice never moves the centered composer.

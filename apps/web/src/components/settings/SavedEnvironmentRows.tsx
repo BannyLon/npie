@@ -43,6 +43,7 @@ import { Menu, MenuItem, MenuPopup, MenuSeparator, MenuTrigger } from "../ui/men
 import { Switch } from "../ui/switch";
 import { stackedThreadToast, toastManager } from "../ui/toast";
 import { Tooltip, TooltipPopup, TooltipTrigger } from "../ui/tooltip";
+import { SharedTooltipTrigger } from "../ui/shared-tooltip";
 import { Button, InlineButton } from "../ui/button";
 import { Empty, EmptyDescription, EmptyHeader, EmptyMedia, EmptyTitle } from "../ui/empty";
 import {
@@ -55,7 +56,7 @@ import { useT3ConnectTurnOn } from "~/cloud/useT3ConnectTurnOn";
 import { useCloudLinkController } from "~/cloud/useCloudLinkController";
 import { useManagedTunnelUsage } from "~/cloud/managedRelayState";
 import { useT3ConnectAccountPage } from "../clerk/T3ConnectAccountPages";
-import { TunnelLimitAlert, TunnelUsageMeter } from "../cloud/TunnelUsage";
+import { TunnelLimitAlert, TunnelUsageMeter, TunnelUsageMeterSkeleton } from "../cloud/TunnelUsage";
 import { environmentCatalog } from "~/connection/catalog";
 import { readEnvironmentScope } from "~/state/session";
 import { type EnvironmentPresentation, useRelayEnvironmentDiscovery } from "~/state/environments";
@@ -411,26 +412,22 @@ export function SavedBackendListRow({
           appearance="icon"
         />
       ) : null}
-      <Tooltip>
-        <TooltipTrigger
-          render={
-            <Switch
-              size="sm"
-              checked={enabled}
-              disabled={isRemoving || blocked}
-              aria-label={
-                enabled
-                  ? gt("Switch off {label}", { label: environment.label })
-                  : gt("Switch on {label}", { label: environment.label })
-              }
-              onCheckedChange={(checked) => onSetEnabled(environmentId, checked)}
-            />
-          }
-        />
-        <TooltipPopup side="top">
-          {blocked ? gt("Client not supported") : enabled ? gt("Switch off") : gt("Switch on")}
-        </TooltipPopup>
-      </Tooltip>
+      <SharedTooltipTrigger
+        render={
+          <Switch
+            size="sm"
+            checked={enabled}
+            disabled={isRemoving || blocked}
+            aria-label={
+              enabled
+                ? gt("Switch off {label}", { label: environment.label })
+                : gt("Switch on {label}", { label: environment.label })
+            }
+            onCheckedChange={(checked) => onSetEnabled(environmentId, checked)}
+          />
+        }
+        label={blocked ? gt("Client not supported") : enabled ? gt("Switch off") : gt("Switch on")}
+      />
       <Menu>
         <MenuTrigger
           render={
@@ -497,10 +494,10 @@ function CloudLinkSwitch({
     />
   );
   return disabledReason ? (
-    <Tooltip>
-      <TooltipTrigger render={<span className="inline-flex">{control}</span>} />
-      <TooltipPopup side="top">{disabledReason}</TooltipPopup>
-    </Tooltip>
+    <SharedTooltipTrigger
+      render={<span className="inline-flex">{control}</span>}
+      label={disabledReason}
+    />
   ) : (
     control
   );
@@ -541,6 +538,8 @@ function T3ConnectTunnelUsage({ tunnelLimit }: { readonly tunnelLimit: number | 
           ) : null
         }
       />
+    ) : usage.loading ? (
+      <TunnelUsageMeterSkeleton />
     ) : null;
   return (
     <>
@@ -611,7 +610,8 @@ function ConfiguredCloudLinkRow({
     cloudLinkState.data === null ||
     cloudLinkState.isPending ||
     isBusy;
-  const configureReason = gt("This connection needs the relay configuration permission to configure Npie Connect.",
+  const configureReason = gt(
+    "This connection needs the relay configuration permission to configure Npie Connect.",
   );
   const tunnelNeedsConfigure = needsRelayConfiguration({
     managedTunnel: !managedTunnelActive,
@@ -708,7 +708,8 @@ function ConfiguredCloudLinkRow({
         type: "success",
         title: enabled ? gt("Webhooks held while offline") : gt("Webhooks no longer held"),
         description: enabled
-          ? gt("Npie Connect keeps webhook requests for up to 24 hours while this environment is offline.",
+          ? gt(
+              "Npie Connect keeps webhook requests for up to 24 hours while this environment is offline.",
             )
           : gt(
               "Requests to an offline environment now fail. Anything already held is still delivered.",
@@ -727,21 +728,27 @@ function ConfiguredCloudLinkRow({
             connectDenial !== undefined && !managedTunnelActive
               ? connectDenial
               : signedOut
-                ? gt("Sign in to make this environment available to your other devices through Npie Connect.",
+                ? gt(
+                    "Sign in to make this environment available to your other devices through Npie Connect.",
                   )
                 : linkRevoked
-                  ? gt("This environment was removed from Npie Connect. Turn it on to link it again.")
+                  ? gt(
+                      "This environment was removed from Npie Connect. Turn it on to link it again.",
+                    )
                   : managedTunnelActive
                     ? reachability?.status === "unreachable"
                       ? gt("Npie Connect is on, but other devices cannot reach this environment.")
                       : reachability?.status === "reachable"
-                        ? gt("This environment is available to your other devices through Npie Connect.",
+                        ? gt(
+                            "This environment is available to your other devices through Npie Connect.",
                           )
                         : gt("Npie Connect is on. Reachability has not been checked yet.")
                     : managedTunnelOutOfSync
-                      ? gt("Npie Connect is out of sync. This environment is linked only to publish agent activity, so other devices cannot connect. Turn Npie Connect on to repair it.",
+                      ? gt(
+                          "Npie Connect is out of sync. This environment is linked only to publish agent activity, so other devices cannot connect. Turn Npie Connect on to repair it.",
                         )
-                      : gt("Make this environment available to your other devices through Npie Connect.",
+                      : gt(
+                          "Make this environment available to your other devices through Npie Connect.",
                         )
           }
           status={operationError ?? cloudLinkState.error ?? reachabilityStatus}
@@ -766,7 +773,8 @@ function ConfiguredCloudLinkRow({
       ) : linkRevoked ? (
         <SettingsRow
           title={setting("t3-connect").title}
-          description={gt("This environment was removed from Npie Connect. Run `t3 connect link` on the host to link it again.",
+          description={gt(
+            "This environment was removed from Npie Connect. Run `t3 connect link` on the host to link it again.",
           )}
         />
       ) : (
@@ -781,7 +789,9 @@ function ConfiguredCloudLinkRow({
           description={
             signedOut
               ? gt("Sign in to send activity to mobile notifications and Live Activities.")
-              : gt("Send activity to mobile notifications and Live Activities without Npie Connect.")
+              : gt(
+                  "Send activity to mobile notifications and Live Activities without Npie Connect.",
+                )
           }
           managed={connectDenial}
           control={
@@ -802,7 +812,8 @@ function ConfiguredCloudLinkRow({
       {managedTunnelActive && !signedOut ? (
         <SettingsRow
           title={setting("hold-webhooks-while-offline").title}
-          description={gt("Keep webhook requests for up to 24 hours while this environment is offline, then deliver them. Off: Npie Connect only forwards requests and stores nothing.",
+          description={gt(
+            "Keep webhook requests for up to 24 hours while this environment is offline, then deliver them. Off: Npie Connect only forwards requests and stores nothing.",
           )}
           managed={connectDenial}
           control={
@@ -819,7 +830,8 @@ function ConfiguredCloudLinkRow({
       {managedTunnelActive && connectDeviceApproval ? (
         <SettingsRow
           title={setting("connect-device-approval").title}
-          description={gt("Devices that sign in to your Npie Connect account wait until someone already connected here approves them.",
+          description={gt(
+            "Devices that sign in to your Npie Connect account wait until someone already connected here approves them.",
           )}
           managed={connectDenial}
           control={
@@ -894,7 +906,8 @@ function EmptyRemoteEnvironments({ cloudEnabled = true }: { readonly cloudEnable
         </EmptyTitle>
         <EmptyDescription>
           {cloudEnabled
-            ? gt("Click “Add environment” to pair another environment, or connect one from Npie Connect.",
+            ? gt(
+                "Click “Add environment” to pair another environment, or connect one from Npie Connect.",
               )
             : gt("Click “Add environment” to pair another environment.")}
         </EmptyDescription>

@@ -641,6 +641,8 @@ export const make = Effect.gen(function* () {
         event.preventDefault();
         return;
       }
+      // The guest always runs the app's own preload, whatever the element asked for.
+      webPreferences.preload = environment.previewPickPreloadPath;
       webPreferences.sandbox = true;
       webPreferences.nodeIntegration = false;
       webPreferences.nodeIntegrationInSubFrames = false;
@@ -1071,11 +1073,7 @@ export const make = Effect.gen(function* () {
       },
     );
     loadApplication();
-    // DevTools 不再随开发模式自动弹出（fork 定制）。
-    // 需要时用快捷键 Alt+Command+I（macOS）/ Ctrl+Shift+I 手动打开。
-    // if (environment.isDevelopment) {
-    //   window.webContents.openDevTools({ mode: "detach" });
-    // }
+    // DevTools stays closed on launch (fork choice): open it with Alt+Command+I / Ctrl+Shift+I.
 
     window.on("closed", () => {
       if (!backendHasStarted) mainClosedDuringStartup = true;

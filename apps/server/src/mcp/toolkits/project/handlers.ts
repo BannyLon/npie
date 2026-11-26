@@ -157,6 +157,9 @@ const defaultWorktreeStrategy = Effect.fn("mcp.defaultWorktreeStrategy")(functio
       cwd: workspaceRoot,
       // Not peeled: a branch whose tip object is missing still resolves, so only an unborn HEAD exits 1.
       args: ["rev-parse", "--verify", "--quiet", "HEAD"],
+      // The stderr below is matched against Git's own wording, which is translated when the
+      // machine runs in another locale: pin it to English so "not a repository" stays readable.
+      env: { LC_ALL: "C" },
       allowNonZeroExit: true,
       timeoutMs: 5_000,
     })

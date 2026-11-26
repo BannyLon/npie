@@ -9118,20 +9118,14 @@
   "0be6b2546df12f66": "중지",
   "7dbd7e8943e8931f": "마이크 여는 중…",
   "efa31f38b611e912": "이 녹음을 재생할 수 없습니다. 다시 녹음해 보세요.",
-  "236b4d7359528af9": [
+  "b24166551bc9900a": [
     "We do not recommend managing multiple ",
     {
       "i": 1,
       "k": "_gt_value_1",
       "v": "v"
     },
-    " accounts in Npie.",
-    " ",
-    {
-      "t": "a",
-      "i": 2,
-      "c": "More info"
-    }
+    " accounts in Npie."
   ],
   "799e56b6aae5bee5": "스레드가 완료되거나 실패하거나, 입력 또는 승인이 필요할 때 시스템 알림을 표시합니다. Npie가 열려 있는 동안 이 기기에 적용됩니다.",
   "24a0ac9e7e55975c": "알림을 사용하려면 HTTPS로 접속한 지원 브라우저나 데스크톱 앱이 필요합니다. 소리만 사용하는 옵션은 계속 사용할 수 있습니다.",
@@ -12805,21 +12799,15 @@
       "c": "실행 목록으로 돌아가기"
     }
   ],
-  "783e616cb0476c17": [
-    "워크플로는 에이전트, 코드, 일정, 사용자에게 묻는 질문을 다시 시작해도 유지되는 하나의 실행으로 묶습니다.",
+  "8d0d31a11ee3bc1f": [
+    "A workflow ties agents, code, schedules and questions to you into one run that survives restarts. Write one under",
     " ",
     {
       "t": "button",
       "i": 1,
-      "c": "정의"
+      "c": "Definitions"
     },
-    "에서 직접 작성하거나 에이전트에게 요청하세요.",
-    " ",
-    {
-      "t": "a",
-      "i": 2,
-      "c": "가이드 읽기"
-    }
+    ", or ask an agent to."
   ],
   "5d8d278ff828102d": "모든 워크플로",
   "3b0f1659172107e4": "모든 유형",

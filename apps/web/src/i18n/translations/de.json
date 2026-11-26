@@ -9153,20 +9153,14 @@
   "0be6b2546df12f66": "Stoppen",
   "7dbd7e8943e8931f": "Mikrofon wird geöffnet…",
   "efa31f38b611e912": "Diese Aufnahme konnte nicht abgespielt werden. Versuch erneut aufzunehmen.",
-  "236b4d7359528af9": [
+  "b24166551bc9900a": [
     "We do not recommend managing multiple ",
     {
       "i": 1,
       "k": "_gt_value_1",
       "v": "v"
     },
-    " accounts in Npie.",
-    " ",
-    {
-      "t": "a",
-      "i": 2,
-      "c": "More info"
-    }
+    " accounts in Npie."
   ],
   "799e56b6aae5bee5": "Systembenachrichtigungen, wenn ein Thread fertig ist, fehlschlägt oder auf Eingabe oder Genehmigung wartet. Gilt für dieses Gerät, solange Npie geöffnet ist.",
   "24a0ac9e7e55975c": "Benachrichtigungen erfordern einen unterstützten Browser über HTTPS oder die Desktop-App. Nur Ton ist weiterhin verfügbar.",
@@ -12864,21 +12858,15 @@
       "c": "Zurück zu den Läufen"
     }
   ],
-  "783e616cb0476c17": [
-    "Ein Workflow verbindet Agenten, Code, Zeitpläne und Fragen an dich zu einer Ausführung, die Neustarts übersteht. Schreib einen unter",
+  "8d0d31a11ee3bc1f": [
+    "A workflow ties agents, code, schedules and questions to you into one run that survives restarts. Write one under",
     " ",
     {
       "t": "button",
       "i": 1,
-      "c": "Definitionen"
+      "c": "Definitions"
     },
-    ", oder bitte einen Agenten darum.",
-    " ",
-    {
-      "t": "a",
-      "i": 2,
-      "c": "Anleitung lesen"
-    }
+    ", or ask an agent to."
   ],
   "5d8d278ff828102d": "Alle Workflows",
   "3b0f1659172107e4": "Alle Arten",

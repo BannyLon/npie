@@ -9161,20 +9161,14 @@
   "0be6b2546df12f66": "Stop",
   "7dbd7e8943e8931f": "Opening microphone…",
   "efa31f38b611e912": "Could not play this recording. Try recording again.",
-  "236b4d7359528af9": [
+  "b24166551bc9900a": [
     "We do not recommend managing multiple ",
     {
       "i": 1,
       "k": "_gt_value_1",
       "v": "v"
     },
-    " accounts in Npie.",
-    " ",
-    {
-      "t": "a",
-      "i": 2,
-      "c": "More info"
-    }
+    " accounts in Npie."
   ],
   "799e56b6aae5bee5": "System alerts when a thread finishes, fails, or needs input or approval. Applies to this device while Npie is open.",
   "24a0ac9e7e55975c": "Notifications need a supported browser over HTTPS, or the desktop app. Sound only is still available.",
@@ -12872,7 +12866,7 @@
       "c": "Back to the runs"
     }
   ],
-  "783e616cb0476c17": [
+  "8d0d31a11ee3bc1f": [
     "A workflow ties agents, code, schedules and questions to you into one run that survives restarts. Write one under",
     " ",
     {
@@ -12880,13 +12874,7 @@
       "i": 1,
       "c": "Definitions"
     },
-    ", or ask an agent to.",
-    " ",
-    {
-      "t": "a",
-      "i": 2,
-      "c": "Read the guide"
-    }
+    ", or ask an agent to."
   ],
   "5d8d278ff828102d": "All workflows",
   "3b0f1659172107e4": "All kinds",

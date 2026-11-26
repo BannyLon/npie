@@ -120,9 +120,12 @@ export const make = Effect.fn("RelayClientLedger.make")(function* (input: {
       );
 
   const observe = (pid: number): Effect.Effect<ObservedProcess | undefined> => {
-    if (platform === "linux") return observeLinux(pid).pipe(Effect.orElseSucceed(() => undefined));
-    if (platform === "darwin")
-      return observeDarwin(pid).pipe(Effect.orElseSucceed(() => undefined));
+    // Spawning `ps` fails outright where process creation is restricted (sandboxed shells,
+    // locked-down hosts). Failing to read a pid is an outcome we already handle: "unknown".
+    // `orElseSucceed` would not be enough here, because a spawn failure is a defect.
+    const unknown = () => Effect.undefined;
+    if (platform === "linux") return observeLinux(pid).pipe(Effect.catchCause(unknown));
+    if (platform === "darwin") return observeDarwin(pid).pipe(Effect.catchCause(unknown));
     return Effect.undefined;
   };
 

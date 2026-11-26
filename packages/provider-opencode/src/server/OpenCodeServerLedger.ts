@@ -143,11 +143,15 @@ export const make = Effect.fn("OpenCodeServerLedger.make")(function* (input: {
       .pipe(Effect.timeout("5 seconds"), Effect.map(parseDarwinPs));
 
   const observe = (pid: number): Effect.Effect<ObservedProcess | undefined> => {
-    if (platform === "linux") return observeLinux(pid).pipe(Effect.orElseSucceed(() => undefined));
+    // Spawning `ps` fails outright where process creation is restricted (sandboxed shells,
+    // locked-down hosts). Not reading a pid is an outcome we already handle: "unknown".
+    // `orElseSucceed` would not be enough, because a spawn failure is a defect.
+    const unknown = () => Effect.undefined;
+    if (platform === "linux") return observeLinux(pid).pipe(Effect.catchCause(unknown));
     if (platform === "darwin") {
       return psDarwin(["-p", String(pid)]).pipe(
         Effect.map((found) => found.find((candidate) => candidate.pid === pid)),
-        Effect.orElseSucceed(() => undefined),
+        Effect.catchCause(unknown),
       );
     }
     return Effect.undefined;
@@ -170,7 +174,7 @@ export const make = Effect.fn("OpenCodeServerLedger.make")(function* (input: {
     if (platform === "darwin") {
       return psDarwin(["-A"]).pipe(
         Effect.map((found) => found.filter((candidate) => candidate.pgid === pgid)),
-        Effect.orElseSucceed(() => []),
+        Effect.catchCause(() => Effect.succeed([])),
       );
     }
     return Effect.succeed([]);

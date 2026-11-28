@@ -1,119 +1,143 @@
 <p align="center">
-  <img src="./assets/prod/black-macos-1024.png" width="80" height="80" alt="Npie logo" />
+  <img src="./.github/readme/logo.png" width="96" height="96" alt="嗯哌 Npie 标志：Nπ 组合字与 NPIE 字标" />
 </p>
 
 <h1 align="center">嗯哌 · Npie</h1>
 
+<p align="center"><b>开源的 AI 编程智能体控制台。</b><br/>
+把你在电脑上已经订阅的智能体，接进一个界面。</p>
+
 <p align="center">
-  <a href="#中文">中文</a> · <a href="#english">English</a>
+  <a href="./README.en.md">English</a> · <a href="#快速开始">快速开始</a> · <a href="./docs/user/README.md">文档</a>
+</p>
+
+<p align="center">
+  <img src="./.github/readme/hero.png" alt="Npie 桌面端：左侧是并行运行的会话列表，中间一个会话正在把任务分给 4 个子智能体，右侧是改动与谱系面板" />
 </p>
 
 ---
 
-<a name="中文"></a>
+## 这是什么
 
-## 嗯哌
+嗯哌不训练模型，也不转售 token。它是一层**控制面**：你机器上那些已经装好、已经登录的编程智能体——Claude Code、Codex、Cursor、Grok、Antigravity、OpenCode、Kiro 等等——由嗯哌统一驱动。
 
-**嗯哌（Npie）是一个开源的 AI 编程智能体控制台。** 它把你电脑上订阅的各种 AI 编程助手——Claude Code、Codex、Cursor、OpenCode、Grok、Antigravity、Kiro 等等——统一接入一个快速的界面里。
+于是你可以：在电脑前开一个任务，走到厨房用手机批准下一步；让 Claude 把写不完的部分交给 Codex；同时开四个会话在各自独立的工作区里跑，互不踩脚。
 
-你可以在电脑前开启一个任务，然后用手机批准下一步；可以让 Claude 把任务交给 Codex；也可以让多个智能体在不同的工作区（worktree）里并行工作，互不干扰。
+代码、提示词、密钥都在你自己的机器上。嗯哌的服务端跑在本机，桌面端、浏览器、手机都只是连上去的客户端。
 
-### 主要特点
+## 能做什么
 
-- **用你自己的订阅。** 嗯哌不转售 token，它驱动的是你已经登录好的智能体。
-- **所有智能体在一个地方。** 对话中途切换模型，让不同智能体互相协作。
-- **桌面、网页、手机三端。** 一个服务端，所有客户端看到相同的会话。提供 iOS 和 Android 应用。
-- **远程可用。** 智能体运行在你的机器上，通过局域网、Tailscale 或自建隧道连接。
-- **内置 Git。** 每个会话可以在独立的工作区里工作，看差异、提交、推送、开 PR 一步完成。
-- **性能优先。** 性能是特性，掉帧视为 bug。
-- **完全开源。** 源码采用 MIT 许可。
+**十种智能体，一个入口**
 
-### 从源码运行
+Codex、Claude Code、Cursor、Grok Build、fx、OpenCode、Google Antigravity、Kiro、Pi、Muse Code，以及通过 ACP 注册表接入的任意智能体（GitHub Copilot 等）。会话进行到一半可以换模型，也可以让一个智能体把任务转交给另一个。
 
-这是源码部署方式，适合想自己掌控数据的用户。
+**桌面、网页、手机，同一个现场**
+
+服务端跑在放代码的那台机器上，三端连的是同一批会话。电脑上开的任务，手机上能看到进度、能批准、能继续说话。
+
+**每个任务一个独立工作区**
+
+会话可以跑在项目主目录，也可以开一个新的 Git worktree——独立分支、独立目录。四个智能体并行干活而不会互相覆盖，是这套设计的直接结果。
+
+**Git 长在里面**
+
+改了什么、谁改的、和主干的差异，都在会话旁边。提交、推送、开 PR、看 review、处理 issue，不用切出去。支持 GitHub、GitLab、Bitbucket、Azure DevOps、Forgejo/Gitea、GitCafe、Cursor Origin；issue 另支持 Linear。
+
+**权限由你按会话调**
+
+四档：**需审批**（每步问你）、**自动接受编辑**（文件改动放行）、**自动**（由智能体自审）、**完全访问**（不打断）。每个会话单独设，不必全局放开。
+
+**远程连接，端到端可加密**
+
+局域网、Tailscale、SSH 端口转发都支持。两个独立开关：**仅限私有传输**只接受本机与 Tailscale 的连接，隧道、代理、明文局域网一律拒绝；**端到端加密**则对会话本身做应用层加密（Ed25519 身份 + XChaCha20-Poly1305），客户端会固定并校验服务端指纹，指纹变了就断开。两者可以分开用。
+
+**会话旁边的工具箱**
+
+内置终端（真 PTY，重连保留历史）、可被智能体操作的浏览器、iOS/Android 模拟器面板、语音输入、窗口快照（仅桌面端）、定时任务、多阶段工作流、跨会话记忆、子智能体委派。
+
+其中工作流、提示词建议、快速 worktree 检出等可选功能默认关闭，在**设置 → 早期功能**里打开。
+
+**十种界面语言**
+
+简体中文、English、Deutsch、Español、Français、日本語、한국어、Português、Русский、Svenska。
+
+**默认不外发数据**
+
+遥测默认关闭，且必须由你显式配置上报地址才会工作。没有任何数据被发往本项目作者。
+
+## 快速开始
+
+需要 Node.js 24+ 与 pnpm。嗯哌目前以源码方式分发。
 
 ```bash
-# 克隆仓库
 git clone https://github.com/BannyLon/npie
-cd t3code
-
-# 安装依赖并启动
-vp i
-vp run dev
+cd npie
+vp i          # 安装依赖
+vp run dev    # 启动服务端与 Web 界面
 ```
 
-更完整的说明见 [开发文档](./docs/operations/00_development.md)。
+启动后打开终端里给出的地址，按引导完成配对。
 
-### 连接到智能体
-
-嗯哌需要至少一个已安装并登录的智能体。例如安装 [Claude Code](https://claude.com/product/claude-code) 后运行 `claude auth login`，或安装 Codex CLI 后运行 `codex login`。
-
-各智能体的配置步骤见 [Provider 文档](./docs/user/install.md#providers)。
-
-### 文档
-
-- [安装与首次运行](./docs/user/install.md)
-- [从手机或其它设备远程访问](./docs/user/remote-access.md)
-- [权限模式](./docs/user/permission-modes.md)
-- [源代码管理](./docs/user/source-control.md)
-- [通过 MCP 连接外部智能体](./docs/user/outside-agents.md)
-- [常见问题](./docs/user/faq.md)
-
-全部文档见 [docs/README.md](./docs/README.md)。
-
-### 许可
-
-源码采用 [MIT 许可](./LICENSE)。
-
----
-
-<a name="english"></a>
-
-## Npie
-
-**Npie is an open-source control plane for coding agents.** It brings the AI coding assistants you already subscribe to — Claude Code, Codex, Cursor, OpenCode, Grok, Antigravity, Kiro, and more — into one fast interface.
-
-Start a thread at your desk and approve the next step from your phone. Switch models mid-thread, hand a task from Claude to Codex, or run several agents in parallel worktrees.
-
-### What you get
-
-- **Your subscriptions.** Npie does not resell tokens. It drives the agents you are already signed in to.
-- **Every agent in one place.** Change models in the middle of a thread. Let one agent hand a task to another.
-- **Desktop, web, and phone.** One server, and every client shows the same threads.
-- **Remote ready.** Agents run on your machine; connect over your local network, Tailscale, or your own tunnel.
-- **Git built in.** Each thread can work in its own worktree. Review the diff, then commit, push, and open a pull request in one place.
-- **Fast.** Performance is a feature here — a dropped frame is a bug.
-- **Open.** The source code is MIT licensed.
-
-### Run from source
+然后**至少装一个智能体**并登录。以 Claude Code 为例：
 
 ```bash
-git clone <your-repository-url>
-cd t3code
-
-vp i
-vp run dev
+claude auth login
 ```
 
-See the [development runbook](./docs/operations/00_development.md) for the full setup.
+其余智能体的安装与登录步骤见 [Provider 配置](./docs/user/install.md#providers)。
 
-### Connect an agent
+想要桌面应用：
 
-Npie needs at least one installed and signed-in agent. For example, install [Claude Code](https://claude.com/product/claude-code) and run `claude auth login`, or install Codex CLI and run `codex login`.
+```bash
+vp run build:desktop
+```
 
-See [Provider setup](./docs/user/install.md#providers) for each agent.
+产物在 `apps/desktop/dist-electron`。
 
-### Documentation
+> 嗯哌不附带任何模型的额度。你需要自备订阅或 API Key。
 
-- [Install and first run](./docs/user/install.md)
-- [Remote access](./docs/user/remote-access.md)
-- [Permission modes](./docs/user/permission-modes.md)
-- [Source control](./docs/user/source-control.md)
-- [Connect outside agents over MCP](./docs/user/outside-agents.md)
-- [FAQ](./docs/user/faq.md)
+## 常用操作
 
-Full list: [docs/README.md](./docs/README.md).
+| 场景 | 做法 |
+| --- | --- |
+| 手机上批准下一步 | 服务端运行 `t3 serve --lan`，再 `t3 pair` 出配对码，手机扫码 |
+| 让两个智能体协作 | 会话中切换模型，或让一个智能体派子任务 |
+| 并行跑多个任务 | 每个任务选「新建工作区」，各用独立分支 |
+| 只读不写，先看方案 | 权限设为「需审批」 |
+| 换语言 | 设置 → 外观 → 语言 |
+| 用外部的 Claude/Cursor 连进来 | [通过 MCP 接入](./docs/user/outside-agents.md) |
+| 在别的电脑上继续 | [远程访问](./docs/user/remote-access.md) |
 
-### License
+## 文档
 
-Source code is licensed under the [MIT License](./LICENSE).
+| | |
+| --- | --- |
+| **上手** | [安装](./docs/user/install.md) · [欢迎页](./docs/user/welcome-page.md) · [常见问题](./docs/user/faq.md) |
+| **日常** | [会话](./docs/user/thread-sidebar.md) · [输入与上下文](./docs/user/composer.md) · [权限模式](./docs/user/permission-modes.md) · [差异与工作区](./docs/user/diffs.md) · [源代码管理](./docs/user/source-control.md) |
+| **工具** | [终端](./docs/user/terminal.md) · [浏览器](./docs/user/browser.md) · [设备](./docs/user/devices.md) · [语音](./docs/user/voice-input.md) · [快照](./docs/user/snap-shot.md) · [定时任务](./docs/user/workflows.md) · [工作流](./docs/user/workflows.md) |
+| **远程与安全** | [远程访问](./docs/user/remote-access.md) · [共享与访问](./docs/user/guest-links.md) · [密钥](./docs/user/secrets.md) · [托管策略](./docs/user/managed-policy.md) |
+| **智能体** | [Codex](./docs/user/providers-codex.md) · [Claude](./docs/user/providers-claude.md) · [Cursor](./docs/user/cursor.md) · [Grok](./docs/user/providers-grok.md) · [Antigravity](./docs/user/providers-antigravity.md) · [OpenCode](./docs/user/providers-opencode.md) · [Kiro](./docs/user/providers-kiro.md) · [Pi](./docs/user/providers-pi.md) · [Muse](./docs/user/providers-muse.md) · [fx](./docs/user/providers-fx.md) · [ACP](./docs/user/providers-acp.md) |
+
+完整索引见 [docs/README.md](./docs/README.md)。
+
+## 关于这个仓库
+
+嗯哌是 [T3 Code](https://github.com/pingdotgg/t3code) 的开源分支（fork），在其基础上做了品牌重构、中文化、端到端加密与传输策略、以及若干本地化改动。上游的架构与绝大部分能力来自 T3 Code 团队。
+
+- 上游项目的商标、名称、图标仍归 T3 Tools, Inc. 所有，本仓库不主张任何相关权利
+- 本分支使用自己的品牌：中文「嗯哌」、英文「Npie」
+- 法律文件（[LICENSE](./LICENSE)、[TRADEMARK.md](./TRADEMARK.md)、[SECURITY.md](./SECURITY.md)）保留上游事实
+
+## 参与
+
+```bash
+vp run check:changed   # 提交前跑这个
+```
+
+- 开发环境与脚本：[docs/operations/00_development.md](./docs/operations/00_development.md)
+- 贡献规范：[CONTRIBUTING.md](./CONTRIBUTING.md)
+- 安全问题请勿公开提交，见 [SECURITY.md](./SECURITY.md)
+
+## 许可
+
+源代码采用 [MIT 许可](./LICENSE)。商标与品牌资产不在授权范围内。

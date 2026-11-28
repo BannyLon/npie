@@ -63,3 +63,7 @@ node_modules/
 tools/
 start-dev.sh
 upgrade.sh
+
+# Vendored reference checkouts (Effect, Alchemy). Populated on demand by
+# `vp run sync:repos`; never part of a clone or a source archive.
+.repos/

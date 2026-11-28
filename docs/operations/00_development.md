@@ -12,7 +12,7 @@ curl -fsSL https://vite.plus | bash
 On Windows, clone with long paths enabled so `.repos/` checks out cleanly:
 
 ```powershell
-git clone -c core.longpaths=true <你的仓库地址>.git
+git clone -c core.longpaths=true https://github.com/BannyLon/npie.git
 ```
 
 From the repository root:
@@ -26,11 +26,11 @@ Open the pairing URL printed by the dev runner (the bare origin does not authent
 
 ## Forge mirror (optional)
 
-GitHub is the source of truth; [source.tanstack.com/@pingdotgg/t3code](<你的镜像地址>) is a two-way mirror for parallel agent work:
+GitHub is the source of truth; [source.tanstack.com/@pingdotgg/t3code](https://github.com/BannyLon/npie) is a two-way mirror for parallel agent work:
 
 ```sh
-git remote set-url origin <你的镜像地址>.git
-git remote add github <你的仓库地址>.git
+git remote set-url origin https://github.com/BannyLon/npie.git
+git remote add github https://github.com/BannyLon/npie.git
 src auth login --web && src auth setup-git
 ```
 

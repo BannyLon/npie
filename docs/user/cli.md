@@ -2,7 +2,7 @@
 
 The `t3` command runs and manages Npie servers, background services, remote access, threads, workflows, and diagnostics. Run `t3 --help` or `t3 <command> --help` for full flags.
 
-See [Install Npie](./install.md#command-line) for installation (`curl -fsSL <你的安装脚本地址> | sh`, `irm <你的安装脚本地址> | iex`, or `npx t3@latest`).
+See [Install Npie](./install.md#command-line) for installation (run `scripts/install.sh` or `scripts/install.ps1` from a release, or build from source).
 
 ## Running and connecting
 

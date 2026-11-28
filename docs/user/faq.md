@@ -4,7 +4,7 @@
 
 No. A harness turns an LLM into an agent (tools, execution loop, and results)—like Claude Code's Agent SDK or Codex App Server. Npie drives those harnesses through one fast interface; it does not work without at least one installed agent.
 
-Bring your own: Claude Code, Codex, Grok Build, OpenCode, Google Antigravity, Kiro, Pi, Muse Code, fx, or any [ACP agent](./providers-acp.md). See [Provider setup](./install.md#providers). (Longer read: [What is a harness?](https://t3.gg/blog/post/what-is-a-harness))
+Bring your own: Claude Code, Codex, Grok Build, OpenCode, Google Antigravity, Kiro, Pi, Muse Code, fx, or any [ACP agent](./providers-acp.md). See [Provider setup](./install.md#providers). (Longer read: [What is a harness?](https://github.com/pingdotgg/t3code/blob/main/docs/user/faq.md))
 
 ## Why use Npie instead of Claude Code or the Codex app?
 
@@ -27,7 +27,7 @@ Yes, for the source code. The [MIT License](https://github.com/pingdotgg/t3code/
 
 ## Can I connect more than 3 machines with Npie Connect?
 
-Yes. Link a paid Npie Chat account from your account menu → **Npie Chat → Link Npie Chat**: Npie Chat Pro raises the limit to 10 machines, and Premier raises it to 100. See [More machines with Npie Chat](./remote-access.md#more-machines-with-t3-chat).
+Yes. Link a paid Npie Chat account from your account menu → **Npie Chat → Link Npie Chat**: Npie Chat Pro raises the limit to 10 machines, and Premier raises it to 100. See [More machines with Npie Chat](./remote-access.md#more-machines-with-npie-chat).
 
 ## Why is my Claude 5-hour limit draining so fast?
 
@@ -35,11 +35,11 @@ Since v0.1.7, Claude in Npie drains your 5-hour limit at the same rate as Claude
 
 ## How do I use Npie remotely?
 
-Your agents run wherever the Npie server runs (desktop, server, or VPS). Run `t3 up` on that machine and connect via Npie Connect, LAN, Tailscale, or [app.t3.codes](https://app.t3.codes). See [Remote access](./remote-access.md).
+Your agents run wherever the Npie server runs (desktop, server, or VPS). Run `t3 up` on that machine and connect via Npie Connect, LAN, Tailscale, or [the local web app](http://localhost:3773). See [Remote access](./remote-access.md).
 
 ## How do I use Npie on my phone?
 
-Install the [iOS](https://apps.apple.com/us/app/t3-code-remote-claude-more/id6787819824) or [Android](https://play.google.com/store/apps/details?id=com.t3tools.t3code) app and connect it to your computer with Npie Connect or a pairing link. The phone is a remote control—your host computer runs the agents and must stay on. See [Mobile app](./install.md#mobile-app) and [Remote access](./remote-access.md).
+Build the iOS or Android client from `apps/mobile` and connect it to your computer with Npie Connect or a pairing link. The phone is a remote control—your host computer runs the agents and must stay on. See [Mobile app](./install.md#mobile-app) and [Remote access](./remote-access.md).
 
 ## Why does Npie Connect keep disconnecting?
 

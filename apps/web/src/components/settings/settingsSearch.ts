@@ -149,7 +149,11 @@ type SettingsNavGroup = {
   readonly paths: ReadonlyArray<SettingsPath>;
 };
 
-/** Sidebar order. A group with a hidden heading is set apart on screen by space alone. */
+/**
+ * Sidebar order, grouped by what the user is trying to do rather than by where the
+ * implementation lives. SnapShots stays under Workspace only because the desktop app
+ * can change it; `settingsNavGroups` drops it on a plain browser.
+ */
 const ALL_SETTINGS_NAV_GROUPS: ReadonlyArray<SettingsNavGroup> = [
   {
     heading: msg("Preferences"),
@@ -169,8 +173,8 @@ const ALL_SETTINGS_NAV_GROUPS: ReadonlyArray<SettingsNavGroup> = [
     paths: [
       "/settings/providers",
       "/settings/tools",
-      "/settings/memory",
       "/settings/threads",
+      "/settings/memory",
       "/settings/browser",
       "/settings/devices",
       "/settings/scheduled-tasks",
@@ -192,31 +196,25 @@ const ALL_SETTINGS_NAV_GROUPS: ReadonlyArray<SettingsNavGroup> = [
 ];
 
 /**
- * Sidebar groups. Secrets shows only when some environment's server enables secret providers, and
- * Tools only when some environment has the Labs MCP gateway on.
+ * Entries the running client cannot use are removed rather than shown disabled:
+ * SnapShots needs the desktop bridge, Secrets needs a server that enables secret
+ * providers, and Tools needs an environment whose Labs MCP gateway is on. A browser
+ * still shows Archived because restoring a thread works there.
  */
-export function settingsNavGroups(
-  hasSecretProvidersEnvironment: boolean,
-  hasMcpGatewayEnvironment: boolean,
-) {
-  return NAV_GROUPS_BY_AVAILABILITY[
-    `${hasSecretProvidersEnvironment ? 1 : 0}${hasMcpGatewayEnvironment ? 1 : 0}`
-  ]!;
-}
-
-const navGroupsWithout = (hidden: ReadonlySet<string>) =>
-  ALL_SETTINGS_NAV_GROUPS.map((group) => ({
+export function settingsNavGroups(options: {
+  readonly hasSecretProvidersEnvironment: boolean;
+  readonly hasMcpGatewayEnvironment: boolean;
+  readonly desktop: boolean;
+}) {
+  const hidden = new Set<SettingsPath>();
+  if (!options.hasSecretProvidersEnvironment) hidden.add("/settings/secrets");
+  if (!options.hasMcpGatewayEnvironment) hidden.add("/settings/tools");
+  if (!options.desktop) hidden.add("/settings/snap-shot");
+  return ALL_SETTINGS_NAV_GROUPS.map((group) => ({
     ...group,
     paths: group.paths.filter((path) => !hidden.has(path)),
-  }));
-
-/** Built once per combination, so the sidebar gets a stable list. */
-const NAV_GROUPS_BY_AVAILABILITY: Readonly<Record<string, ReturnType<typeof navGroupsWithout>>> = {
-  "11": navGroupsWithout(new Set()),
-  "10": navGroupsWithout(new Set(["/settings/tools"])),
-  "01": navGroupsWithout(new Set(["/settings/secrets"])),
-  "00": navGroupsWithout(new Set(["/settings/secrets", "/settings/tools"])),
-};
+  })).filter((group) => group.paths.length > 0);
+}
 
 export function keybindingSearchAnchorId<Command extends KeybindingCommand>(command: Command) {
   return `keybinding-${command}` as const;
@@ -1088,15 +1086,9 @@ const SETTINGS_SEARCH_ITEMS = [
   {
     id: "diagnostics",
     title: msg("Diagnostics"),
-    to: "/settings/maintenance",
-    searchTerms: [
-      msg("logs traces processes resource history failures spans cpu memory"),
-      msg("Live Processes"),
-      msg("Latest Failures"),
-      msg("Most Common Failures"),
-      msg("Slowest Spans"),
-      msg("Top Span Names"),
-    ],
+    to: "/settings/diagnostics",
+    scope: "environment",
+    searchTerms: [msg("logs traces processes resource history failures spans cpu memory")],
   },
   {
     id: "agent-feedback",
@@ -1112,7 +1104,9 @@ const SETTINGS_SEARCH_ITEMS = [
     id: "open-source-licenses",
     title: msg("Open source licenses"),
     to: "/settings/about",
-    searchTerms: [msg("Third-party notices")],
+    // The licenses page has no nav entry; land on the Legal section that opens it.
+    targetId: "legal",
+    searchTerms: [msg("third party notices dependencies attribution")],
   },
   {
     id: "keybindings",
@@ -1126,12 +1120,14 @@ const SETTINGS_SEARCH_ITEMS = [
     title: msg("SnapShots"),
     searchTerms: [msg("window capture screenshot")],
     to: "/settings/snap-shot",
+    desktopOnly: true,
   },
   {
     id: "snap-shot-accessibility",
     title: msg("Include app text"),
     to: "/settings/snap-shot",
     targetId: "snap-shot-enabled",
+    desktopOnly: true,
     searchTerms: [
       msg("capture accessibility data text UI structure elements privacy omit agent context"),
     ],
@@ -1141,24 +1137,28 @@ const SETTINGS_SEARCH_ITEMS = [
     title: msg("Capture shortcut"),
     to: "/settings/snap-shot",
     targetId: "snap-shot-enabled",
+    desktopOnly: true,
   },
   {
     id: "snap-shot-sound",
     title: msg("Capture sound"),
     to: "/settings/snap-shot",
     targetId: "snap-shot-enabled",
+    desktopOnly: true,
   },
   {
     id: "snap-shot-flash",
     title: msg("Capture flash"),
     to: "/settings/snap-shot",
     targetId: "snap-shot-enabled",
+    desktopOnly: true,
   },
   {
     id: "snap-shot-animations",
     title: msg("Capture animations"),
     to: "/settings/snap-shot",
     targetId: "snap-shot-enabled",
+    desktopOnly: true,
   },
   {
     id: "providers",
@@ -1797,7 +1797,7 @@ export function filterAvailableSettingsSearchItems(
       (!item.agentFeedbackOnly || availability.hasAgentFeedbackEnvironment === true) &&
       (!item.textGeneratorsOnly || availability.hasTextGeneratorsEnvironment === true) &&
       (!item.secretProvidersOnly || availability.hasSecretProvidersEnvironment === true) &&
-      (!item.mcpGatewayOnly || availability.hasMcpGatewayEnvironment === true),
+      (!item.mcpGatewayOnly || availability.hasMcpGatewayEnvironment === true) &&
       (!item.updateFeedOnly || availability.hasUpdateFeed === true),
   );
 }

@@ -5,34 +5,38 @@ const documents = [
   {
     number: "01",
     title: "Privacy Policy",
-    description: "How T3 Code handles information, connected services, and your privacy choices.",
+    description: "What this fork does with data, and where the upstream privacy policy lives.",
     href: "/privacy-policy",
   },
   {
     number: "02",
     title: "Terms of Service",
-    description: "The terms that govern your use of T3 Code and T3 Tools-operated services.",
+    description: "The MIT license that governs this fork, and the upstream terms it links to.",
     href: "/terms-of-service",
   },
   {
     number: "03",
     title: "Security Policy",
-    description: "Our security practices, responsible disclosure process, and shared responsibilities.",
+    description: "How to report a vulnerability in this fork, and how the upstream project does it.",
     href: "/security-policy",
   },
 ] as const;
 ---
 
 <Layout
-  title="Legal | T3 Code"
-  description="Privacy, terms, and security documents for T3 Code."
+  title="Legal | Npie"
+  description="Fork notice, privacy, terms, and security documents for Npie."
   pageClass="legal-document-page"
 >
   <div class="legal-index">
     <header class="legal-index-hero">
-      <p class="eyebrow">T3 Tools, Inc. / Legal</p>
+      <p class="eyebrow">Npie / Legal</p>
       <h1>Legal</h1>
-      <p>Policies and terms for T3 Code, collected in one place.</p>
+      <p>
+        Npie is a fork of upstream{" "}
+        <a href="https://github.com/pingdotgg/t3code">pingdotgg/t3code</a>. The pages below explain
+        what is different in this fork and link out to the upstream terms instead of restating them.
+      </p>
     </header>
 
     <nav class="document-list" aria-label="Legal documents">
@@ -75,6 +79,13 @@ const documents = [
     color: var(--fg-muted);
     font-size: clamp(1.05rem, 2vw, 1.3rem);
     line-height: 1.65;
+  }
+
+  .legal-index-hero a {
+    color: var(--fg);
+    text-decoration: underline;
+    text-decoration-color: color-mix(in srgb, var(--accent) 55%, transparent);
+    text-underline-offset: 4px;
   }
 
   .document-list {

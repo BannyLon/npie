@@ -1045,7 +1045,6 @@ export const SETTINGS_SEARCH_ITEMS = [
     id: "diagnostics",
     title: msg("Diagnostics"),
     to: "/settings/diagnostics",
-    scope: "environment",
     searchTerms: [msg("logs traces processes resource history failures spans cpu memory")],
   },
   {

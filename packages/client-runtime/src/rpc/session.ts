@@ -269,10 +269,13 @@ export const make = Effect.fn("RpcSessionFactory.make")(function* (
         ),
       });
     }
-    // Optional so runtimes without the crypto layer keep working for
-    // non-pinned environments; a pinned one fails closed below.
+    // Check against a locally provided crypto layer: the ambient RN runtime has
+    // no Aead service, but XChaCha20 is pure TypeScript. The socket layer below
+    // provides the same layer to the wrapper.
     const e2eeAead =
-      e2eeServerIdentityKey === undefined ? Option.none() : yield* Effect.serviceOption(Aead.Aead);
+      e2eeServerIdentityKey === undefined
+        ? Option.none()
+        : yield* Effect.serviceOption(Aead.Aead).pipe(Effect.provide(layerE2eeCrypto));
     if (e2eeServerIdentityKey !== undefined && Option.isNone(e2eeAead)) {
       return yield* new ConnectionBlockedError({
         reason: "configuration",

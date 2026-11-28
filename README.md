@@ -34,7 +34,7 @@
 
 ```bash
 # 克隆仓库
-git clone <你的仓库地址>
+git clone https://github.com/BannyLon/npie
 cd t3code
 
 # 安装依赖并启动

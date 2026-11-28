@@ -146,7 +146,11 @@ type SettingsNavGroup = {
   readonly paths: ReadonlyArray<SettingsPath>;
 };
 
-/** Sidebar order. A group with a hidden heading is set apart on screen by space alone. */
+/**
+ * Sidebar order, grouped by what the user is trying to do rather than by where the
+ * implementation lives. SnapShots stays under Workspace only because the desktop app
+ * can change it; `settingsNavGroups` drops it on a plain browser.
+ */
 const ALL_SETTINGS_NAV_GROUPS: ReadonlyArray<SettingsNavGroup> = [
   {
     heading: msg("Preferences"),
@@ -165,8 +169,8 @@ const ALL_SETTINGS_NAV_GROUPS: ReadonlyArray<SettingsNavGroup> = [
     heading: msg("Agents"),
     paths: [
       "/settings/providers",
-      "/settings/memory",
       "/settings/threads",
+      "/settings/memory",
       "/settings/browser",
       "/settings/devices",
       "/settings/scheduled-tasks",
@@ -187,16 +191,22 @@ const ALL_SETTINGS_NAV_GROUPS: ReadonlyArray<SettingsNavGroup> = [
   },
 ];
 
-const SETTINGS_NAV_GROUPS_WITHOUT_SECRETS = ALL_SETTINGS_NAV_GROUPS.map((group) => ({
-  ...group,
-  paths: group.paths.filter((path) => path !== "/settings/secrets"),
-}));
-
-/** Sidebar groups; Secrets shows only when some environment's server enables secret providers. */
-export function settingsNavGroups(hasSecretProvidersEnvironment: boolean) {
-  return hasSecretProvidersEnvironment
-    ? ALL_SETTINGS_NAV_GROUPS
-    : SETTINGS_NAV_GROUPS_WITHOUT_SECRETS;
+/**
+ * Entries the running client cannot use are removed rather than shown disabled:
+ * SnapShots needs the desktop bridge, Secrets needs a server that enables secret
+ * providers. A browser still shows Archived because restoring a thread works there.
+ */
+export function settingsNavGroups(options: {
+  readonly hasSecretProvidersEnvironment: boolean;
+  readonly desktop: boolean;
+}) {
+  const hidden = new Set<SettingsPath>();
+  if (!options.hasSecretProvidersEnvironment) hidden.add("/settings/secrets");
+  if (!options.desktop) hidden.add("/settings/snap-shot");
+  return ALL_SETTINGS_NAV_GROUPS.map((group) => ({
+    ...group,
+    paths: group.paths.filter((path) => !hidden.has(path)),
+  })).filter((group) => group.paths.length > 0);
 }
 
 export function keybindingSearchAnchorId<Command extends KeybindingCommand>(command: Command) {
@@ -1034,7 +1044,8 @@ export const SETTINGS_SEARCH_ITEMS = [
   {
     id: "diagnostics",
     title: msg("Diagnostics"),
-    to: "/settings/maintenance",
+    to: "/settings/diagnostics",
+    scope: "environment",
     searchTerms: [msg("logs traces processes resource history failures spans cpu memory")],
   },
   {
@@ -1051,6 +1062,9 @@ export const SETTINGS_SEARCH_ITEMS = [
     id: "open-source-licenses",
     title: msg("Open source licenses"),
     to: "/settings/about",
+    // The licenses page has no nav entry; land on the Legal section that opens it.
+    targetId: "legal",
+    searchTerms: [msg("third party notices dependencies attribution")],
   },
   {
     id: "keybindings",
@@ -1064,12 +1078,14 @@ export const SETTINGS_SEARCH_ITEMS = [
     title: msg("SnapShots"),
     searchTerms: [msg("window capture screenshot")],
     to: "/settings/snap-shot",
+    desktopOnly: true,
   },
   {
     id: "snap-shot-accessibility",
     title: msg("Include app text"),
     to: "/settings/snap-shot",
     targetId: "snap-shot-enabled",
+    desktopOnly: true,
     searchTerms: [
       msg("capture accessibility data text UI structure elements privacy omit agent context"),
     ],
@@ -1079,24 +1095,28 @@ export const SETTINGS_SEARCH_ITEMS = [
     title: msg("Capture shortcut"),
     to: "/settings/snap-shot",
     targetId: "snap-shot-enabled",
+    desktopOnly: true,
   },
   {
     id: "snap-shot-sound",
     title: msg("Capture sound"),
     to: "/settings/snap-shot",
     targetId: "snap-shot-enabled",
+    desktopOnly: true,
   },
   {
     id: "snap-shot-flash",
     title: msg("Capture flash"),
     to: "/settings/snap-shot",
     targetId: "snap-shot-enabled",
+    desktopOnly: true,
   },
   {
     id: "snap-shot-animations",
     title: msg("Capture animations"),
     to: "/settings/snap-shot",
     targetId: "snap-shot-enabled",
+    desktopOnly: true,
   },
   {
     id: "providers",

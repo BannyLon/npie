@@ -19,7 +19,7 @@ Npie Connect sends connection timings, request paths, environment/thread IDs, an
 
 ## Agent feedback
 
-Optional tool for agents to report Npie bugs or missing capabilities. Configure in **Settings → Labs → Agent feedback**:
+Optional tool for agents to report Npie bugs or missing capabilities. Configure in **Settings → Early access → Agent feedback**:
 
 - **Off** (default): Feedback tools and `t3 feedback` are disabled.
 - **When I ask**: Agents submit a report only when you ask, shown as an interactive approval card before anything leaves your machine.

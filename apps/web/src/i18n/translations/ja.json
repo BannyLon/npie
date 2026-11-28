@@ -8694,8 +8694,8 @@
   "fedb5397301d3392": "パネルに合わせる",
   "2fdc83ad8b55eb11": "レスポンシブ",
   "cf05007f2ba8ad42": "回転",
-  "862a3e2e99dfadb6": [
-    "デバイスパネルでシミュレーターとエミュレーターを開きます。Hub:",
+  "d66f56d8947ce52f": [
+    "Show iOS Simulators and Android emulators inside the Device panel, so agents can inspect and drive them beside a thread. The helper tools install on this machine the first time you turn it on. Hub:",
     " ",
     {
       "t": "DeviceToolVersions",
@@ -10255,6 +10255,7 @@
   "8d4a851d370639e4": "青とオレンジ",
   "b1d7c1ea891b7db5": "展開",
   "6dcf585837a9d861": "折りたたみ",
+  "a9e0d5e6f1c8208c": "These are defaults for new threads everywhere. Per-project overrides live under Settings → Projects.",
   "126a28a1ad4b2d57": "テキスト生成モデルを選ぶには環境に接続してください。",
   "5fe5a45199fa9c07": "利用できるテキスト生成プロバイダーはありません。",
   "99ceba64591c9257": "診断を表示",
@@ -11786,7 +11787,7 @@
   "1de0df2b8a4fb96e": "共有とアクセス",
   "4c70e3e7b3e6c493": "シークレット",
   "79b768229c9ef672": "メンテナンス",
-  "54b188d65247e42f": "試験的機能",
+  "23a102068e172266": "Early access",
   "af4b7734da1d5ce7": "音声",
   "4ec62c39ca3192bf": "ソース管理と Issue",
   "f2bf529f85e05494": "共有とアクセス",

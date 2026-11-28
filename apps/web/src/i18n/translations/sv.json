@@ -8745,8 +8745,8 @@
   "fedb5397301d3392": "Fyll panelen",
   "2fdc83ad8b55eb11": "Responsiv",
   "cf05007f2ba8ad42": "Rotera",
-  "862a3e2e99dfadb6": [
-    "Öppna simulatorer och emulatorer i enhetspanelen. Hub:",
+  "d66f56d8947ce52f": [
+    "Show iOS Simulators and Android emulators inside the Device panel, so agents can inspect and drive them beside a thread. The helper tools install on this machine the first time you turn it on. Hub:",
     " ",
     {
       "t": "DeviceToolVersions",
@@ -10311,6 +10311,7 @@
   "8d4a851d370639e4": "Blått och orange",
   "b1d7c1ea891b7db5": "Utfällda",
   "6dcf585837a9d861": "Ihopfällda",
+  "a9e0d5e6f1c8208c": "These are defaults for new threads everywhere. Per-project overrides live under Settings → Projects.",
   "126a28a1ad4b2d57": "Anslut en miljö för att välja dess modell för textgenerering.",
   "5fe5a45199fa9c07": "Inga leverantörer för textgenerering tillgängliga.",
   "99ceba64591c9257": "Visa diagnostik",
@@ -11844,7 +11845,7 @@
   "1de0df2b8a4fb96e": "Delning och åtkomst",
   "4c70e3e7b3e6c493": "Hemligheter",
   "79b768229c9ef672": "Underhåll",
-  "54b188d65247e42f": "Labs",
+  "23a102068e172266": "Early access",
   "af4b7734da1d5ce7": "Röst",
   "4ec62c39ca3192bf": "Versioner och ärenden",
   "f2bf529f85e05494": "Delning och åtkomst",

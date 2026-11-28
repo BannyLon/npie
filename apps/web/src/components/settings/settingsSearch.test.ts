@@ -94,20 +94,24 @@ describe("searchSettings", () => {
     }
   });
 
-  it("drops SnapShots from the nav and search where the desktop bridge is missing", () => {
+  it("keeps SnapShots out of the nav and files its rows under Chat", () => {
     const navPaths = (desktop: boolean) =>
       settingsNavGroups({ hasSecretProvidersEnvironment: true, desktop }).flatMap(
         (group) => group.paths,
       );
-    expect(navPaths(true)).toContain("/settings/snap-shot");
+    // Six desktop-only rows do not earn a nav slot on either client; they live on Chat.
+    expect(navPaths(true)).not.toContain("/settings/snap-shot");
     expect(navPaths(false)).not.toContain("/settings/snap-shot");
+
     // The search list is filtered by `settingsForThisPlatform`, which reads the real
-    // client; the item itself must carry the flag or the browser would still offer it.
+    // client; the items must carry the flag or a browser would still offer them.
     const snapShotItems: ReadonlyArray<SettingsSearchItem> = SETTINGS_SEARCH_ITEMS.filter(
-      (item) => item.to === "/settings/snap-shot",
+      (item) => item.id.startsWith("snap-shot-"),
     );
     expect(snapShotItems.length).toBeGreaterThan(0);
     expect(snapShotItems.every((item) => item.desktopOnly === true)).toBe(true);
+    expect(snapShotItems.every((item) => item.to === "/settings/chat")).toBe(true);
+    expect(snapShotItems.every((item) => item.targetId === "snap-shot")).toBe(true);
   });
 
   it("sends Diagnostics search to the diagnostics page, not the maintenance page", () => {

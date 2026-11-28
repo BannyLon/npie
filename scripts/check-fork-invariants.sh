@@ -59,7 +59,7 @@ fi
 echo "== Runtime downloads =="
 check "CLI release repository is Npie-owned" \
   packages/shared/src/cliRelease.ts \
-  'CLI_RELEASE_REPOSITORY = "NpieAI/npie"'
+  'CLI_RELEASE_REPOSITORY = "BannyLon/npie"'
 reject "CLI release repository not upstream" \
   packages/shared/src/cliRelease.ts \
   'CLI_RELEASE_REPOSITORY = "pingdotgg/t3code"'

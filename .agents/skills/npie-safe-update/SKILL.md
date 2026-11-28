@@ -23,7 +23,7 @@ description: 安全地把上游 pingdotgg/t3code 的新版本合并进本机 for
 ### 第 1 步：备份
 
 ```bash
-cd /Users/habhy/Sites/t3code
+cd "$(git rev-parse --show-toplevel)"
 STAMP=$(date +%Y%m%d-%H%M)
 git branch "backup/pre-update-$STAMP"
 git bundle create ".backup/pre-update-$STAMP.bundle" --all

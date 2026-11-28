@@ -7,7 +7,7 @@ import {
   type LocalizedPath,
   localizedHref,
 } from "../i18n/locales";
-import { absoluteUrl, STATIC_PAGES } from "../lib/seo";
+import { absoluteUrl, SITE_ORIGIN, STATIC_PAGES } from "../lib/seo";
 
 // Each localized URL lists every translation plus x-default, as Google's sitemap hreflang format asks.
 const alternateLinks = (path: LocalizedPath) =>
@@ -33,7 +33,12 @@ export const GET: APIRoute = () => {
         `  <url>\n    <loc>${absoluteUrl(localizedHref(entry.code, path))}</loc>\n    <priority>${page.priority}</priority>\n${alternates}\n  </url>`,
     );
   });
-  const body = `<?xml version="1.0" encoding="UTF-8"?>
+  // Sitemap <loc> values must be absolute. Without SITE_URL they stay relative, and the comment
+  // below tells whoever deploys this copy to set the origin before publishing the sitemap.
+  const originNote = SITE_ORIGIN
+    ? ""
+    : "\n<!-- SITE_URL was not set at build time, so these locations are site-relative. -->";
+  const body = `<?xml version="1.0" encoding="UTF-8"?>${originNote}
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" xmlns:xhtml="http://www.w3.org/1999/xhtml">
 ${urls.join("\n")}
 </urlset>

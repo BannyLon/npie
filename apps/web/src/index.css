@@ -2,6 +2,9 @@
 @layer theme, base, clerk, components, utilities;
 @import "tailwindcss";
 @import "./components/chat/npieComposerV9.css";
+@import "./components/chat/modelChip.css";
+@import "./components/usage/limitsV9.css";
+@import "./components/usage/usagePresentation.css";
 @import "./themes/apple.css";
 
 @custom-variant dark (&:is(.dark, .dark *));

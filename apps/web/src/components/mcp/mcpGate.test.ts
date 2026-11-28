@@ -45,6 +45,25 @@ const saved = {
 } satisfies Parameters<typeof resolveMcpGate>[0];
 
 describe("resolveMcpGate", () => {
+  it("opens directly when a self-hosted MCP URL is supplied", () => {
+    expect(
+      resolveMcpGate({
+        ...open,
+        signedIn: false,
+        linkState: null,
+        reachability: null,
+        directMcpUrl: "http://127.0.0.1:62248/mcp",
+      }),
+    ).toEqual({ kind: "open", mcpUrl: "http://127.0.0.1:62248/mcp" });
+    // A disconnected environment still blocks, even with a direct URL.
+    expect(
+      resolveMcpGate({ ...open, connected: false, directMcpUrl: "http://localhost/mcp" }),
+    ).toEqual({
+      kind: "disconnected",
+      relay: null,
+    });
+  });
+
   it("opens on a fresh reachable check, at the tunnel's MCP URL", () => {
     expect(resolveMcpGate(open)).toEqual({
       kind: "open",

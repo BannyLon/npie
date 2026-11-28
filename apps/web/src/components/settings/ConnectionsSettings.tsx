@@ -150,6 +150,7 @@ import {
   CloudLinkRow,
   CloudRemoteEnvironmentRows,
   SavedBackendListRow,
+  TransportSecurityRows,
 } from "./SavedEnvironmentRows";
 import { AddEnvironmentDialog } from "./AddEnvironmentDialog";
 import {
@@ -1193,6 +1194,11 @@ function ConnectionsSettingsContent({
       onRevokePairingLink={handleRevokeDesktopPairingLink}
       onRevokeClientSession={requestRevokeClientSession}
       canRevoke={canWriteAccess}
+      serverIdentityKey={
+        accessServerConfig?.transportSecurity?.e2eeMode === "off"
+          ? null
+          : (accessServerConfig?.transportSecurity?.identityPublicKey ?? null)
+      }
     />
   );
   const renderAuthorizedClients = () => (
@@ -1397,6 +1403,20 @@ function ConnectionsSettingsContent({
             ) : canManageLocalBackend ? (
               renderDisabledNetworkAccessRow()
             ) : null}
+            <TransportSecurityRows
+              environmentId={accessEnvironmentId}
+              transportSecurity={
+                accessServerConfig?.settings.remoteTransportPolicy === undefined
+                  ? null
+                  : {
+                      policy: accessServerConfig.settings.remoteTransportPolicy,
+                      e2eeMode: accessServerConfig.settings.e2eeMode,
+                      fingerprint:
+                        accessServerConfig.transportSecurity?.identityPublicKeyFingerprint ?? null,
+                      canManage: canWriteAccess,
+                    }
+              }
+            />
             {canReadRelay || canManageRelay ? (
               <CloudLinkRow
                 environmentId={accessEnvironmentId}

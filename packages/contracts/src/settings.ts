@@ -1173,6 +1173,19 @@ export type ResponseStreamingMode = typeof ResponseStreamingMode.Type;
 export const AgentFeedbackMode = Schema.Literals(["off", "on-request", "auto"]);
 export type AgentFeedbackMode = typeof AgentFeedbackMode.Type;
 
+/**
+ * Restricts remote access to loopback, Tailscale/WireGuard and SSH-forwarded
+ * transports, answering only those; tunnels, public proxies and plain LAN are refused.
+ */
+export const RemoteTransportPolicy = Schema.Literals(["any", "private-e2ee-only"]);
+export type RemoteTransportPolicy = typeof RemoteTransportPolicy.Type;
+const DEFAULT_REMOTE_TRANSPORT_POLICY: RemoteTransportPolicy = "any";
+
+/** Application-layer E2EE on the WebSocket RPC channel. */
+export const E2eeMode = Schema.Literals(["off", "prefer", "require"]);
+export type E2eeMode = typeof E2eeMode.Type;
+const DEFAULT_E2EE_MODE: E2eeMode = "off";
+
 const StorageRetentionDays = Schema.NullOr(
   Schema.Int.check(Schema.isBetween({ minimum: 1, maximum: 3650 })),
 );
@@ -1443,6 +1456,12 @@ export const ServerSettings = Schema.Struct({
   requireConnectDeviceApproval: Schema.Boolean.pipe(
     Schema.withDecodingDefault(Effect.succeed(false)),
   ),
+  /** Restricts remote access to loopback, Tailscale, and SSH transports. */
+  remoteTransportPolicy: RemoteTransportPolicy.pipe(
+    Schema.withDecodingDefault(Effect.succeed(DEFAULT_REMOTE_TRANSPORT_POLICY)),
+  ),
+  /** Application-layer E2EE for remote WebSocket clients. */
+  e2eeMode: E2eeMode.pipe(Schema.withDecodingDefault(Effect.succeed(DEFAULT_E2EE_MODE))),
 
   enableAgentBrowserAccess: Schema.Boolean.pipe(Schema.withDecodingDefault(Effect.succeed(true))),
   /** Lets clients reach this machine's loopback ports over `/api/preview/tunnel`. */
@@ -1919,6 +1938,8 @@ export const ServerSettingsPatch = Schema.Struct({
   continueThreadsAfterServerUpdate: Schema.optionalKey(Schema.Boolean),
   keepAwakeWhileAgentsWork: Schema.optionalKey(Schema.Boolean),
   requireConnectDeviceApproval: Schema.optionalKey(Schema.Boolean),
+  remoteTransportPolicy: Schema.optionalKey(RemoteTransportPolicy),
+  e2eeMode: Schema.optionalKey(E2eeMode),
   enableAgentBrowserAccess: Schema.optionalKey(Schema.Boolean),
   enablePreviewTunnel: Schema.optionalKey(Schema.Boolean),
   cloudSpeechCredentials: Schema.optionalKey(
@@ -2089,6 +2110,8 @@ export function requiredScopesForServerSettingsPatch(
     if (key === "requireConnectDeviceApproval" || key === "enablePreviewTunnel") {
       changesAccess = true;
     } else if (
+      key === "remoteTransportPolicy" ||
+      key === "e2eeMode" ||
       key === "providers" ||
       key === "providerInstances" ||
       key === "usageLimitSources" ||

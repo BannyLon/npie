@@ -53,9 +53,20 @@ export function resolveMcpGate(
         };
     /** A check run for this gate: its answer, "checking" until it has one, or null if it failed. */
     readonly reachability: EnvironmentConnectReachability | "checking" | null;
+    /**
+     * Direct HTTP(S) `/mcp` URL for local, LAN or WireGuard setups that have no
+     * Npie Connect cloud configuration. When present it bypasses the tunnel gate.
+     */
+    readonly directMcpUrl?: string | null;
   },
   resolve: MessageResolver = m,
 ): McpGate {
+  if (input.directMcpUrl) {
+    if (!input.connected) return { kind: "disconnected", relay: null };
+    if (input.approvalCodes === undefined) return { kind: "checking" };
+    if (!input.approvalCodes) return { kind: "update" };
+    return { kind: "open", mcpUrl: input.directMcpUrl };
+  }
   if (input.signedIn === undefined) return { kind: "checking" };
   if (!input.signedIn) return { kind: "sign-in" };
   const { relay } = input;

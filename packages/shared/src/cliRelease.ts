@@ -3,7 +3,11 @@ import * as Schema from "effect/Schema";
 
 import { compareSemverVersions } from "./semver.ts";
 
-const CLI_RELEASE_REPOSITORY = "pingdotgg/t3code";
+// Npie owns its release namespace. Never point runtime downloads at the upstream
+// project: an upstream archive would reinstall its telemetry on top of this fork.
+// With no Npie release published, downloads fail closed (see cli/update.ts's
+// releaseSourceConfigured guard) instead of falling back to upstream.
+const CLI_RELEASE_REPOSITORY = "NpieAI/npie";
 export const CLI_RELEASES_PAGE_URL = `https://github.com/${CLI_RELEASE_REPOSITORY}/releases`;
 export const CLI_RELEASE_CHECKSUMS_FILE = "SHA256SUMS";
 export const CLI_RELEASE_BASE_URL_ENV = "T3CODE_RELEASE_BASE_URL";

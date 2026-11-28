@@ -302,6 +302,13 @@ import {
   SOCKET_FRAME_PARTS_QUERY_PARAM,
   splitLargeSocketFrames,
 } from "@t3tools/shared/socketFrameParts";
+import {
+  E2EE_REQUIRED_CODE,
+  SOCKET_E2EE_QUERY_PARAM,
+  wrapServerSocketWithE2ee,
+} from "@t3tools/shared/socketE2ee";
+import * as ServerE2eeIdentity from "./auth/ServerE2eeIdentity.ts";
+import { classifyRequestTransport, transportAllowedByPolicy } from "./auth/transportSecurity.ts";
 import { isTelemetryIdHash } from "@t3tools/shared/telemetryId";
 import {
   sameUsageLimitCommandCoverage,
@@ -1889,6 +1896,25 @@ export const layerWsRpc = (
       }) {
         const keybindingsConfig = yield* keybindings.loadConfigState;
         const currentProviders = yield* providerRegistry.getProviders;
+        // Advertise the host's E2EE identity so pinning clients can verify it.
+        const e2eeSourceSettings = yield* serverSettings.getSettings.pipe(Effect.orDie);
+        const e2eeIdentityForConfig = yield* Effect.serviceOption(
+          ServerE2eeIdentity.ServerE2eeIdentity,
+        );
+        const e2eeDescriptor =
+          e2eeIdentityForConfig._tag === "Some"
+            ? yield* e2eeIdentityForConfig.value.getDescriptor.pipe(Effect.option)
+            : Option.none();
+        const transportSecurity = {
+          remoteTransportPolicy: e2eeSourceSettings.remoteTransportPolicy,
+          e2eeMode: e2eeSourceSettings.e2eeMode,
+          ...(e2eeDescriptor._tag === "Some"
+            ? {
+                identityPublicKey: e2eeDescriptor.value.publicKeyBase64Url,
+                identityPublicKeyFingerprint: e2eeDescriptor.value.fingerprint,
+              }
+            : {}),
+        };
         const commandProviders = options.usageLimitsCommand
           ? withUsageLimitsCommands(currentProviders, yield* usageLimitSources.current)
           : currentProviders;
@@ -1986,6 +2012,7 @@ export const layerWsRpc = (
           }),
           newProjectsRoot: managedFolders.namedProjectsRoot,
           ...(lastEventLoopStall === undefined ? {} : { lastEventLoopStall }),
+          transportSecurity,
           serverTime: DateTime.formatIso(yield* DateTime.now),
         };
       });
@@ -3860,6 +3887,46 @@ export const layer = Layer.unwrap(
         const serverAuth = yield* EnvironmentAuth.EnvironmentAuth;
         const sessions = yield* SessionStore.SessionStore;
         const analytics = yield* AnalyticsService.AnalyticsService;
+        // Transport policy runs before authentication: it describes how the peer
+        // reached the server, not who it claims to be.
+        const settingsService = yield* ServerSettings.ServerSettingsService;
+        const currentSettings = yield* settingsService.getSettings.pipe(Effect.orDie);
+        const transport = classifyRequestTransport(request);
+        if (!transportAllowedByPolicy(transport, currentSettings.remoteTransportPolicy)) {
+          return HttpServerResponse.jsonUnsafe(
+            {
+              code: "REMOTE_TRANSPORT_NOT_ALLOWED",
+              message:
+                "This host only accepts remote connections over private end-to-end-encrypted transports (Tailscale or SSH). Connect over one of those, or change the policy on the host.",
+              transport,
+            },
+            { status: 403 },
+          );
+        }
+        const e2eeRequested = url.value.searchParams.get(SOCKET_E2EE_QUERY_PARAM) === "1";
+        const e2eeIdentity = yield* Effect.serviceOption(ServerE2eeIdentity.ServerE2eeIdentity);
+        // A client asking for E2EE the server cannot offer must fail loudly:
+        // silently continuing in plaintext would defeat its pinned key.
+        if (e2eeRequested && (currentSettings.e2eeMode === "off" || Option.isNone(e2eeIdentity))) {
+          return HttpServerResponse.jsonUnsafe(
+            {
+              code: "E2EE_NOT_SUPPORTED",
+              message:
+                "This host does not offer end-to-end encryption. Re-pair the environment from its host if you trust this change.",
+            },
+            { status: 403 },
+          );
+        }
+        if (!e2eeRequested && currentSettings.e2eeMode === "require" && transport !== "loopback") {
+          return HttpServerResponse.jsonUnsafe(
+            {
+              code: E2EE_REQUIRED_CODE,
+              message:
+                "This host requires end-to-end encryption for remote connections. Update Npie on this device to a release with E2EE support.",
+            },
+            { status: 403 },
+          );
+        }
         const session = yield* serverAuth.authenticateWebSocketUpgrade(request, "rpc").pipe(
           Effect.catchIf(EnvironmentAuth.isServerAuthCredentialError, (error) =>
             failEnvironmentAuthInvalid(
@@ -3965,16 +4032,32 @@ export const layer = Layer.unwrap(
           ),
         );
         const splitFrames = url.value.searchParams.has(SOCKET_FRAME_PARTS_QUERY_PARAM);
+        const e2eeActive =
+          e2eeRequested && currentSettings.e2eeMode !== "off" && Option.isSome(e2eeIdentity);
+        const serverEnvironment = yield* ServerEnvironment.ServerEnvironment;
+        const e2eeEnvironmentId = yield* serverEnvironment.getEnvironmentId;
+        // The RPC server upgrades the request itself, so socket wrapping goes
+        // through the request it reads. The frame splitter sits outside E2EE:
+        // it only splits string frames, which E2EE turns into binary records.
+        const encryptedUpgrade = e2eeActive
+          ? Effect.flatMap(request.upgrade, (socket) =>
+              Effect.flatMap(Option.getOrThrow(e2eeIdentity).getKeypair, (keypair) =>
+                wrapServerSocketWithE2ee(socket, {
+                  environmentId: e2eeEnvironmentId,
+                  identitySeed: keypair.seed,
+                }),
+              ),
+            )
+          : request.upgrade;
+        const upgradeEffect = splitFrames
+          ? Effect.map(encryptedUpgrade, splitLargeSocketFrames)
+          : encryptedUpgrade;
         const framedRpcWebSocketHttpEffect = rpcWebSocketHttpEffect.pipe(
           Effect.provideService(
             HttpServerRequest.HttpServerRequest,
-            // The RPC server upgrades the request itself, so its socket is
-            // wrapped through the request it reads.
             Object.create(request, {
               upgrade: {
-                value: Effect.map(request.upgrade, (socket) =>
-                  withSocketHeartbeat(splitFrames ? splitLargeSocketFrames(socket) : socket),
-                ),
+                value: Effect.map(upgradeEffect, (socket) => withSocketHeartbeat(socket)),
               },
             }),
           ),

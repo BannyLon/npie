@@ -1,4 +1,8 @@
-import { readHostedPairingRequest } from "@t3tools/shared/remote";
+import {
+  getPairingServerKeyFromUrl,
+  readHostedPairingRequest,
+  setPairingServerKeyOnUrl,
+} from "@t3tools/shared/remote";
 import * as Schema from "effect/Schema";
 import { msg } from "gt-react-native";
 
@@ -30,7 +34,11 @@ export class PairingQrPayloadEmptyError extends Schema.TaggedError<PairingQrPayl
   }
 }
 
-export function buildPairingUrl(host: string, code: string): string {
+export function buildPairingUrl(
+  host: string,
+  code: string,
+  serverIdentityKey?: string | null,
+): string {
   const h = host.trim();
   const c = code.trim();
   if (!h) return "";
@@ -41,9 +49,24 @@ export function buildPairingUrl(host: string, code: string): string {
     // The code goes to the address shown, so a query cannot name another destination.
     url.search = "";
     url.hash = new URLSearchParams([["token", c]]).toString();
-    return url.toString();
+    return (serverIdentityKey ? setPairingServerKeyOnUrl(url, serverIdentityKey) : url).toString();
   } catch {
-    return `${h}#token=${c}`;
+    const base = `${h}#token=${c}`;
+    if (!serverIdentityKey) return base;
+    try {
+      return setPairingServerKeyOnUrl(new URL(base), serverIdentityKey).toString();
+    } catch {
+      return base;
+    }
+  }
+}
+
+/** The E2EE identity key pinned by a scanned/pasted pairing link, if any. */
+export function pairingServerKey(url: string): string | null {
+  try {
+    return getPairingServerKeyFromUrl(new URL(url));
+  } catch {
+    return null;
   }
 }
 

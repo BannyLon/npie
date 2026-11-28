@@ -72,9 +72,16 @@ jobs:
         run: |
           set -euo pipefail
           tag="${{ github.event.inputs.tag || github.ref_name }}"
+          # Prefer hand-written notes for this tag; fall back to generated ones.
+          notes=".github/release-notes/${tag}.md"
+          if [ -f "$notes" ]; then
+            notes_args=(--notes-file "$notes")
+          else
+            notes_args=(--generate-notes)
+          fi
           gh release create "$tag" \
             --repo "$GITHUB_REPOSITORY" \
             --verify-tag \
-            --generate-notes \
+            "${notes_args[@]}" \
             --title "$tag" \
             npie-*-source.tar.gz npie-*-source.zip SHA256SUMS.txt

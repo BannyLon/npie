@@ -75,7 +75,7 @@ Codex、Claude Code、Cursor、Grok Build、fx、OpenCode、Google Antigravity�
 npx @npie/cli@latest
 ```
 
-首次运行会拉取源码、安装依赖并构建服务端，需要几分钟；之后直接复用。源码放在 `~/.npie/source/<version>`，可用 `NPIE_HOME` 改位置。
+首次运行会拉取源码、安装依赖并构建服务端，需要几分钟；之后直接复用。源码放在 `~/.npie-cli/source/<version>`，可用 `NPIE_HOME` 改位置。
 
 启动后打开终端给出的地址，按引导完成配对。
 

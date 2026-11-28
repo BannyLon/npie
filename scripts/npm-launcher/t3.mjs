@@ -2,7 +2,7 @@
 // Npie CLI bootstrap.
 //
 // Npie ships source only. This launcher keeps a checkout in NPIE_HOME (default
-// ~/.npie/source), fetches the requested version, installs dependencies once, builds the
+// ~/.npie-cli/source), fetches the requested version, installs dependencies once, builds the
 // server, and then runs it. The bin is still called `t3` because every doc, service unit
 // and keybinding in the product uses that name.
 //
@@ -26,7 +26,9 @@ const REQUIRED_NODE_MAJOR = 24;
 
 function npiHome() {
   const raw = (process.env.NPIE_HOME || "").trim();
-  if (raw === "") return path.join(os.homedir(), ".npie");
+  // Not `~/.npie`: that directory predates this project on some machines and holds
+  // unrelated data. Keep the bootstrap in its own tree, matching T3CODE_HOME's shape.
+  if (raw === "") return path.join(os.homedir(), ".npie-cli");
   if (raw === "~") return os.homedir();
   if (raw.startsWith("~/") || raw.startsWith("~\\")) return path.join(os.homedir(), raw.slice(2));
   return path.resolve(raw);
@@ -88,6 +90,8 @@ async function bootstrap(sourceDir) {
     );
   }
 
+  // mkdtemp needs its parent to exist; on a first run ~/.npie/source does not.
+  fs.mkdirSync(path.dirname(sourceDir), { recursive: true });
   const staging = fs.mkdtempSync(`${sourceDir}.staging-`);
   process.stderr.write(`npie: fetching Npie v${version}…\n`);
   const tarball = path.join(staging, "source.tar.gz");

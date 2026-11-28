@@ -40,9 +40,13 @@ check "productName is 嗯哌" apps/desktop/package.json '"productName": "嗯哌 
 check "launcher brand is Npie/嗯哌" apps/desktop/scripts/electron-launcher.mjs 'appBaseName = .*"嗯哌" : "Npie"'
 
 echo "== README =="
-check "README has Chinese name" README.md '## 嗯哌'
-check "README has English name" README.md '## Npie'
-reject "README has no official download links" README.md 't3\.codes'
+# Chinese and English are separate files; each must carry its own brand name.
+check "README (zh) has Chinese name" README.md '<h1 align="center">嗯哌 · Npie</h1>'
+check "README (en) has English name" README.en.md '<h1 align="center">Npie</h1>'
+for readme in README.md README.en.md; do
+  reject "$readme has no official download links" "$readme" 't3\.codes'
+  reject "$readme has no upstream branding" "$readme" 'T3 Code is an open-source'
+done
 
 echo "== i18n =="
 # User-visible T3 brand names must not return in translation catalogs.

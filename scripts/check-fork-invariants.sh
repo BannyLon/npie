@@ -1,38 +1,90 @@
 #!/usr/bin/env bash
 # Guards the invariants that keep this fork independent from upstream.
-# Run after every upstream merge (the npie-safe-update skill should call this).
-set -euo pipefail
+# Run after every upstream merge; the npie-safe-update skill calls this.
+set -uo pipefail
 
 ROOT="$(cd "$(dirname "$0")/.." && pwd)"
 FAILED=0
 
+pass() { echo "OK   $1"; }
+fail() { echo "FAIL $1 -- $2"; FAILED=1; }
+
+# A pattern MUST be present in a file.
 check() {
   local label="$1" file="$2" pattern="$3"
-  if grep -qE "$pattern" "$ROOT/$file"; then
-    echo "OK   $label"
+  if [ -f "$ROOT/$file" ] && grep -qE "$pattern" "$ROOT/$file"; then
+    pass "$label"
   else
-    echo "FAIL $label -- expected pattern not found in $file"
-    FAILED=1
+    fail "$label" "expected pattern not found in $file"
   fi
 }
 
-# Runtime downloads must never point back at the upstream project.
+# A pattern must NOT be present.
+reject() {
+  local label="$1" file="$2" pattern="$3"
+  if [ ! -f "$ROOT/$file" ]; then
+    fail "$label" "file missing: $file"
+  elif grep -qE "$pattern" "$ROOT/$file"; then
+    fail "$label" "forbidden pattern found in $file"
+  else
+    pass "$label"
+  fi
+}
+
+echo "== Brand constants =="
+check "web brand EN is Npie" apps/web/src/branding.ts 'APP_BASE_NAME_EN = "Npie"'
+check "web brand ZH is 嗯哌" apps/web/src/branding.ts 'APP_BASE_NAME_ZH = "嗯哌"'
+check "desktop brand EN is Npie" apps/desktop/src/app/DesktopAppIdentity.ts 'APP_BASE_NAME_EN = "Npie"'
+check "desktop brand ZH is 嗯哌" apps/desktop/src/app/DesktopAppIdentity.ts 'APP_BASE_NAME_ZH = "嗯哌"'
+check "productName is 嗯哌" apps/desktop/package.json '"productName": "嗯哌 \(Beta\)"'
+check "launcher brand is Npie/嗯哌" apps/desktop/scripts/electron-launcher.mjs 'appBaseName = .*"嗯哌" : "Npie"'
+
+echo "== README =="
+check "README has Chinese name" README.md '## 嗯哌'
+check "README has English name" README.md '## Npie'
+reject "README has no official download links" README.md 't3\.codes'
+
+echo "== i18n =="
+# User-visible T3 brand names must not return in translation catalogs.
+T3_HITS=$(grep -rlE 'T3 (Code|Connect|Chat|嗯哌|Npie)' \
+  "$ROOT/apps/web/src/i18n/translations" \
+  "$ROOT/apps/desktop/src/i18n/translations" \
+  "$ROOT/apps/mobile/src/i18n/translations" 2>/dev/null | wc -l | tr -d ' ')
+if [ "$T3_HITS" = "0" ]; then
+  pass "no T3 brand names in i18n catalogs"
+else
+  fail "no T3 brand names in i18n catalogs" "$T3_HITS files still contain brand names"
+fi
+
+echo "== Runtime downloads =="
 check "CLI release repository is Npie-owned" \
   packages/shared/src/cliRelease.ts \
   'CLI_RELEASE_REPOSITORY = "NpieAI/npie"'
+reject "CLI release repository not upstream" \
+  packages/shared/src/cliRelease.ts \
+  'CLI_RELEASE_REPOSITORY = "pingdotgg/t3code"'
 
-if grep -q 'CLI_RELEASE_REPOSITORY = "pingdotgg/t3code"' "$ROOT/packages/shared/src/cliRelease.ts"; then
-  echo "FAIL CLI release repository points at upstream"
-  FAILED=1
-fi
-
-# Analytics ingest must stay blank by default (self-hosted builds are silent).
+echo "== Telemetry =="
 check "Telemetry ingest key defaults to empty" \
   apps/server/src/telemetry/AnalyticsService.ts \
   'T3CODE_TELEMETRY_KEY.*withDefault\(""\)'
+reject "No PostHog dependency" package.json 'posthog'
+reject "No Sentry dependency" package.json '@sentry'
+
+echo "== Icons =="
+# Our Npie icons must exist (not the old vector placeholders).
+for icon in assets/prod/black-macos-1024.png assets/dev/blueprint-macos-1024.png assets/nightly/nightly-macos-1024.png; do
+  if [ -f "$ROOT/$icon" ]; then
+    pass "icon exists: $icon"
+  else
+    fail "icon exists: $icon" "file missing"
+  fi
+done
 
 if [ "$FAILED" -ne 0 ]; then
-  echo "Fork invariants violated -- fix before continuing."
+  echo ""
+  echo "Npie invariants violated -- fix before continuing."
   exit 1
 fi
-echo "All fork invariants hold."
+echo ""
+echo "All Npie invariants hold."

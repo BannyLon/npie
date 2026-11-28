@@ -103,7 +103,9 @@ describe("searchSettings", () => {
     expect(navPaths(false)).not.toContain("/settings/snap-shot");
     // The search list is filtered by `settingsForThisPlatform`, which reads the real
     // client; the item itself must carry the flag or the browser would still offer it.
-    const snapShotItems = SETTINGS_SEARCH_ITEMS.filter((item) => item.to === "/settings/snap-shot");
+    const snapShotItems: ReadonlyArray<SettingsSearchItem> = SETTINGS_SEARCH_ITEMS.filter(
+      (item) => item.to === "/settings/snap-shot",
+    );
     expect(snapShotItems.length).toBeGreaterThan(0);
     expect(snapShotItems.every((item) => item.desktopOnly === true)).toBe(true);
   });

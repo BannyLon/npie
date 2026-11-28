@@ -31,7 +31,6 @@ import * as Path from "effect/Path";
 import * as Schema from "effect/Schema";
 import * as Semaphore from "effect/Semaphore";
 import * as SqlClient from "effect/sql/SqlClient";
-import { HttpClient, HttpClientResponse } from "effect/http";
 
 import { writeFileStringAtomically } from "@t3tools/shared/atomicWrite";
 import { formatMalformedUsageWarning } from "@t3tools/shared/usageFormat";
@@ -87,13 +86,9 @@ import {
   type ScanCache,
 } from "./usageScanCache.ts";
 
-const LITELLM_RATES_URL =
-  "https://raw.githubusercontent.com/BerriAI/litellm/main/model_prices_and_context_window.json";
-const LITELLM_RATES_API_URL =
-  "https://api.github.com/repos/BerriAI/litellm/contents/model_prices_and_context_window.json?ref=main";
-
-const RATES_TTL_MS = 24 * 60 * 60 * 1000;
-
+// Npie does not fetch model prices from third-party hosts. Rates are read only
+// from the local cache file (usage-model-rates.json); if absent, costs stay
+// unpriced rather than leaking this machine's IP and usage times to GitHub.
 const RATES_REFRESH_FLOOR_MS = 60 * 1000;
 
 // mtime slack includes writes just before local midnight on the window's first day.
@@ -174,7 +169,6 @@ const RatesCacheFile = Schema.Struct({
   document: Schema.Unknown,
 });
 const decodeRatesCache = Schema.decodeUnknownEffect(Schema.fromJsonString(RatesCacheFile));
-const encodeRatesCache = Schema.encodeEffect(Schema.fromJsonString(RatesCacheFile));
 
 const PersistedSummaryCacheFile = Schema.Struct({
   version: Schema.Literal(1),
@@ -361,7 +355,6 @@ export const make = Effect.gen(function* () {
   const path = yield* Path.Path;
   const config = yield* ServerConfig.ServerConfig;
   const settingsService = yield* ServerSettings.ServerSettingsService;
-  const httpClient = yield* HttpClient.HttpClient;
   const hostEnvironment = yield* HostProcess.Environment;
   const hostPlatform = yield* HostProcess.Platform;
   const hostScope = hostEnvironment[DESKTOP_HOST_SCOPE_ENV]?.trim();
@@ -561,9 +554,7 @@ export const make = Effect.gen(function* () {
   let persistedRatesVersion = 0;
   let ratesFileUpdatedSinceBoot = false;
   let ratesFetchedAtMs: number | null = null;
-  let ratesLastFailedAtMs: number | null = null;
   let ratesStatus: UsagePricing["status"] = "unavailable";
-  let backgroundRatesRefreshRunning = false;
   const ratesLock = yield* Semaphore.make(1);
 
   const pricing = (overrides?: RateTable, extraModels?: ReadonlySet<string>): UsagePricing => {
@@ -594,7 +585,7 @@ export const make = Effect.gen(function* () {
     }
     return {
       status: ratesStatus,
-      source: LITELLM_RATES_URL,
+      source: "local-cache:usage-model-rates.json",
       fetchedAt:
         ratesFetchedAtMs === null
           ? null
@@ -603,18 +594,6 @@ export const make = Effect.gen(function* () {
       ...(Object.keys(modelUnitPrices).length > 0 ? { modelUnitPrices } : {}),
     };
   };
-
-  const fetchRates = (url: string, accept = "application/json") =>
-    httpClient.get(url, { headers: { accept } }).pipe(
-      Effect.flatMap(HttpClientResponse.filterStatusOk),
-      Effect.flatMap((response) => response.json),
-      Effect.map((document) => {
-        const parsed = parseRateTable(document);
-        return parsed.size > 0 ? { document, parsed } : null;
-      }),
-      Effect.timeout(10_000),
-      Effect.catchCause(() => Effect.succeed(null)),
-    );
 
   // Outside ratesLock, which a slow fetch holds: a provisional answer prices with these.
   const loadSavedRates = yield* Effect.cached(
@@ -633,100 +612,19 @@ export const make = Effect.gen(function* () {
     ),
   );
 
-  const fetchAndSaveRates = Effect.fn("UsageService.fetchAndSaveRates")(function* () {
-    const now = yield* Clock.currentTimeMillis;
-    let fetched = yield* fetchRates(LITELLM_RATES_URL);
-    if (fetched === null) {
-      fetched = yield* fetchRates(LITELLM_RATES_API_URL, "application/vnd.github.raw+json");
-    }
-    if (fetched === null) {
-      ratesLastFailedAtMs = yield* Clock.currentTimeMillis;
-      if (rates.size > 0) ratesStatus = "cached";
-      return;
-    }
-
-    rates = fetched.parsed;
-    ratesVersion += 1;
-    ratesFileUpdatedSinceBoot = true;
-    ratesFetchedAtMs = now;
-    ratesLastFailedAtMs = null;
-    ratesStatus = "fresh";
-
-    const savedRatesVersion = ratesVersion;
-    yield* encodeRatesCache({ fetchedAtMs: now, document: fetched.document }).pipe(
-      Effect.flatMap((contents) => writeCacheFile(ratesCachePath, contents)),
-      Effect.tap(() =>
-        Effect.sync(() => {
-          persistedRatesVersion = savedRatesVersion;
-        }),
-      ),
-      Effect.ignoreCause,
-    );
-  });
-
-  const ensureRates = Effect.fn("UsageService.ensureRates")(function* (force: boolean) {
+  // Local-only: read whatever is in usage-model-rates.json and never contact a
+  // third-party price host. `force` is accepted for call-site compatibility but
+  // has no network effect.
+  const loadRates = Effect.fn("UsageService.loadRates")(function* (_force: boolean) {
     yield* loadSavedRates;
-    const now = yield* Clock.currentTimeMillis;
-    const maxAgeMs = force ? RATES_REFRESH_FLOOR_MS : RATES_TTL_MS;
-    if (ratesFetchedAtMs !== null && now - ratesFetchedAtMs < maxAgeMs) return;
-    if (ratesLastFailedAtMs !== null && now - ratesLastFailedAtMs < RATES_REFRESH_FLOOR_MS) return;
-
-    // When cached rates are already available, refresh stale tables in the background so a slow
-    // GitHub fetch never stalls Usage tab loads; forced refreshes and cold starts still await.
-    if (!force && rates.size > 0) {
-      ratesStatus = "cached";
-      yield* Effect.uninterruptible(
-        Effect.suspend(() => {
-          if (backgroundRatesRefreshRunning) return Effect.void;
-          backgroundRatesRefreshRunning = true;
-          return ratesLock
-            .withPermit(
-              Effect.gen(function* () {
-                const insideNow = yield* Clock.currentTimeMillis;
-                if (ratesFetchedAtMs !== null && insideNow - ratesFetchedAtMs < RATES_TTL_MS) {
-                  return;
-                }
-                if (
-                  ratesLastFailedAtMs !== null &&
-                  insideNow - ratesLastFailedAtMs < RATES_REFRESH_FLOOR_MS
-                ) {
-                  return;
-                }
-                yield* fetchAndSaveRates();
-              }),
-            )
-            .pipe(
-              Effect.ensuring(
-                Effect.sync(() => {
-                  backgroundRatesRefreshRunning = false;
-                }),
-              ),
-              Effect.forkDetach,
-              Effect.asVoid,
-            );
-        }),
-      );
-      return;
-    }
-
-    yield* ratesLock.withPermit(
-      Effect.gen(function* () {
-        const insideNow = yield* Clock.currentTimeMillis;
-        if (ratesFetchedAtMs !== null && insideNow - ratesFetchedAtMs < maxAgeMs) return;
-        if (
-          ratesLastFailedAtMs !== null &&
-          insideNow - ratesLastFailedAtMs < RATES_REFRESH_FLOOR_MS
-        ) {
-          return;
-        }
-        yield* fetchAndSaveRates();
-      }),
-    );
+    if (rates.size > 0 && ratesStatus === "cached") return;
+    if (rates.size === 0) ratesStatus = "unavailable";
   });
 
-  // Rates are kept for RATES_TTL_MS, so a model released after the table was fetched would stay unpriced
-  // that long. A scan that meets a model the table does not list refetches early: once per model against
-  // a fresh table, with loadRates keeping RATES_REFRESH_FLOOR_MS between attempts.
+  const ensureRates = (force: boolean) => ratesLock.withPermit(loadRates(force));
+
+  // A scan that meets a model the local table does not list can retry a cache
+  // reload once per model; with no third-party fetch this only re-reads the file.
   const checkedUnlistedModels = new Set<string>();
   const refreshForUnlistedModels = Effect.fn("UsageService.refreshForUnlistedModels")(function* (
     models: ReadonlySet<string>,

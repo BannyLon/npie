@@ -154,7 +154,11 @@ const makeBearerBroker = Effect.fn("clientRuntime.connection.broker.makeBearer")
         expectedEnvironmentId: target.environmentId,
         directEndpoint: { httpBaseUrl: profile.httpBaseUrl, wsBaseUrl: profile.wsBaseUrl },
       });
-      return { ...authorized, target } satisfies PreparedConnection;
+      return {
+        ...authorized,
+        target,
+        ...(profile.serverIdentityKey ? { e2eeServerIdentityKey: profile.serverIdentityKey } : {}),
+      } satisfies PreparedConnection;
     }
     const credential = yield* credentials.get(credentialConnectionId(target.connectionId)).pipe(
       Effect.flatMap(
@@ -182,6 +186,7 @@ const makeBearerBroker = Effect.fn("clientRuntime.connection.broker.makeBearer")
     return {
       ...authorized,
       target,
+      ...(profile.serverIdentityKey ? { e2eeServerIdentityKey: profile.serverIdentityKey } : {}),
     } satisfies PreparedConnection;
   });
 });

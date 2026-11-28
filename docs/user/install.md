@@ -1,52 +1,64 @@
-# Install T3 Code
+# Install Npie
 
-T3 Code runs coding agents on your computer (or server) and lets you control them from the desktop app, web app, or mobile app. Install T3 Code on the machine where your agents will run first.
+Npie runs coding agents on your computer (or server) and lets you control them from the desktop app, web app, or mobile app. Install Npie on the machine where your agents will run first.
 
 ## Requirements
 
-You need at least one installed, authenticated coding agent (provider) before starting a thread. You can launch T3 Code first and set up providers from the [Welcome page](./welcome-page.md) or **Settings → Providers**.
+You need at least one installed, authenticated coding agent (provider) before starting a thread. You can launch Npie first and set up providers from the [Welcome page](./welcome-page.md) or **Settings → Providers**.
 
 ## Command line
 
-Install the `t3` command to `~/.local/bin`:
+This fork does not publish prebuilt binaries; the supported install is the npm bootstrap, which
+fetches the release source, builds it once, and runs it:
 
 ```bash
-# macOS / Linux
-curl -fsSL https://t3.codes/install.sh | sh
+npx @npie/cli@latest
 ```
 
-```powershell
-# Windows (PowerShell)
-irm https://t3.codes/install.ps1 | iex
+To get a `npie` command on your PATH, install it globally:
+
+```bash
+npm i -g @npie/cli
 ```
 
-Set `T3CODE_CHANNEL=nightly` for nightly builds or `T3CODE_VERSION=<ver>` to pin a version. To try once without installing, run `npx t3@latest` (requires Node.js; always runs the latest stable release).
+### Build from a source checkout
 
-| Task                          | Command                                                                 |
-| ----------------------------- | ----------------------------------------------------------------------- |
-| Start server and open web app | `t3` (or `t3 ./my-project`)                                             |
-| Start server without browser  | `t3 serve`                                                              |
-| Set up remote access          | `t3 up` ([Remote access](./remote-access.md))                           |
-| Run in the background         | `t3 service install` ([Background service](./background-service.md))    |
-| Update                        | `t3 update`                                                             |
-| Reclaim database space        | `t3 doctor` ([Details](./background-service.md#reclaim-database-space)) |
-| Uninstall                     | `t3 uninstall`                                                          |
+```bash
+git clone https://github.com/BannyLon/npie
+cd npie
+vp i
+vp run build:desktop
+```
 
-If `t3` reports a server is already running, connect with `t3 pair` or pass a separate `--base-dir`. Run `t3 --help` for all commands.
+Then run the server with `node apps/server/dist/bin.mjs`, or start everything in development mode
+with `vp run dev`. `scripts/install.sh` and `scripts/install.ps1` only point at the source installers
+today, because no prebuilt archive is published.
+
+| Task                          | Command                                                                   |
+| ----------------------------- | ------------------------------------------------------------------------- |
+| Start server and open web app | `npie` (or `npie ./my-project`)                                           |
+| Start server without browser  | `npie serve`                                                              |
+| Set up remote access          | `npie up` ([Remote access](./remote-access.md))                           |
+| Run in the background         | `npie service install` ([Background service](./background-service.md))    |
+| Update                        | `npie update`                                                             |
+| Reclaim database space        | `npie doctor` ([Details](./background-service.md#reclaim-database-space)) |
+| Uninstall                     | `npie uninstall`                                                          |
+
+If `npie` reports a server is already running, connect with `npie pair` or pass a separate `--base-dir`. Run `npie --help` for all commands.
 
 ### Intel Macs
 
 There is no standalone `t3` binary for Intel Macs—use the desktop app, or build a server from source with `vp` ([development runbook](https://github.com/pingdotgg/t3code/blob/main/docs/operations/00_development.md#first-checkout)):
 
 ```bash
-git clone https://github.com/pingdotgg/t3code
+git clone <你的仓库地址>
 cd t3code && vp i && vp run build:desktop
 node apps/server/dist/bin.mjs
 ```
 
 ## Desktop app
 
-Download from [GitHub Releases](https://github.com/pingdotgg/t3code/releases) or install via a package manager:
+Download from [GitHub Releases](<你的发布页>) or install via a package manager:
 
 | Platform                | Command                                                          |
 | ----------------------- | ---------------------------------------------------------------- |
@@ -67,13 +79,13 @@ The desktop app bundles `t3` and sets it up on first launch (manage anytime unde
 
 ### Windows Subsystem for Linux
 
-Select a WSL distro in **Settings → Sharing & access** to run agents and projects inside WSL (install provider CLIs inside that distro). T3 Code manages its own server runtime inside WSL automatically.
+Select a WSL distro in **Settings → Sharing & access** to run agents and projects inside WSL (install provider CLIs inside that distro). Npie manages its own server runtime inside WSL automatically.
 
 ## Mobile app
 
-Install from the [App Store](https://apps.apple.com/us/app/t3-code-remote-claude-more/id6787819824) or [Google Play](https://play.google.com/store/apps/details?id=com.t3tools.t3code) (QR codes are also in **Settings → About → Mobile app**). The mobile app connects to a server on another machine via [remote access](./remote-access.md).
+Install from the [App Store](<你的 App Store 地址>) or [Google Play](<你的 Google Play 地址>) (QR codes are also in **Settings → About → Mobile app**). The mobile app connects to a server on another machine via [remote access](./remote-access.md).
 
-- Store builds work with both Stable and Nightly servers. Optional Android beta APKs are under [Android beta releases](https://github.com/pingdotgg/t3code/releases?q=android-beta-).
+- Store builds work with both Stable and Nightly servers. Optional Android beta APKs are under [Android beta releases](<你的发布页>?q=android-beta-).
 - If the mobile app crashes on launch, open **Settings → Diagnostics** on the next launch to copy recent startup crash reports.
 
 ## Providers
@@ -99,7 +111,7 @@ Open **Settings → Providers** (web or desktop), select the environment, and en
 
 ### Provider check timeouts
 
-If a working CLI times out during T3 Code's readiness check, increase its probe deadline (in milliseconds) in the server's environment (or systemd override / `service.env`) and restart:
+If a working CLI times out during Npie's readiness check, increase its probe deadline (in milliseconds) in the server's environment (or systemd override / `service.env`) and restart:
 
 ```bash
 T3CODE_CODEX_PROBE_TIMEOUT_MS=60000 T3CODE_CLAUDE_PROBE_TIMEOUT_MS=60000 t3 serve
@@ -120,8 +132,8 @@ T3CODE_CODEX_PROBE_TIMEOUT_MS=60000 T3CODE_CLAUDE_PROBE_TIMEOUT_MS=60000 t3 serv
 
 ## Next steps
 
-- [User guide index](./README.md): overview of how T3 Code works.
+- [User guide index](./README.md): overview of how Npie works.
 - [Working with threads](./thread-sidebar.md): start tasks and organize parallel work.
 - [Permission modes](./permission-modes.md): control when agents ask before acting.
 - [Remote access](./remote-access.md): connect from another device.
-- [Updating T3 Code](./updating.md): keep apps, servers, and providers up to date.
+- [Updating Npie](./updating.md): keep apps, servers, and providers up to date.

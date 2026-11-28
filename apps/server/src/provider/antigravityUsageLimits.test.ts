@@ -127,6 +127,44 @@ describe("Antigravity usage limits", () => {
       }).pipe(Effect.scoped),
     );
 
+    it.effect("deletes the copied token after every read and keeps private directories", () =>
+      Effect.gen(function* () {
+        if (yield* HostProcess.isWindows) return;
+        const fs = yield* FileSystem.FileSystem;
+        const path = yield* Path.Path;
+        const root = yield* fs.makeTempDirectoryScoped({ prefix: "t3-agy-usage-cleanup-" });
+        const profileDirectory = path.join(root, "profile");
+        yield* fs.makeDirectory(path.join(profileDirectory, "antigravity-acp"), {
+          recursive: true,
+        });
+        yield* fs.writeFileString(
+          path.join(profileDirectory, "antigravity-acp", "antigravity-oauth-token"),
+          "instance-token",
+        );
+        const executablePath = path.join(root, "agy");
+        yield* fs.writeFileString(
+          executablePath,
+          `#!/bin/sh\nprintf '%s' ${shellQuote(JSON.stringify(USAGE_OUTPUT))}\n`,
+        );
+        yield* fs.chmod(executablePath, 0o755);
+        const usage = yield* makeAntigravityUsageProbe({
+          profileDirectory,
+          authMethod: "oauth-personal",
+          environment: { PATH: "/usr/bin:/bin" },
+          executable: Effect.succeed({ executablePath, version: "1.5.22" }),
+        });
+        const usageHome = path.join(profileDirectory, "usage-home");
+        const tokenDir = path.join(usageHome, ".gemini", "antigravity-cli");
+        const copiedToken = path.join(tokenDir, "antigravity-oauth-token");
+        yield* usage.probe;
+        expect(yield* fs.exists(copiedToken)).toBe(false);
+        expect((yield* fs.stat(usageHome)).mode & 0o777).toBe(0o700);
+        expect((yield* fs.stat(tokenDir)).mode & 0o777).toBe(0o700);
+        yield* usage.probe;
+        expect(yield* fs.exists(copiedToken)).toBe(false);
+      }).pipe(Effect.scoped),
+    );
+
     it.effect.each([
       {
         name: "a runtime older than 1.5.22",

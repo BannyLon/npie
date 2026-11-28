@@ -41,6 +41,7 @@ const UsageBucket = Schema.Struct({
   window: Schema.optional(Schema.String),
   remaining_fraction: Schema.optional(Schema.Number),
   reset_time: Schema.optional(Schema.String),
+  disabled: Schema.optional(Schema.Boolean),
 });
 
 const UsageOutput = Schema.Struct({
@@ -83,6 +84,7 @@ function antigravityUsageOutputToLimits(
   const windows: ServerProviderUsageWindow[] = [];
   for (const group of decoded.value.command.data.groups) {
     for (const bucket of group.buckets ?? []) {
+      if (bucket.disabled) continue;
       const fraction = bucket.remaining_fraction;
       if (fraction === undefined || !Number.isFinite(fraction)) continue;
       const window = WINDOWS[bucket.window ?? ""];
@@ -165,6 +167,9 @@ export const makeAntigravityUsageProbe = Effect.fn("makeAntigravityUsageProbe")(
     }
     // Copy each time so the read follows the instance's current sign-in, not an older account.
     yield* fs.makeDirectory(path.dirname(usageTokenPath), { recursive: true, mode: 0o700 });
+    // A directory left by an earlier build keeps its old mode; force private access.
+    yield* fs.chmod(usageHome, 0o700).pipe(Effect.ignore);
+    yield* fs.chmod(path.dirname(usageTokenPath), 0o700).pipe(Effect.ignore);
     yield* fs.copyFile(tokenPath, usageTokenPath);
     yield* fs.chmod(usageTokenPath, 0o600);
     const child = yield* spawner.spawn(
@@ -207,7 +212,10 @@ export const makeAntigravityUsageProbe = Effect.fn("makeAntigravityUsageProbe")(
         makeUnavailableUsageLimits({ checkedAt, reason: "probeFailed", message: FAILED_MESSAGE }),
       ),
     );
-  });
+  }).pipe(
+    // The copied credential exists only for the duration of this read.
+    Effect.ensuring(fs.remove(usageTokenPath, { force: true }).pipe(Effect.ignore)),
+  );
 
   return {
     probe: read.pipe(

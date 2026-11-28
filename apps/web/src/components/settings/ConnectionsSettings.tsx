@@ -151,6 +151,7 @@ import {
   CloudRemoteEnvironmentRows,
   LocalEnvironmentMcpUrlRow,
   SavedBackendListRow,
+  TransportSecurityRows,
 } from "./SavedEnvironmentRows";
 import { AddEnvironmentDialog } from "./AddEnvironmentDialog";
 import {
@@ -1189,6 +1190,11 @@ This forgets its pairing, credentials, and cached threads here. Switch it off in
       onRevokePairingLink={handleRevokeDesktopPairingLink}
       onRevokeClientSession={requestRevokeClientSession}
       canRevoke={canWriteAccess}
+      serverIdentityKey={
+        accessServerConfig?.transportSecurity?.e2eeMode === "off"
+          ? null
+          : (accessServerConfig?.transportSecurity?.identityPublicKey ?? null)
+      }
     />
   );
   const renderAuthorizedClients = () => (
@@ -1385,6 +1391,20 @@ This forgets its pairing, credentials, and cached threads here. Switch it off in
             ) : canManageLocalBackend ? (
               renderDisabledNetworkAccessRow()
             ) : null}
+            <TransportSecurityRows
+              environmentId={accessEnvironmentId}
+              transportSecurity={
+                accessServerConfig?.settings.remoteTransportPolicy === undefined
+                  ? null
+                  : {
+                      policy: accessServerConfig.settings.remoteTransportPolicy,
+                      e2eeMode: accessServerConfig.settings.e2eeMode,
+                      fingerprint:
+                        accessServerConfig.transportSecurity?.identityPublicKeyFingerprint ?? null,
+                      canManage: canWriteAccess,
+                    }
+              }
+            />
             {canReadRelay || canManageRelay ? (
               <CloudLinkRow
                 environmentId={accessEnvironmentId}

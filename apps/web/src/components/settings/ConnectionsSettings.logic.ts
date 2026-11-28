@@ -3,8 +3,12 @@ import * as DateTime from "effect/DateTime";
 import type { TimestampFormat } from "@t3tools/contracts/settings";
 import { msg, plural, part as gtPart } from "gt-react";
 
-import { resolveDesktopPairingUrl, resolveHostedPairingUrl } from "./pairingUrls";
-import { getPairingTokenFromUrl, setPairingTokenOnUrl } from "@t3tools/shared/remote";
+import { resolveHostedPairingUrl } from "./pairingUrls";
+import {
+  getPairingTokenFromUrl,
+  setPairingServerKeyOnUrl,
+  setPairingTokenOnUrl,
+} from "@t3tools/shared/remote";
 import { readHostedPairingRequest } from "../../hostedPairing";
 import { m, type MessageResolver } from "../../i18n/messages";
 import { formatDateTimeTimestamp } from "../../timestampFormat";
@@ -443,26 +447,37 @@ export function endpointDefaultPreferenceKey(endpoint: AdvertisedEndpoint): stri
 export function resolveAdvertisedEndpointPairingUrl(
   endpoint: AdvertisedEndpoint,
   credential: string,
+  serverIdentityKey?: string | null,
 ): string {
+  const withToken = (base: string) => setPairingTokenOnUrl(new URL(base), credential);
+  const withKey = (url: URL) =>
+    serverIdentityKey ? setPairingServerKeyOnUrl(url, serverIdentityKey) : url;
   if (endpoint.compatibility.hostedHttpsApp === "compatible") {
-    return (
-      resolveHostedPairingUrl(endpoint.httpBaseUrl, credential) ??
-      resolveDesktopPairingUrl(endpoint.httpBaseUrl, credential)
-    );
+    const hosted = resolveHostedPairingUrl(endpoint.httpBaseUrl, credential);
+    return hosted
+      ? serverIdentityKey
+        ? setPairingServerKeyOnUrl(new URL(hosted), serverIdentityKey).toString()
+        : hosted
+      : withKey(withToken(endpoint.httpBaseUrl)).toString();
   }
-  return resolveDesktopPairingUrl(endpoint.httpBaseUrl, credential);
+  return withKey(withToken(endpoint.httpBaseUrl)).toString();
 }
 
 export function resolveCurrentOriginPairingUrl(
   credential: string,
   currentHref: string = window.location.href,
+  serverIdentityKey?: string | null,
 ): string | null {
   const url = new URL("/pair", currentHref);
   // The packaged desktop window loads from t3code://app, which no other device can open.
   if ((url.protocol !== "http:" && url.protocol !== "https:") || isLoopbackHostname(url.hostname)) {
     return null;
   }
-  return setPairingTokenOnUrl(url, credential).toString();
+  const withToken = setPairingTokenOnUrl(url, credential);
+  const withKey = serverIdentityKey
+    ? setPairingServerKeyOnUrl(withToken, serverIdentityKey)
+    : withToken;
+  return withKey.toString();
 }
 
 export function isHostedAppPairingUrl(value: string): boolean {

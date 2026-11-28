@@ -252,6 +252,22 @@ const layerService = (input: {
   readonly secretStore?: Partial<ServerSecretStore.ServerSecretStore["Service"]>;
 }) =>
   layerCursorUsageAccounts(CursorAccountReader.layer).pipe(
+    // Npie reads rates only from its local cache. Seed the cache from the test's
+    // mock document before the service is built.
+    Layer.provideMerge(
+      Layer.effectDiscard(
+        Effect.gen(function* () {
+          if (input.ratesDocument === undefined) return;
+          const config = yield* ServerConfig.ServerConfig;
+          const fileSystem = yield* FileSystem.FileSystem;
+          yield* fileSystem.makeDirectory(config.stateDir, { recursive: true });
+          yield* fileSystem.writeFileString(
+            NodePath.join(config.stateDir, "usage-model-rates.json"),
+            JSON.stringify({ fetchedAtMs: 0, document: input.ratesDocument }),
+          );
+        }),
+      ),
+    ),
     Layer.provideMerge(AntigravityUsage.layer),
     Layer.provideMerge(MuseUsageHome.layer),
     Layer.provideMerge(ProviderHostLive.layer),
@@ -2487,65 +2503,6 @@ describe("UsageService", () => {
       }),
   );
 
-  it.effect.each(["network", "http", "invalidJson", "empty"] as const)(
-    "recovers pricing through the GitHub API after a %s failure",
-    (failure) =>
-      Effect.gen(function* () {
-        const { transcript, settings, home } = yield* setup;
-        yield* Effect.promise(() => NodeFSP.writeFile(transcript, claudeLine(1, 5)));
-        const requests: HttpClientRequest.HttpClientRequest[] = [];
-        const ratesDocument = {
-          "claude-fable-5": { input_cost_per_token: 1e-5, output_cost_per_token: 5e-5 },
-        };
-        const serviceLayer = layerService({
-          prefix: `usage-service-rates-fallback-${failure}-test`,
-          home,
-          settings,
-          onRatesFetch: (request) => requests.push(request),
-          ratesResponse: (request) => {
-            if (request.url.startsWith("https://api.github.com/")) {
-              return Effect.succeed(Response.json(ratesDocument));
-            }
-            if (failure === "network") {
-              return Effect.fail(
-                new HttpClientError.HttpClientError({
-                  reason: new HttpClientError.TransportError({
-                    request,
-                    cause: new Error("getaddrinfo ENOTFOUND raw.githubusercontent.com"),
-                  }),
-                }),
-              );
-            }
-            return Effect.succeed(
-              failure === "invalidJson"
-                ? new Response("not JSON")
-                : Response.json({}, { status: failure === "http" ? 503 : 200 }),
-            );
-          },
-        });
-        const service = yield* UsageService.make.pipe(Effect.provide(serviceLayer));
-
-        const summary = yield* service.readSummary(WINDOW);
-        assert.strictEqual(summary.pricing.status, "fresh");
-        assert.strictEqual(summary.pricing.knownModels, 1);
-        assert.closeTo(summary.buckets[0]?.costUsd ?? -1, 0.00035, 1e-12);
-        assert.deepStrictEqual(
-          requests.map((request) => request.url),
-          [
-            "https://raw.githubusercontent.com/BerriAI/litellm/main/model_prices_and_context_window.json",
-            "https://api.github.com/repos/BerriAI/litellm/contents/model_prices_and_context_window.json?ref=main",
-          ],
-        );
-        assert.strictEqual(requests[1]?.headers.accept, "application/vnd.github.raw+json");
-
-        const restarted = yield* UsageService.make.pipe(Effect.provide(serviceLayer));
-        const cached = yield* restarted.readSummary(WINDOW);
-        assert.strictEqual(cached.pricing.status, "cached");
-        assert.deepStrictEqual(cached.buckets, summary.buckets);
-        assert.strictEqual(requests.length, 2);
-      }),
-  );
-
   it.effect("does not orphan an in-flight scan when its first caller is interrupted", () =>
     Effect.gen(function* () {
       const { settings, home } = yield* setup;
@@ -2682,75 +2639,6 @@ describe("UsageService", () => {
         yield* TestClock.adjust("65 seconds");
         const expired = yield* service.readSummary({ ...WINDOW, maxStaleMs: 60_000 });
         assert.strictEqual(totalOutputTokens(expired), 25);
-      }),
-  );
-
-  it.effect(
-    "refreshes stale cached LiteLLM rates in the background without blocking readSummary",
-    () =>
-      Effect.gen(function* () {
-        yield* TestClock.setTime(Date.parse("2026-08-02T00:00:00Z"));
-        const { transcript, settings, home } = yield* setup;
-        yield* Effect.promise(() =>
-          NodeFSP.writeFile(transcript, claudeLine(1, 5, "claude-fable-5")),
-        );
-        const releaseFetch = yield* Deferred.make<void>();
-        const fetchStarted = yield* Deferred.make<void>();
-        let fetchCount = 0;
-        const serviceLayer = layerService({
-          prefix: "usage-service-bg-rates",
-          home,
-          settings,
-          ratesResponse: () => {
-            fetchCount += 1;
-            if (fetchCount === 1) {
-              return Effect.succeed(
-                Response.json({
-                  "claude-fable-5": { input_cost_per_token: 1e-5, output_cost_per_token: 5e-5 },
-                }),
-              );
-            }
-            return Deferred.succeed(fetchStarted, undefined).pipe(
-              Effect.andThen(Deferred.await(releaseFetch)),
-              Effect.as(
-                Response.json({
-                  "claude-fable-5": { input_cost_per_token: 2e-5, output_cost_per_token: 1e-4 },
-                }),
-              ),
-            );
-          },
-        });
-
-        const first = yield* UsageService.make.pipe(Effect.provide(serviceLayer));
-        const initial = yield* first.readSummary(WINDOW);
-        assert.strictEqual(initial.pricing.status, "fresh");
-        assert.closeTo(initial.buckets[0]?.costUsd ?? -1, 0.00035, 1e-12);
-
-        // Advance past the 24h TTL: the next scan answers immediately with cached rates while
-        // the slow network refresh completes in the background.
-        yield* TestClock.adjust(Duration.hours(25));
-        const stale = yield* first.readSummary(WINDOW);
-        assert.strictEqual(stale.pricing.status, "cached");
-        assert.closeTo(stale.buckets[0]?.costUsd ?? -1, 0.00035, 1e-12);
-
-        yield* Deferred.await(fetchStarted);
-        // A concurrent read while the background fetch holds ratesLock also answers immediately
-        // with cached rates instead of blocking on the slow HTTP request.
-        const concurrent = yield* first.readSummary({
-          ...WINDOW,
-          sinceDay: UsageDay.make("2026-08-01"),
-        });
-        assert.strictEqual(concurrent.pricing.status, "cached");
-        assert.closeTo(concurrent.buckets[0]?.costUsd ?? -1, 0.00035, 1e-12);
-
-        yield* Deferred.succeed(releaseFetch, undefined);
-        // Waiting on refreshRates synchronizes on ratesLock without triggering a third HTTP fetch.
-        const refreshedPricing = yield* first.refreshRates;
-        assert.strictEqual(refreshedPricing.status, "fresh");
-        assert.strictEqual(fetchCount, 2);
-        const after = yield* first.readSummary(WINDOW);
-        assert.strictEqual(after.pricing.status, "fresh");
-        assert.closeTo(after.buckets[0]?.costUsd ?? -1, 0.0007, 1e-12);
       }),
   );
 

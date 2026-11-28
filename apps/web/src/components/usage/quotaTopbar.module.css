@@ -398,8 +398,8 @@
   border-radius: 999px;
 }
 .quota-ring[data-compact] {
-  width: 15px;
-  height: 15px;
+  width: 18px;
+  height: 18px;
   padding: 2px;
 }
 .quota-ring[data-compact] > span {
@@ -507,7 +507,7 @@
   display: none;
 }
 
-:global(html[data-theme-id="apple"]) {
+:global(html:is([data-theme-id="apple"], [data-theme-id="stardust"])) {
   .quota-topbar {
     height: 36px;
     min-height: 36px;
@@ -582,11 +582,7 @@
     );
   }
   .quota-ring[data-remaining][data-apple-low] {
-    background: conic-gradient(
-      from 0deg,
-      #ff9500 var(--quota-progress),
-      var(--apple-fill-hover) 0
-    );
+    background: conic-gradient(from 0deg, #ff9500 var(--quota-progress), var(--apple-fill-hover) 0);
   }
   .quota-panel-heading {
     margin-bottom: 10px;
@@ -763,17 +759,13 @@
   }
 }
 
-:global(html[data-theme-id="apple"].dark) {
+:global(html:is([data-theme-id="apple"], [data-theme-id="stardust"]).dark) {
   .quota-chip[data-low] .quota-chip-value,
   .quota-numbers[data-low] strong {
     color: #ff9f0a;
   }
   .quota-ring[data-remaining][data-apple-low] {
-    background: conic-gradient(
-      from 0deg,
-      #ff9f0a var(--quota-progress),
-      var(--apple-fill-hover) 0
-    );
+    background: conic-gradient(from 0deg, #ff9f0a var(--quota-progress), var(--apple-fill-hover) 0);
   }
   .quota-track i {
     background: #30d158;
@@ -783,7 +775,7 @@
   }
 }
 
-:global(html[data-theme-id="apple"]) .quota-topbar-host {
+:global(html:is([data-theme-id="apple"], [data-theme-id="stardust"])) .quota-topbar-host {
   margin-right: 0;
 }
 

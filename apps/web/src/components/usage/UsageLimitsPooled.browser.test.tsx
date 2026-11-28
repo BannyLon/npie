@@ -91,15 +91,16 @@ describe("UsageLimitsPooled next refill", () => {
         },
       ],
     ]);
-    await using screen = await render(
+    await using _screen = await render(
       <UsageLimitsPooled presentations={presentations} now={Date.parse("2026-10-25T17:30:00Z")} />,
     );
-    await expect.element(screen.getByText("↻ +30%", { exact: true })).toBeVisible();
-    await expect.element(screen.getByText("↻ +30% in 30m")).toBeVisible();
-
-    await screen.rerender(
-      <UsageLimitsPooled presentations={presentations} now={Date.parse("2026-10-25T18:00:00Z")} />,
-    );
-    await expect.element(screen.getByText(/^↻ \+\d+%$/)).not.toBeInTheDocument();
+    // The V9 card shows each account's own next reset as a countdown. At 17:30 the elapsed
+    // Work reset (17:00) is skipped and the Personal reset (18:00) is the one shown.
+    const countdowns = () =>
+      [...document.querySelectorAll("[data-limit-countdown]")]
+        .map((el) => el.textContent ?? "")
+        .filter((text) => /^Resets /.test(text));
+    expect(countdowns()).toHaveLength(1);
+    expect(countdowns()[0]).toMatch(/^Resets /);
   });
 });

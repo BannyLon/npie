@@ -861,6 +861,99 @@ export interface ConnectDeviceApprovalControl {
   readonly canManage: boolean;
 }
 
+/** Older servers have no transport policy or E2EE, so callers pass null and the rows stay hidden. */
+export interface TransportSecurityControl {
+  readonly policy: "any" | "private-e2ee-only";
+  readonly e2eeMode: "off" | "prefer" | "require";
+  readonly fingerprint: string | null;
+  readonly canManage: boolean;
+}
+
+/** Lives outside the T3 Connect row: it must show on hosts without T3 Connect configured. */
+export function TransportSecurityRows({
+  environmentId,
+  transportSecurity,
+}: {
+  readonly environmentId: EnvironmentId;
+  readonly transportSecurity: TransportSecurityControl | null;
+}) {
+  const gt = useGT();
+  const updateEnvironmentSettings = useUpdateEnvironmentSettings(environmentId);
+  return (
+    <>
+      {transportSecurity ? (
+        <SettingsRow
+          title={gt("Only private transports")}
+          description={gt(
+            "Only accept remote connections over private transports: this machine, Tailscale, or SSH. Tunnels, proxies, and plain LAN addresses are refused.",
+          )}
+          control={
+            <CloudLinkSwitch
+              ariaLabel={gt("Only accept private transports")}
+              checked={transportSecurity.policy === "private-e2ee-only"}
+              disabled={!transportSecurity.canManage}
+              disabledReason={
+                transportSecurity.canManage
+                  ? null
+                  : gt("Your session does not have permission to manage access.")
+              }
+              onCheckedChange={(enabled) =>
+                updateEnvironmentSettings({
+                  remoteTransportPolicy: enabled ? "private-e2ee-only" : "any",
+                })
+              }
+            />
+          }
+        />
+      ) : null}
+      {transportSecurity && transportSecurity.fingerprint ? (
+        <SettingsRow
+          title={gt("End-to-end encryption")}
+          description={
+            transportSecurity.e2eeMode === "off"
+              ? gt(
+                  "Remote sessions are protected by their transport. This host can also encrypt the stream itself (Tailscale, SSH, tunnels alike).",
+                )
+              : transportSecurity.e2eeMode === "prefer"
+                ? gt(
+                    "Updated clients encrypt the session and verify this fingerprint: {fingerprint}. Clients without E2EE support still connect without it.",
+                    { fingerprint: transportSecurity.fingerprint },
+                  )
+                : gt(
+                    "Every remote session is encrypted and verifies this fingerprint: {fingerprint}. Clients without E2EE support are refused.",
+                    { fingerprint: transportSecurity.fingerprint },
+                  )
+          }
+          control={
+            <CloudLinkSwitch
+              ariaLabel={gt("Encrypt remote sessions end to end")}
+              checked={transportSecurity.e2eeMode !== "off"}
+              disabled={!transportSecurity.canManage}
+              disabledReason={
+                transportSecurity.canManage
+                  ? null
+                  : gt("Your session does not have permission to manage access.")
+              }
+              onCheckedChange={(enabled) => {
+                updateEnvironmentSettings({ e2eeMode: enabled ? "prefer" : "off" });
+                if (!enabled) {
+                  toastManager.add({
+                    type: "warning",
+                    title: gt("End-to-end encryption is off"),
+                    description: gt(
+                      "Devices paired while it was on will not connect until you pair them again.",
+                    ),
+                  });
+                }
+              }}
+            />
+          }
+        />
+      ) : null}
+    </>
+  );
+}
+
 export function CloudLinkRow({
   environmentId,
   canReadRelay,

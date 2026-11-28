@@ -3281,7 +3281,10 @@
     {
       "t": "span",
       "i": 2,
-      "c": [" ", "sur l’ordinateur qui a ouvert cette page"]
+      "c": [
+        " ",
+        "sur l’ordinateur qui a ouvert cette page"
+      ]
     }
   ],
   "b2d53b4d1d48fbef": [
@@ -3293,7 +3296,10 @@
     {
       "t": "span",
       "i": 2,
-      "c": [" ", "· quiconque l’exécute obtient cet accès"]
+      "c": [
+        " ",
+        "· quiconque l’exécute obtient cet accès"
+      ]
     }
   ],
   "c54cc9c75db9dc58": "N’approuvez qu’une connexion que vous venez de lancer.",
@@ -12354,65 +12360,6 @@
   "c6cf1b06e0433ca3": "Progression de la configuration",
   "e0167c02ca493094": "{step}, étape {number}, {summary}",
   "6389dee75a7cb536": "{step}, étape {number}",
-  "5434b97f68b55d8f": "En avance : consommation plus rapide que l’écoulement de la fenêtre",
-  "4e518c48e00f45a9": "Au rythme de la fenêtre",
-  "53e1b6487b5ddd6a": "En dessous du rythme : de la marge pour le reste de la fenêtre",
-  "0fd14331cbecbfc6": "Réinitialisation appliquée. Vos fenêtres ont été remises à zéro.",
-  "1a92fa2f744401bc": "Rien à réinitialiser pour le moment.",
-  "fff9b7f838279ee3": "Plus aucun crédit de réinitialisation.",
-  "cea3cf346788481d": "Ce crédit a déjà été utilisé.",
-  "6ea901338c803e3e": "Impossible d’utiliser le crédit de réinitialisation.",
-  "ad0e59acc4b087f5": "{label} : {remaining} % restant, {resetsIn}",
-  "3d55c97a8189568e": "{label} : {remaining} % restant",
-  "d6961d3b4c9657da": "{label} : {remaining} % restant, {timeLeft} % de la fenêtre restant, {resetsIn}",
-  "ade1cf4e2c1ff4b4": "{label} : {remaining} % restant, {timeLeft} % de la fenêtre restant",
-  "f6116fcec2d2ea7f": "{remaining} % restant · {timeLeft} % de la fenêtre restant",
-  "07f5912af296f9ea": "{remaining} % restant",
-  "a01c358de99da345": "Réinitialisation {resetsAt} · {resetsIn}",
-  "93b30237a69f3fc4": "Réinitialisation {resetsAt}",
-  "69b2a63d2321a66c": "Utilisation…",
-  "59e6cdf357f52c19": "La ligne indique où en serait une consommation régulière.",
-  "82f94ffdb2c10992": "Utiliser un crédit de réinitialisation ?",
-  "2ddc8e12899a5f25": "Utiliser le crédit",
-  "7205c8b341454591": "Compte {initials}",
-  "67ca0906f5c6c1ca": "Forfait",
-  "69246abb2f659af2": "Via",
-  "96ac6f028d358793": "Restant",
-  "0d2c1db7fa27153e": "Réinitialisation",
-  "e164fc7ee32dd6a4": "Rythme régulier",
-  "f017b7b86d1968e8": "{timeLeft} % restant à ce stade",
-  "07fdf12ac5b965fa": "Restaure",
-  "0bd938825ffcf992": "+{percent} % du quota",
-  "09c0e00d7fb55402": "Utilisation du crédit de réinitialisation…",
-  "4df3ff1be768a7ab": "{name} : {remaining} % restant",
-  "7aaaff1c6484f25c": "Segment",
-  "8bcab2ef61de6518": "Plafond de 0 $",
-  "a16b48709357a5a7": "Gérer l’utilisation",
-  "a00e74aaa421c524": "restant",
-  "0e34c3076c08feb2": [
-    {
-      "t": "span",
-      "i": 1,
-      "c": [
-        "↻ +",
-        {
-          "i": 2,
-          "k": "_gt_value_2",
-          "v": "v"
-        },
-        "%"
-      ]
-    },
-    " ",
-    "dans ",
-    {
-      "i": 3,
-      "k": "_gt_value_3",
-      "v": "v"
-    }
-  ],
-  "8bd6f07136317c8f": "Aucun fournisseur des environnements sélectionnés ne signale de limites d’abonnement.",
-  "87f5d0c61b335f38": "Consultez l’utilisation dans ChatGPT avec votre compte connecté.",
   "5b4c71b36b979e80": "Coût",
   "fce17caaa0d1a45b": "Sans prix",
   "8f01f72ab87d0628": "Tokens",

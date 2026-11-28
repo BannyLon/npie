@@ -30,6 +30,7 @@ import { hasCloudPublicConfig } from "~/cloud/publicConfig";
 import { readCachedCloudLinkState } from "~/cloud/cloudLinkState";
 import { useCloudLinkController } from "~/cloud/useCloudLinkController";
 import { isDesktopLocalConnectionTarget } from "~/connection/desktopLocal";
+import { useEnvironmentHttpBaseUrl } from "~/state/environments";
 import { isElectron } from "~/env";
 import { useT3ConnectTurnOn } from "~/cloud/useT3ConnectTurnOn";
 import {
@@ -266,6 +267,17 @@ function useGate(environment: EnvironmentPresentation) {
   const thisMachine =
     environmentId === usePrimaryEnvironmentId() ||
     isDesktopLocalConnectionTarget(environment.entry.target);
+  const httpBaseUrl = useEnvironmentHttpBaseUrl(environmentId);
+  // Self-hosted Npie has no cloud config, so the MCP endpoint is reachable
+  // directly over the current HTTP connection (browser origin or saved host).
+  const directMcpUrl = !hasCloudPublicConfig()
+    ? (() => {
+        const base =
+          httpBaseUrl ??
+          (thisMachine && typeof window !== "undefined" ? window.location.origin : null);
+        return base ? `${base.replace(/\/+$/, "")}/mcp` : null;
+      })()
+    : null;
   const discovery = useAtomValue(relayEnvironmentDiscovery.stateValueAtom);
   const refreshDiscovery = useAtomCommand(relayEnvironmentDiscovery.refresh, {
     reportFailure: false,
@@ -298,6 +310,7 @@ function useGate(environment: EnvironmentPresentation) {
       linkState,
       linkStateError: controller.linkState.error,
       thisMachine,
+      directMcpUrl,
       relay:
         !discovery.refreshing && (discovery.offline || Option.isSome(discovery.error))
           ? { status: "failed" }

@@ -1,11 +1,11 @@
 ---
 name: npie-safe-update
-description: 安全地把上游 pingdotgg/t3code 的新版本合并进本机 fork，保留「嗯哌 / Npie」品牌改名和全部本地定制。用户说「更新 T3 Code」「升级源码部署」「同步上游」「拉取新版本」时使用。任何时候都不要手工 git pull + merge，走这个 skill 的流程。
+description: 安全地把上游 pingdotgg/t3code 的新版本合并进本机 fork，保留「嗯哌 / Npie」品牌改名和全部本地定制。用户说「更新 Npie」「升级源码部署」「同步上游」「拉取新版本」时使用。任何时候都不要手工 git pull + merge，走这个 skill 的流程。
 ---
 
 # 嗯哌安全更新
 
-本仓库是 `pingdotgg/t3code` 的 fork，做了**品牌改名**（T3 Code → 嗯哌/Npie）和若干本地定制。
+本仓库是 `pingdotgg/t3code` 的 fork，做了**品牌改名**（Npie → 嗯哌/Npie）和若干本地定制。
 直接 `git pull` 或 `git merge origin/main` 会产生大量冲突，并且可能把品牌改名冲掉。
 
 **唯一正确做法**：在隔离分支上用 `git rebase` 重放本地提交，冲突逐个解决，全绿后才切换。
@@ -54,8 +54,8 @@ git rebase origin/main
 冲突几乎一定出现在品牌改名碰过的文件。按这个优先级处理：
 
 **A. 品牌文案冲突**（i18n、branding、应用名）
-→ **保留本地改名**。上游改了英文原文时，用上游的新句子，把 `T3 Code` 换成 `Npie`、
-`T3 X` 换成 `Npie X`、`a Npie` 换成 `an Npie`。
+→ **保留本地改名**。上游改了英文原文时，用上游的新句子，把 `Npie` 换成 `Npie`、
+`Npie X` 换成 `Npie X`、`an Npie` 换成 `an Npie`。
 
 **B. i18n 翻译文件冲突**（`*/i18n/translations/*.json`）
 → **不要手工合 JSON**。取上游版本，然后重新生成：
@@ -84,7 +84,7 @@ git add <file> && git rebase --continue
 
 ```bash
 # 1. 品牌痕迹应为 0（T3CODE_HOME 等环境变量除外）
-grep -rn "T3 嗯哌\|T3 Npie" apps packages --include=*.ts --include=*.tsx \
+grep -rn "嗯哌\|Npie" apps packages --include=*.ts --include=*.tsx \
   | grep -v node_modules | grep -v "\.test\." | grep -v "i18n/translations"
 
 # 2. 品牌常量正确
@@ -131,14 +131,14 @@ git bundle verify ".backup/pre-update-$STAMP.bundle"
 ```python
 import pathlib, re
 def rebrand(t):
-    t = t.replace("T3 嗯哌", "嗯哌").replace("T3 Npie", "Npie").replace("T3 Code", "Npie")
+    t = t.replace("嗯哌", "嗯哌").replace("Npie", "Npie").replace("Npie", "Npie")
     t = re.sub(r"\bT3 (?=[A-Za-z])", "Npie ", t)
     t = re.sub(r"\ba Npie\b", "an Npie", t)
     return t
 ```
 
-**顺序很重要**：先处理 `T3 嗯哌` / `T3 Npie` 复合形式，再处理 `T3 Code`，
-最后才是通用 `T3 X`。否则 `T3 Npie` 会被拆成 `Npie Npie`。
+**顺序很重要**：先处理 `嗯哌` / `Npie` 复合形式，再处理 `Npie`，
+最后才是通用 `Npie X`。否则 `Npie` 会被拆成 `Npie Npie`。
 
 ## 已知会冲突的文件
 

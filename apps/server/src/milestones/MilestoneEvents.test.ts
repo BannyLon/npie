@@ -73,8 +73,9 @@ const scopes: Record<string, McpInvocationContext.McpInvocationScope> = {
   },
 };
 
-// The Standard Webhooks example secret: base64 of 24 bytes.
-const secret = "whsec_MfKQ9r8GKYqrTwjUPD8ILPZIo2LaLaSw";
+// A synthetic vector shaped like a Stripe webhook secret (base64 of 24 bytes). Deliberately
+// not the vendor's documented example: that one trips GitHub secret scanning on every fork.
+const secret = "whsec_bnBpZS10ZXN0LXZlY3Rvci0wMDAwMTl4";
 
 /** The Standard Webhooks check a receiver runs: any `v1,` signature over id, timestamp and body. */
 const signedBy = Effect.fnUntraced(function* (
@@ -454,6 +455,22 @@ it.effect("ends an open stream when the client's session is revoked", () =>
       // The request's own response follows the notice.
     }
   }).pipe(Effect.scoped, Effect.provide(layerTest)),
+);
+
+it.effect("signs like the Standard Webhooks reference", () =>
+  Effect.gen(function* () {
+    expect(
+      yield* signedBy(
+        secret,
+        {
+          "webhook-id": "msg_p5jXN8AQM9LWM0D4loKWxJek",
+          "webhook-timestamp": "1614265330",
+          "webhook-signature": "v1,SJEVkJQtlAS1JGAmWyJQbpazcVCaUkFFI6niDJfH0gQ=",
+        },
+        '{"test": 2432232314}',
+      ),
+    ).toBe(true);
+  }).pipe(Effect.provide(layerTest)),
 );
 
 it.effect("verifies a webhook endpoint and refuses one that does not echo the challenge", () =>

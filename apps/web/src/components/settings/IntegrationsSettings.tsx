@@ -1025,7 +1025,9 @@ function DeviceIntegrationControls({
         settingKeys={["enableDeviceSupport"]}
         description={
           <T>
-            Open simulators and emulators in the Device panel. Hub:{" "}
+            Show iOS Simulators and Android emulators inside the Device panel, so agents can
+            inspect and drive them beside a thread. The helper tools install on this machine the
+            first time you turn it on. Hub:{" "}
             <DeviceToolVersions
               action={versionActions("hub")}
               kind="hub"

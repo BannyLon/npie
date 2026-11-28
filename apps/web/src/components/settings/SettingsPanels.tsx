@@ -120,6 +120,7 @@ import { useSearchableSetting } from "./settingsSearch";
 import { nativeLanguageName, SYSTEM_LANGUAGE } from "@t3tools/client-runtime/locales";
 import { SUPPORTED_LOCALES } from "../../i18n/locales";
 import { BackgroundActivitySettingsRow } from "./BackgroundActivitySettings";
+import { SnapShotSettings } from "./SnapShotSettings";
 import { AdvancedSettings } from "./AdvancedSettings";
 import { PullRequestLinksOpenInAppSetting } from "./IntegrationsSettings";
 import { StorageCleanupSections } from "./StorageSettings";
@@ -1508,6 +1509,9 @@ export function ChatSettingsPanel() {
         <ScreenReaderAnnouncementsRow />
         <ScreenReaderWindowTitleRow />
       </SettingsSection>
+
+      {/* SnapShots is a desktop capability, so its rows join Chat instead of taking a nav slot. */}
+      <SnapShotSettings />
     </SettingsPageContainer>
   );
 }
@@ -2027,6 +2031,12 @@ export function ThreadsSettingsPanel() {
 
   return (
     <SettingsPageContainer>
+      <p className="px-3 text-sm text-muted-foreground sm:px-4">
+        <T>
+          These are defaults for new threads everywhere. Per-project overrides live under Settings
+          → Projects.
+        </T>
+      </p>
       <SettingsSection id="new-projects" title={gt("New projects")}>
         <SettingsRow
           serverScoped

@@ -8697,8 +8697,8 @@
   "fedb5397301d3392": "패널 채우기",
   "2fdc83ad8b55eb11": "반응형",
   "cf05007f2ba8ad42": "회전",
-  "862a3e2e99dfadb6": [
-    "기기 패널에서 시뮬레이터와 에뮬레이터를 엽니다. Hub:",
+  "d66f56d8947ce52f": [
+    "Show iOS Simulators and Android emulators inside the Device panel, so agents can inspect and drive them beside a thread. The helper tools install on this machine the first time you turn it on. Hub:",
     " ",
     {
       "t": "DeviceToolVersions",
@@ -10257,6 +10257,7 @@
   "8d4a851d370639e4": "파랑 및 주황",
   "b1d7c1ea891b7db5": "펼침",
   "6dcf585837a9d861": "접힘",
+  "a9e0d5e6f1c8208c": "These are defaults for new threads everywhere. Per-project overrides live under Settings → Projects.",
   "126a28a1ad4b2d57": "텍스트 생성 모델을 선택하려면 환경을 연결하세요.",
   "5fe5a45199fa9c07": "사용 가능한 텍스트 생성 제공자가 없습니다.",
   "99ceba64591c9257": "진단 보기",
@@ -11782,7 +11783,7 @@
   "1de0df2b8a4fb96e": "공유 및 액세스",
   "4c70e3e7b3e6c493": "시크릿",
   "79b768229c9ef672": "유지 관리",
-  "54b188d65247e42f": "실험 기능",
+  "23a102068e172266": "Early access",
   "af4b7734da1d5ce7": "음성",
   "4ec62c39ca3192bf": "소스 제어 및 이슈",
   "f2bf529f85e05494": "공유 및 액세스",

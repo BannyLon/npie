@@ -1,17 +1,18 @@
 ---
 import Layout from "../layouts/Layout.astro";
+import { GITHUB_REPOSITORY_URL } from "../lib/site";
 ---
 
-<Layout title="Page not found | T3 Code" description="This page does not exist on t3.codes." noindex>
+<Layout title="Page not found | Npie" description="This page is not part of the Npie site." noindex>
   <section class="not-found container">
     <p class="eyebrow">404</p>
     <h1 class="display">This page does not exist.</h1>
     <p class="not-found-lede">
-      t3.codes is the only official T3 Code website. Download builds from this site, GitHub releases,
-      or the app stores.
+      This fork has no hosted app and no store listings. Builds and source live in the repository:
+      {" "}<a href={GITHUB_REPOSITORY_URL}>{GITHUB_REPOSITORY_URL}</a>.
     </p>
     <div class="not-found-actions">
-      <a class="btn btn-primary btn-lg" href="/download">Download T3 Code</a>
+      <a class="btn btn-primary btn-lg" href="/download">Download Npie</a>
       <a class="btn btn-ghost btn-lg" href="/">Home</a>
     </div>
   </section>
@@ -33,6 +34,14 @@ import Layout from "../layouts/Layout.astro";
     color: var(--fg-muted);
     font-size: 1.05rem;
     line-height: 1.7;
+  }
+
+  .not-found-lede a {
+    color: var(--fg);
+    text-decoration: underline;
+    text-decoration-color: color-mix(in srgb, var(--accent) 55%, transparent);
+    text-underline-offset: 3px;
+    overflow-wrap: anywhere;
   }
 
   .not-found-actions {

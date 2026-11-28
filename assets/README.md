@@ -31,10 +31,10 @@ Save the three exports to:
 
 The result must be a 1024×1024 PNG with the classic macOS safe area: the opaque icon body is 824×824, inset 100 pixels on every side, with only the native Icon Composer shadow extending into the surrounding transparent canvas.
 
-To have Codex perform the native exports, paste this prompt into a task opened at the repository root:
+To have a computer-use agent perform the native exports, open a task at the repository root and give it this prompt (replace `<computer-use-plugin>` with the plugin or tool your harness provides for driving a Mac):
 
 ```text
-Use [@Computer](plugin://computer-use@openai-bundled) and the Icon Composer app to export the three macOS app icons in this repository.
+Use <computer-use-plugin> and the Icon Composer app to export the three macOS app icons in this repository.
 
 For each project below, use Platform: macOS pre-Tahoe, Appearance: Default, Size: 1024pt, and Scale: 1×, then save the PNG to the exact destination:
 

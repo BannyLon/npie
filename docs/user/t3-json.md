@@ -13,11 +13,11 @@ Settings that `t3.json` can declare resolve in this order (first non-inherited v
 
 ## Schema reference
 
-Add `"$schema": "<你的项目地址>/schema/t3.json"` for editor autocomplete and validation:
+The JSON Schema is generated from `packages/contracts/src/t3ProjectFile.ts` and served by the marketing site at `/schema/t3.json`. Run `vp run dev:marketing` to serve it locally, then point `$schema` at that URL for editor autocomplete and validation:
 
 ```json
 {
-  "$schema": "<你的项目地址>/schema/t3.json",
+  "$schema": "http://localhost:4173/schema/t3.json",
   "iconPath": "assets/logo.svg",
   "defaultThreadEnvMode": "worktree",
   "worktreeSubmodules": "top-level",

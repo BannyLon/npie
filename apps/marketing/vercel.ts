@@ -1,6 +1,10 @@
 import type { VercelConfig } from "@vercel/config/v1";
 
+// Npie is self-hosted. This config only describes how to build the static site if someone chooses
+// to deploy it; it deliberately contains no Npie-operated domain, app host, or store redirects.
+// Set SITE_URL in the deploy environment so canonical and sitemap URLs become absolute.
 export const config: VercelConfig = {
+  // Deployments are triggered manually; nothing here points at an Npie-operated Vercel project.
   git: {
     deploymentEnabled: false,
   },
@@ -9,41 +13,13 @@ export const config: VercelConfig = {
   outputDirectory: "dist",
   // One URL per page: `/download/` and `/download` both served 200 before, which splits ranking signals.
   trailingSlash: false,
-  // curl | sh requires plain, uncompressed scripts with no cache across deploys.
-  headers: [
-    {
-      source: "/install.sh",
-      headers: [
-        { key: "Content-Type", value: "text/x-shellscript; charset=utf-8" },
-        { key: "Cache-Control", value: "public, max-age=300" },
-      ],
-    },
-    {
-      source: "/install.ps1",
-      headers: [
-        { key: "Content-Type", value: "text/plain; charset=utf-8" },
-        { key: "Cache-Control", value: "public, max-age=300" },
-      ],
-    },
-  ],
   redirects: [
+    // There is no hosted web app and no mobile app listing in this fork; send both to the
+    // download page, which explains how to build from source.
     {
       source: "/app",
-      destination: "https://app.t3.codes",
+      destination: "/download",
       permanent: true,
-    },
-    // One QR code in the desktop app serves both stores. iPadOS reports a Mac, so it gets /download.
-    {
-      source: "/mobile",
-      has: [{ type: "header", key: "user-agent", value: ".*(iPhone|iPad|iPod).*" }],
-      destination: "https://apps.apple.com/us/app/t3-code-remote-claude-more/id6787819824",
-      permanent: false,
-    },
-    {
-      source: "/mobile",
-      has: [{ type: "header", key: "user-agent", value: ".*Android.*" }],
-      destination: "https://play.google.com/store/apps/details?id=com.t3tools.t3code",
-      permanent: false,
     },
     {
       source: "/mobile",

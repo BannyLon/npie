@@ -7,14 +7,6 @@ export type Tweet = {
 
 export const tweets = [
   {
-    handle: "QuinnyPig",
-    content:
-      "Of course @theo is gonna favor his own product.\n\nBut I don’t have a horse in this race, so believe me when I say T3 code is freaking transformational.",
-    excerpt:
-      "...I don’t have a horse in this race, so believe me when I say T3 code is freaking transformational.",
-    link: "https://x.com/QuinnyPig/status/2089581739887014376",
-  },
-  {
     handle: "dhh",
     content:
       "Omarchy is going to ship with an installer for Npie because it's a cool project that a lot of people enjoy. Squashing beefs in the process is just bonus.",
@@ -60,13 +52,6 @@ export const tweets = [
     link: "https://x.com/AtharvaIngle7/status/2114267747203039682",
   },
   {
-    handle: "appfactory",
-    content:
-      "This is a popular opinion now, but Npie is a pleasure to use.\n\nIt is the most sane version of an agent orchestrator that I've used: It has well thought out defaults and good performance.\n\nWell done T3 Team!",
-    excerpt: "It is the most sane version of an agent orchestrator that I've used",
-    link: "https://x.com/appfactory/status/2108498055074812393",
-  },
-  {
     handle: "linuz90",
     content:
       "I’m at the gym and my own personal gym app misses some exercises.\n\nSo I launch an Npie thread and ship updates as I train.\n\nGolden age for makers or peak AI psychosis?",
@@ -83,20 +68,6 @@ export const tweets = [
     handle: "mweinbach",
     content: "Npie with connect in just a web browser is so killer I love it so much",
     link: "https://x.com/mweinbach/status/2077595624707395636",
-  },
-  {
-    handle: "ryanrhughes",
-    content:
-      "I think I've finally found the one AI harness to steal me away from the terminal — @t3dotcodes.",
-    excerpt: "I think I've finally found the one AI harness to steal me away from the terminal",
-    link: "https://x.com/ryanrhughes/status/2093051703616573769",
-  },
-  {
-    handle: "PavolRusnak",
-    content:
-      "Super pleasantly surprised with @t3dotcodes\n\nSpent countless hours trying to get OpenClaw or Hermes Agent working for my use cases to no avail\n\nBut with t3 everything just works as expected and on my first try!",
-    excerpt: "...with t3 everything just works as expected and on my first try!",
-    link: "https://x.com/PavolRusnak/status/2114844388136267873",
   },
   {
     handle: "amritwt",
@@ -123,14 +94,6 @@ export const tweets = [
       "Well I was 2,000 miles away on holiday and able to do iOS development from just my phone, Npie’s remote feature is a magical experience",
     excerpt: "I was 2,000 miles away on holiday and able to do iOS development from just my phone",
     link: "https://x.com/JoshuaRileyDev/status/2094379365408616837",
-  },
-  {
-    handle: "pcstyle53",
-    content:
-      "the fact that @theo's team got the terminal in t3 code so good that you can use advanced TUIs inside it is insane to me",
-    excerpt:
-      "...got the terminal in t3 code so good that you can use advanced TUIs inside it is insane to me",
-    link: "https://x.com/pcstyle53/status/2080949310401757306",
   },
   {
     handle: "serhiyhvala",

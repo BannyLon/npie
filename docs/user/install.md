@@ -8,19 +8,16 @@ You need at least one installed, authenticated coding agent (provider) before st
 
 ## Command line
 
-Install the `t3` command to `~/.local/bin`:
+This fork does not publish a prebuilt `t3` binary yet, so install it from source:
 
 ```bash
-# macOS / Linux
-curl -fsSL <你的安装脚本地址> | sh
+git clone https://github.com/BannyLon/npie
+cd npie
+vp i
+vp run build:desktop
 ```
 
-```powershell
-# Windows (PowerShell)
-irm <你的安装脚本地址> | iex
-```
-
-Set `T3CODE_CHANNEL=nightly` for nightly builds or `T3CODE_VERSION=<ver>` to pin a version. To try once without installing, run `npx t3@latest` (requires Node.js; always runs the latest stable release).
+Then run the server with `node apps/server/dist/bin.mjs`, or start everything in development mode with `vp run dev`. Once a release is published, `scripts/install.sh` and `scripts/install.ps1` from this repository install that archive instead.
 
 | Task                          | Command                                                                 |
 | ----------------------------- | ----------------------------------------------------------------------- |
@@ -39,25 +36,23 @@ If `t3` reports a server is already running, connect with `t3 pair` or pass a se
 There is no standalone `t3` binary for Intel Macs—use the desktop app, or build a server from source with `vp` ([development runbook](../operations/00_development.md#first-checkout)):
 
 ```bash
-git clone <你的仓库地址>
+git clone https://github.com/BannyLon/npie
 cd t3code && vp i && vp run build:desktop
 node apps/server/dist/bin.mjs
 ```
 
 ## Desktop app
 
-Download from [GitHub Releases](<你的发布页>) or install via a package manager:
+This fork has no package-manager or store listing of its own. Build the desktop app from source:
 
-| Platform                | Command                                                          |
-| ----------------------- | ---------------------------------------------------------------- |
-| macOS                   | `brew install --cask t3-code`                                    |
-| Windows                 | `winget install T3Tools.T3Code` or `scoop install extras/t3code` |
-| Debian / Ubuntu         | `sudo apt install ./T3-Code-*.deb`                               |
-| Arch Linux              | `yay -S t3code-bin` (or `yay -S t3code-nightly-bin`)             |
-| Nix (flakes, Nix 2.30+) | `nix profile add github:NixOS/nixpkgs/nixos-unstable#t3code`     |
+```bash
+git clone https://github.com/BannyLon/npie
+cd npie
+vp i
+vp run build:desktop
+```
 
-- **Linux AppImage**: `chmod +x ./T3-Code-*.AppImage && ./T3-Code-*.AppImage` (x86_64 and ARM64). `.deb` self-updates with a password prompt; update AUR packages via your AUR helper (`yay -Syu`).
-- **NixOS / Home Manager**: Add `pkgs.t3code` to `environment.systemPackages` or `home.packages` (`t3code-desktop` launches the app; `t3` is included). Update via Nix rather than the in-app updater.
+The unsigned build lands under `apps/desktop/dist-electron`. Any release you publish yourself appears at [this repository's releases](https://github.com/BannyLon/npie/releases).
 
 ### The `t3` command
 
@@ -71,10 +66,10 @@ Select a WSL distro in **Settings → Sharing & access** to run agents and proje
 
 ## Mobile app
 
-Install from the [App Store](<你的 App Store 地址>) or [Google Play](<你的 Google Play 地址>) (QR codes are also in **Settings → About → Mobile app**). The mobile app connects to a server on another machine via [remote access](./remote-access.md).
+This fork does not ship App Store or Google Play builds. Build the mobile client from `apps/mobile` with Expo (`vp run mobile:install` then Metro), and connect it to a server via [remote access](./remote-access.md).
 
-- Store builds work with both Stable and Nightly servers. Optional Android beta APKs are under [Android beta releases](<你的发布页>?q=android-beta-).
-- If the mobile app crashes on launch, open **Settings → Diagnostics** on the next launch to copy recent startup crash reports.
+- A given client build talks to both Stable and Nightly servers.
+- If a build crashes on launch, open the diagnostics view on the next launch to copy recent startup crash reports.
 
 ## Providers
 

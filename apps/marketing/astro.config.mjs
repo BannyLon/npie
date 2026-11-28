@@ -9,7 +9,9 @@ import { LOCALES } from "./src/i18n/locales.ts";
 delete process.env.VP_RUN_NODE_CLIENT_PATH;
 
 export default defineConfig({
-  site: "https://t3.codes",
+  // This fork does not own a domain. Set SITE_URL when deploying (e.g. SITE_URL=https://npie.example.com);
+  // when it is unset, canonical/sitemap/JSON-LD URLs stay site-relative instead of naming a host we do not own.
+  site: process.env.SITE_URL || undefined,
   // Vercel 308s `/path/` to `/path` (see vercel.ts), so every internal link and canonical uses one form.
   trailingSlash: "never",
   // English stays unprefixed at `/`; see src/i18n/locales.ts for each locale's URL segment.

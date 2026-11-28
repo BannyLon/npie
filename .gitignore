@@ -55,3 +55,11 @@ node_modules/
 # 本地备份（勿提交）
 .backup/
 .diag/
+
+# Local tooling caches and personal notes (never part of the repo).
+.cache/
+.npie-*.md
+# Personal build helper (single-machine paths).
+tools/
+start-dev.sh
+upgrade.sh

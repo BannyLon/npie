@@ -73,8 +73,9 @@ const scopes: Record<string, McpInvocationContext.McpInvocationScope> = {
   },
 };
 
-// The Standard Webhooks example secret: base64 of 24 bytes.
-const secret = "whsec_MfKQ9r8GKYqrTwjUPD8ILPZIo2LaLaSw";
+// A synthetic vector shaped like a Stripe webhook secret (base64 of 24 bytes). Deliberately
+// not the vendor's documented example: that one trips GitHub secret scanning on every fork.
+const secret = "whsec_bnBpZS10ZXN0LXZlY3Rvci0wMDAwMTl4";
 
 /** The Standard Webhooks check a receiver runs: any `v1,` signature over id, timestamp and body. */
 const signedBy = Effect.fnUntraced(function* (
@@ -514,7 +515,7 @@ it.effect("signs like the Standard Webhooks reference", () =>
         {
           "webhook-id": "msg_p5jXN8AQM9LWM0D4loKWxJek",
           "webhook-timestamp": "1614265330",
-          "webhook-signature": "v1,g0hM9SsE+OTPJTGt/tmIKtSyZlE3uFJELVlNIOLJ1OE=",
+          "webhook-signature": "v1,SJEVkJQtlAS1JGAmWyJQbpazcVCaUkFFI6niDJfH0gQ=",
         },
         '{"test": 2432232314}',
       ),

@@ -1,5 +1,5 @@
 <p align="center">
-  <img src="./.github/readme/logo.png" width="96" height="96" alt="嗯哌 Npie 标志：Nπ 组合字与 NPIE 字标" />
+  <img src="./.github/readme/logo.png" width="96" height="96" alt="嗯哌 Npie 标志：折纸风格的 Nπ 组合字，橙色内折，下方是 NPIE 字标" />
 </p>
 
 <h1 align="center">嗯哌 · Npie</h1>

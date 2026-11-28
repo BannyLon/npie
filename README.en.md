@@ -1,5 +1,5 @@
 <p align="center">
-  <img src="./.github/readme/logo.png" width="96" height="96" alt="Npie logo: the Nπ ligature above the NPIE wordmark" />
+  <img src="./.github/readme/logo.png" width="96" height="96" alt="Npie logo: an origami Nπ ligature with orange fold interiors above the NPIE wordmark" />
 </p>
 
 <h1 align="center">Npie</h1>

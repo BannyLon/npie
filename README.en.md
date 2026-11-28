@@ -76,7 +76,7 @@ npx @npie/cli@latest
 ```
 
 The first run fetches the source, installs dependencies, and builds the server; that takes a few
-minutes and is reused afterwards. The checkout lives in `~/.npie/source/<version>`; set
+minutes and is reused afterwards. The checkout lives in `~/.npie-cli/source/<version>`; set
 `NPIE_HOME` to move it.
 
 Open the address the terminal prints and finish pairing.

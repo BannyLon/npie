@@ -30,7 +30,7 @@ t3 pair                       # 生成配对链接，供手机或其它设备连
 3. 构建服务端
 4. 启动它
 
-源码放在 `~/.npie/source/<version>`，每个版本一个目录，构建完成后打上标记；再次运行会直接复用。
+源码放在 `~/.npie-cli/source/<version>`，每个版本一个目录，构建完成后打上标记；再次运行会直接复用。
 
 想换位置就设 `NPIE_HOME`。
 
@@ -59,7 +59,7 @@ Node 24 自带 corepack，执行 `corepack enable pnpm` 后重试。
 源码与锁文件不匹配，通常是版本刚发布。等几分钟重试，或换 `@latest`。
 
 **构建卡住或失败**
-删掉对应版本的目录再试：`rm -rf ~/.npie/source/<version>`。
+删掉对应版本的目录再试：`rm -rf ~/.npie-cli/source/<version>`。
 
 **公司网络装不上依赖**
 设置 `npm_config_registry` 指向你的镜像，Npie 只是沿用 pnpm 的配置。

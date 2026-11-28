@@ -17,7 +17,7 @@ import serverPackageJson from "../apps/server/package.json" with { type: "json" 
 
 import { windowsSystemTar } from "./lib/windows-tar.ts";
 
-export const NPM_LAUNCHER_PACKAGE_NAME = "t3";
+export const NPM_LAUNCHER_PACKAGE_NAME = "@npie/cli";
 
 const encodePackageJson = Schema.encodeEffect(fromJsonStringPretty(Schema.Unknown));
 
@@ -31,15 +31,26 @@ export class NpmLauncherCommandFailedError extends Schema.TaggedError<NpmLaunche
 }
 
 /** engines requires import.meta.dirname and fetch. `t3code` is read back by npmReleaseDatabaseMigration. */
+/**
+ * Npie ships source only, so this launcher bootstraps a checkout instead of downloading a
+ * prebuilt executable. Keep the bin name `t3` — it is the command every existing doc,
+ * service unit and keybinding refers to.
+ */
 export function npmLauncherPackageManifest(version: string, databaseMigration: number) {
   return {
     name: NPM_LAUNCHER_PACKAGE_NAME,
     version,
     description:
-      "T3 Code CLI. Downloads the self-contained executable for this platform from the GitHub Release.",
+      "Npie CLI. Bootstraps an Npie checkout and runs it. 嗯哌 —— 开源的 AI 编程智能体控制台。",
     license: serverPackageJson.license,
-    repository: serverPackageJson.repository,
-    bin: { t3: "./bin/t3.mjs" },
+    repository: {
+      type: "git",
+      url: "git+https://github.com/BannyLon/npie.git",
+    },
+    homepage: "https://github.com/BannyLon/npie",
+    keywords: ["npie", "嗯哌", "coding-agent", "ai-agents", "cli"],
+    // npm rejects a `./` prefix in bin paths and silently drops the entry.
+    bin: { t3: "bin/t3.mjs" },
     files: ["bin", "dist"],
     engines: { node: ">=20.11" },
     t3code: { databaseMigration },
@@ -86,13 +97,17 @@ export const buildNpmLauncher = Effect.fn("buildNpmLauncher")(function* (input: 
   yield* fs.copyFile(path.join(sourceDir, "t3.mjs"), path.join(stageDir, "bin/t3.mjs"));
   yield* fs.chmod(path.join(stageDir, "bin/t3.mjs"), 0o755);
   yield* fs.copyFile(path.join(sourceDir, "bin.mjs"), path.join(stageDir, "dist/bin.mjs"));
-  const readme = yield* path.fromFileUrl(new URL("../apps/server/README.md", import.meta.url));
+  // The npm page shows this file, so it must describe the launcher, not the server package.
+  const readme = path.join(sourceDir, "README.md");
   if (yield* fs.exists(readme)) {
     yield* fs.copyFile(readme, path.join(stageDir, "README.md"));
   }
 
-  const packageDir = path.join(input.outputDir, NPM_LAUNCHER_PACKAGE_NAME);
-  const tarball = path.join(input.outputDir, `${NPM_LAUNCHER_PACKAGE_NAME}.tgz`);
+  // A scoped name (@npie/cli) must not become a nested directory or a path with a slash
+  // in the tarball file name; npm cares only about the name inside package.json.
+  const packageDir = path.join(input.outputDir, NPM_LAUNCHER_PACKAGE_NAME.replace("/", "__"));
+  const tarballBase = NPM_LAUNCHER_PACKAGE_NAME.replace("@", "").replace("/", "-");
+  const tarball = path.join(input.outputDir, `${tarballBase}.tgz`);
   yield* fs.remove(tarball, { force: true });
   const tar = (yield* HostProcess.Platform) === "win32" ? windowsSystemTar() : "tar";
   // npm tarballs root everything under `package/`.

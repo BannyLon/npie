@@ -67,14 +67,17 @@ Telemetry is off by default and only works once you point it at an endpoint your
 
 ## Quickstart
 
-Requires Node.js 24+ and pnpm. Npie is distributed as source today.
+Requires **Node.js 24+**.
+
+One command:
 
 ```bash
-git clone https://github.com/BannyLon/npie
-cd npie
-vp i          # install dependencies
-vp run dev    # start the server and the web UI
+npx @npie/cli@latest
 ```
+
+The first run fetches the source, installs dependencies, and builds the server; that takes a few
+minutes and is reused afterwards. The checkout lives in `~/.npie/source/<version>`; set
+`NPIE_HOME` to move it.
 
 Open the address the terminal prints and finish pairing.
 
@@ -86,13 +89,25 @@ claude auth login
 
 Install and sign-in steps for every other agent are in [Provider setup](./docs/user/install.md#providers).
 
-For the desktop app:
+### Run from source
+
+To change code or contribute:
+
+```bash
+git clone https://github.com/BannyLon/npie
+cd npie
+vp i          # install dependencies
+vp run dev    # start the server and the web UI
+```
+
+### Desktop app
 
 ```bash
 vp run build:desktop
 ```
 
-The build lands in `apps/desktop/dist-electron`.
+The build lands in `apps/desktop/dist-electron`. Prebuilt installers need code-signing
+certificates, so none are published yet.
 
 > Npie ships no model quota. Bring your own subscription or API key.
 

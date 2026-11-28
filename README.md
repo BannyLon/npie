@@ -67,7 +67,29 @@ Codex、Claude Code、Cursor、Grok Build、fx、OpenCode、Google Antigravity�
 
 ## 快速开始
 
-需要 Node.js 24+ 与 pnpm。嗯哌目前以源码方式分发。
+需要 **Node.js 24+**。
+
+一条命令启动：
+
+```bash
+npx @npie/cli@latest
+```
+
+首次运行会拉取源码、安装依赖并构建服务端，需要几分钟；之后直接复用。源码放在 `~/.npie/source/<version>`，可用 `NPIE_HOME` 改位置。
+
+启动后打开终端给出的地址，按引导完成配对。
+
+然后**至少装一个智能体**并登录。以 Claude Code 为例：
+
+```bash
+claude auth login
+```
+
+其余智能体见 [Provider 配置](./docs/user/install.md#providers)。
+
+### 从源码运行
+
+想改代码或参与开发：
 
 ```bash
 git clone https://github.com/BannyLon/npie
@@ -76,23 +98,13 @@ vp i          # 安装依赖
 vp run dev    # 启动服务端与 Web 界面
 ```
 
-启动后打开终端里给出的地址，按引导完成配对。
-
-然后**至少装一个智能体**并登录。以 Claude Code 为例：
-
-```bash
-claude auth login
-```
-
-其余智能体的安装与登录步骤见 [Provider 配置](./docs/user/install.md#providers)。
-
-想要桌面应用：
+### 桌面应用
 
 ```bash
 vp run build:desktop
 ```
 
-产物在 `apps/desktop/dist-electron`。
+产物在 `apps/desktop/dist-electron`。预编译安装包还需要代码签名证书，暂未提供。
 
 > 嗯哌不附带任何模型的额度。你需要自备订阅或 API Key。
 

@@ -32,7 +32,11 @@ import {
 import { useOptionalSettingsScope, useSettingsScope } from "./SettingsScopeContext";
 import { firstManagedDenial, usePrimaryManagedPolicy } from "~/state/managedPolicy";
 
-/** Features still settling in. */
+/**
+ * Optional features that ship complete but default off. Several (guest links, workflows,
+ * linked environments) are load-bearing for documented workflows, so this page must not
+ * read as a place for unstable experiments.
+ */
 export function LabsSettingsPanel() {
   const gt = useGT();
   return (

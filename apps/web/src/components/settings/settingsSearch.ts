@@ -130,7 +130,9 @@ export const SETTINGS_SECTION_LABELS: Readonly<Record<SettingsPath, string>> = {
   "/settings/access": msg("Sharing & access"),
   "/settings/secrets": msg("Secrets"),
   "/settings/maintenance": msg("Maintenance"),
-  "/settings/labs": msg("Labs"),
+  // These are finished features that default off, not experiments; "Labs" made people
+  // assume they were unstable and avoid them.
+  "/settings/labs": msg("Early access"),
   "/settings/about": msg("About"),
   "/settings/voice": msg("Voice"),
   "/settings/archived": msg("Archive"),
@@ -165,7 +167,6 @@ const ALL_SETTINGS_NAV_GROUPS: ReadonlyArray<SettingsNavGroup> = [
       "/settings/diffs",
       "/settings/keybindings",
       "/settings/voice",
-      "/settings/snap-shot",
     ],
   },
   {
@@ -280,7 +281,7 @@ const SOURCE_CONTROL_HOST_TERMS = sourceControlClients.definitions
   .flatMap((definition) => [definition.label, ...(definition.searchKeywords ?? [])])
   .join(" ");
 
-const SETTINGS_SEARCH_ITEMS = [
+export const SETTINGS_SEARCH_ITEMS = [
   {
     id: "memory",
     get title() {
@@ -1119,14 +1120,15 @@ const SETTINGS_SEARCH_ITEMS = [
     id: "snap-shot-enabled",
     title: msg("SnapShots"),
     searchTerms: [msg("window capture screenshot")],
-    to: "/settings/snap-shot",
+    to: "/settings/chat",
+    targetId: "snap-shot",
     desktopOnly: true,
   },
   {
     id: "snap-shot-accessibility",
     title: msg("Include app text"),
-    to: "/settings/snap-shot",
-    targetId: "snap-shot-enabled",
+    to: "/settings/chat",
+    targetId: "snap-shot",
     desktopOnly: true,
     searchTerms: [
       msg("capture accessibility data text UI structure elements privacy omit agent context"),
@@ -1135,29 +1137,29 @@ const SETTINGS_SEARCH_ITEMS = [
   {
     id: "snap-shot-shortcut",
     title: msg("Capture shortcut"),
-    to: "/settings/snap-shot",
-    targetId: "snap-shot-enabled",
+    to: "/settings/chat",
+    targetId: "snap-shot",
     desktopOnly: true,
   },
   {
     id: "snap-shot-sound",
     title: msg("Capture sound"),
-    to: "/settings/snap-shot",
-    targetId: "snap-shot-enabled",
+    to: "/settings/chat",
+    targetId: "snap-shot",
     desktopOnly: true,
   },
   {
     id: "snap-shot-flash",
     title: msg("Capture flash"),
-    to: "/settings/snap-shot",
-    targetId: "snap-shot-enabled",
+    to: "/settings/chat",
+    targetId: "snap-shot",
     desktopOnly: true,
   },
   {
     id: "snap-shot-animations",
     title: msg("Capture animations"),
-    to: "/settings/snap-shot",
-    targetId: "snap-shot-enabled",
+    to: "/settings/chat",
+    targetId: "snap-shot",
     desktopOnly: true,
   },
   {
@@ -1677,6 +1679,8 @@ const MOVED_SECTION_ANCHORS: ReadonlyMap<string, SettingsPath> = new Map([
   ["authorized-clients", "/settings/access"],
   ["text-generation", "/settings/threads"],
   ["about", "/settings/about"],
+  // SnapShots rows moved onto the Chat page; old links anchored to the row, not the section.
+  ["snap-shot-enabled", "/settings/chat"],
 ]);
 
 /** Where an old settings link now lives. Its anchor finds the page its row moved to. */

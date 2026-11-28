@@ -46,7 +46,6 @@ import {
 } from "./SnapShotSettings.logic";
 import {
   SettingsUnavailableGroup,
-  SettingsPageContainer,
   SettingsRow,
   SettingsSection,
 } from "./settingsLayout";
@@ -362,7 +361,7 @@ export function SnapShotSettings() {
   };
 
   return (
-    <SettingsPageContainer>
+    <>
       <SettingsSection id="snap-shot" title={gt`SnapShots`}>
         <SettingsUnavailableGroup message={unavailableMessage}>
           <SettingsRow
@@ -596,6 +595,6 @@ export function SnapShotSettings() {
           onLeaveStep={stopRecording}
         />
       ) : null}
-    </SettingsPageContainer>
+    </>
   );
 }

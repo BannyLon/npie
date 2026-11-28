@@ -4431,6 +4431,7 @@
   ],
   "238e97d628be7d44": "全宽",
   "23a019c5631983d3": "上传的文件已过期。",
+  "23a102068e172266": "Early access",
   "23aec268bfdb8bfa": "名称不能为空。",
   "23af08cd040b3075": "显示已完成的段落",
   "23b31ad724242aba": "麦克风处理失败。",
@@ -18428,14 +18429,6 @@
       }
     ]
   ],
-  "862a3e2e99dfadb6": [
-    "在设备面板中打开模拟器。Hub：",
-    " ",
-    {
-      "t": "DeviceToolVersions",
-      "i": 1
-    }
-  ],
   "863056f6e3edfd60": "没有匹配的人员。",
   "8637f52504a3e1d3": "暂缓",
   "86390b0ef3b87161": "移除新模型",
@@ -23405,6 +23398,7 @@
     ]
   ],
   "a9daa49a2cea608e": "返回问题",
+  "a9e0d5e6f1c8208c": "These are defaults for new threads everywhere. Per-project overrides live under Settings → Projects.",
   "a9f93d88f46da966": [
     "占费用的 ",
     [

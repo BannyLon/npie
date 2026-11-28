@@ -203,12 +203,13 @@ const ALL_SETTINGS_NAV_GROUPS: ReadonlyArray<SettingsNavGroup> = [
  */
 export function settingsNavGroups(options: {
   readonly hasSecretProvidersEnvironment: boolean;
-  readonly hasMcpGatewayEnvironment: boolean;
+  /** Defaults to hidden so callers that only model secret providers never offer Tools. */
+  readonly hasMcpGatewayEnvironment?: boolean;
   readonly desktop: boolean;
 }) {
   const hidden = new Set<SettingsPath>();
   if (!options.hasSecretProvidersEnvironment) hidden.add("/settings/secrets");
-  if (!options.hasMcpGatewayEnvironment) hidden.add("/settings/tools");
+  if (options.hasMcpGatewayEnvironment !== true) hidden.add("/settings/tools");
   if (!options.desktop) hidden.add("/settings/snap-shot");
   return ALL_SETTINGS_NAV_GROUPS.map((group) => ({
     ...group,
@@ -1087,7 +1088,6 @@ const SETTINGS_SEARCH_ITEMS = [
     id: "diagnostics",
     title: msg("Diagnostics"),
     to: "/settings/diagnostics",
-    scope: "environment",
     searchTerms: [msg("logs traces processes resource history failures spans cpu memory")],
   },
   {

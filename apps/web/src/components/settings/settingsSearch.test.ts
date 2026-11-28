@@ -104,6 +104,63 @@ describe("searchSettings", () => {
     }
   });
 
+  it("drops SnapShots from the nav and search where the desktop bridge is missing", () => {
+    const navPaths = (desktop: boolean) =>
+      settingsNavGroups({ hasSecretProvidersEnvironment: true, desktop }).flatMap(
+        (group) => group.paths,
+      );
+    expect(navPaths(true)).toContain("/settings/snap-shot");
+    expect(navPaths(false)).not.toContain("/settings/snap-shot");
+    // The search list is filtered by `settingsForThisPlatform`, which reads the real
+    // client; the item itself must carry the flag or the browser would still offer it.
+    const snapShotItems = SETTINGS_SEARCH_ITEMS.filter((item) => item.to === "/settings/snap-shot");
+    expect(snapShotItems.length).toBeGreaterThan(0);
+    expect(snapShotItems.every((item) => item.desktopOnly === true)).toBe(true);
+  });
+
+  it("sends Diagnostics search to the diagnostics page, not the maintenance page", () => {
+    expect(searchSettings("diagnostics")[0]).toMatchObject({
+      id: "diagnostics",
+      to: "/settings/diagnostics",
+    });
+  });
+
+  it("lands Open source licenses on the Legal section that links to it", () => {
+    expect(searchSettings("open source licenses")[0]).toMatchObject({
+      id: "open-source-licenses",
+      to: "/settings/about",
+      targetId: "legal",
+    });
+  });
+
+  it("finds where subagents and side chats open by any of its names", () => {
+    for (const query of ["side panel", "subagent", "side chat", "linked thread", "middle click"]) {
+      expect(searchSettings(query).map((item) => item.id)).toContain("side-thread-open-target");
+    }
+  });
+
+  it("finds the Scheduled tasks page", () => {
+    expect(searchSettings("scheduled tasks")[0]).toMatchObject({
+      id: "scheduled-tasks",
+      to: "/settings/scheduled-tasks",
+    });
+  });
+
+  it("matches normalized title substrings", () => {
+    expect(searchSettings("  WORD   WRAP  ", ITEMS).map((item) => item.id)).toEqual(["word-wrap"]);
+    expect(searchSettings("glass").map((item) => item.id)).toEqual(["setting-glass-opacity"]);
+    expect(searchSettings("panel animations").map((item) => item.id)).toEqual(["panel-animations"]);
+    expect(searchSettings("thè\u{1ab0}mes")[0]?.id).toBe("theme");
+    const localeLowerCase = vi.spyOn(String.prototype, "toLocaleLowerCase").mockReturnValue("gıt");
+    try {
+      expect(searchSettings("GIT")[0]?.id).toBe("git-fetch-interval");
+      expect(localeLowerCase).not.toHaveBeenCalled();
+    } finally {
+      localeLowerCase.mockRestore();
+    }
+    expect(searchSettings("xyzzy")).toEqual([]);
+  });
+
   it("matches query words across fields and ranks the strongest result first", () => {
     expect(searchSettings("pairing remote", ITEMS).map((item) => item.id)).toEqual([
       "network-access",

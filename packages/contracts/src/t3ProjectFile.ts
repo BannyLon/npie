@@ -5,7 +5,14 @@ import { ThreadEnvMode, WorktreeSubmodules } from "./environment.ts";
 import { ProjectScriptIcon } from "./project.ts";
 import type { ProjectScopedServerSettingKey, ServerSettings } from "./settings.ts";
 
-export const T3_PROJECT_FILE_NAME = "t3.json";
+/** The name new projects get. */
+export const T3_PROJECT_FILE_NAME = "npie.json";
+
+/**
+ * Every name a project file may have, newest first. Projects configured before the rename still
+ * carry `t3.json`, so readers try each in order rather than dropping their settings on the floor.
+ */
+export const T3_PROJECT_FILE_NAMES = ["npie.json", "t3.json"] as const;
 
 // Served from this repository so editors resolve it without the marketing site running.
 export const T3_PROJECT_FILE_SCHEMA_URL =

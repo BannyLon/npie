@@ -1,5 +1,6 @@
 import {
   T3_PROJECT_FILE_NAME,
+  T3_PROJECT_FILE_NAMES,
   type EnvironmentId,
   type ProjectReadFileResult,
   type T3ProjectFile,
@@ -33,16 +34,22 @@ export async function readT3ProjectFile(
   environmentId: EnvironmentId,
   workspaceRoot: string,
 ): Promise<T3ProjectFile | null> {
-  const result = await executeAtomQuery(
-    appAtomRegistry,
-    getProjectFileQueryAtom(environmentId, workspaceRoot, T3_PROJECT_FILE_NAME),
-    { reportDefect: false, reportFailure: false },
-  );
-  return toT3ProjectFile(
-    environmentId,
-    workspaceRoot,
-    result._tag === "Success" ? result.value : null,
-  );
+  // A project configured before the rename still carries the old name; `npie.json` wins when
+  // a project has both.
+  for (const name of T3_PROJECT_FILE_NAMES) {
+    const result = await executeAtomQuery(
+      appAtomRegistry,
+      getProjectFileQueryAtom(environmentId, workspaceRoot, name),
+      { reportDefect: false, reportFailure: false },
+    );
+    const parsed = toT3ProjectFile(
+      environmentId,
+      workspaceRoot,
+      result._tag === "Success" ? result.value : null,
+    );
+    if (parsed !== null) return parsed;
+  }
+  return null;
 }
 
 /** The project's t3.json from an earlier read, or `undefined` when none has loaded yet. */

@@ -17,10 +17,6 @@ clients, and the shared packages.
 It does **not** cover the coding agents Npie drives (Claude Code, Codex, Cursor, and the rest).
 Those are separate products — report problems in them to their own vendors.
 
-Upstream T3 Code has its own policy at
-[pingdotgg/t3code](https://github.com/pingdotgg/t3code/security). If a finding also affects
-upstream, report it there as well.
-
 ## What helps a report
 
 - The version or commit you tested (`t3 --version`, or `git rev-parse HEAD`)
@@ -30,6 +26,7 @@ upstream, report it there as well.
 
 ## Related
 
-- [Full security notes](../SECURITY.md) — the threat model and trust boundaries this project
-  inherits from upstream
-- [Remote access](../docs/user/remote-access.md) — how connections are authenticated
+- [Security notes](https://github.com/BannyLon/npie/blob/npie/SECURITY.md) — threat model and trust
+  boundaries
+- [Remote access](https://github.com/BannyLon/npie/blob/npie/docs/user/remote-access.md) — how
+  connections are authenticated

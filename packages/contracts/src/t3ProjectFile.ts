@@ -7,8 +7,9 @@ import type { ProjectScopedServerSettingKey, ServerSettings } from "./settings.t
 
 export const T3_PROJECT_FILE_NAME = "t3.json";
 
+// Served from this repository so editors resolve it without the marketing site running.
 export const T3_PROJECT_FILE_SCHEMA_URL =
-  "https://raw.githubusercontent.com/BannyLon/npie/main/apps/marketing/src/pages/schema/t3.json.ts";
+  "https://raw.githubusercontent.com/BannyLon/npie/main/schemas/t3.json";
 
 const T3_PROJECT_FILE_PATH_MAX_LENGTH = 512;
 const T3_PROJECT_FILE_COMMAND_MAX_LENGTH = 4096;

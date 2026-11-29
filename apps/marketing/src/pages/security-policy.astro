@@ -1,0 +1,54 @@
+---
+import ForkNotice from "../components/ForkNotice.astro";
+
+const upstream = "https://github.com/pingdotgg/t3code";
+const upstreamSecurity = "https://github.com/pingdotgg/t3code/security";
+---
+
+<ForkNotice
+  title="Security Policy | Npie"
+  description="How to report a vulnerability in Npie, and where the upstream security policy lives."
+  heading="Security"
+  lede="Npie is a self-hosted fork of T3 Code (upstream). This page explains how to report a vulnerability in the fork and how the upstream project handles reports."
+>
+  <section>
+    <h2>Reporting a vulnerability in Npie</h2>
+    <p>
+      Do not open a public issue for an unfixed vulnerability. Use GitHub's private vulnerability
+      reporting on the fork:{" "}
+      <a href="https://github.com/BannyLon/npie/security/advisories/new">
+        github.com/BannyLon/npie/security/advisories/new
+      </a>.
+    </p>
+    <p>
+      Include the affected version or commit, a description of the impact, and the smallest
+      reproduction you can manage. Please give the maintainers time to ship a fix before publishing
+      details.
+    </p>
+  </section>
+
+  <section>
+    <h2>Upstream security policy</h2>
+    <p>
+      Npie is a fork of <a href={upstream}>{upstream}</a>. Vulnerabilities in upstream code should
+      also be reported there, through the same private channel:{" "}
+      <a href={upstreamSecurity}>{upstreamSecurity}</a>. The upstream project publishes its own
+      security policy and response process.
+    </p>
+  </section>
+
+  <section>
+    <h2>What this fork changes about data</h2>
+    <p>
+      <strong>Npie does not collect telemetry or analytics.</strong> There is no Npie-operated relay,
+      account system, or hosted web app in this fork, so there is no Npie service to attack or to
+      leak your sessions. The security boundary is your own machine and the agents and providers you
+      connect to it.
+    </p>
+    <ul>
+      <li>Keep Npie and the agents you connect up to date.</li>
+      <li>Do not expose the server port to the public internet without your own authentication layer.</li>
+      <li>Revoke any credential you believe was exposed before sharing evidence.</li>
+    </ul>
+  </section>
+</ForkNotice>

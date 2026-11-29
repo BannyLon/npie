@@ -1,0 +1,69 @@
+node_modules
+.bun
+.turbo
+.DS_Store
+*.log
+*.tsbuildinfo
+apps/*/dist
+apps/*/dist-exe
+infra/*/dist
+.astro
+packages/*/dist
+.env
+.env.local
+build/
+.logs/
+release/
+release-mock/
+.t3
+.idea/
+apps/web/.playwright
+apps/web/playwright-report
+apps/web/src/components/__screenshots__
+.vitest-*
+__screenshots__/
+.tanstack
+squashfs-root/
+.vercel
+.gstack/
+.plans/
+/audits/
+dist-electron/
+.electron-runtime/
+.showcase/
+apps/mobile/.showcase/
+apps/mobile/.generated/
+apps/mobile/.android-cache/
+/.generated/
+artifacts/app-store/screenshots/
+artifacts/mobile-e2e/
+artifacts/mobile-behavior/
+scripts/.e2e/
+.github/pr-assets/
+native/**/target/
+node_modules/
+.alchemy/
+*.log
+.env*
+!.env.example
+
+# pnpm content-addressable store; never belongs in the repo.
+.pnpm-store/
+
+/packages/ssh/.ssh-launcher-test-*/
+
+# 本地备份（勿提交）
+.backup/
+.diag/
+
+# Local tooling caches and personal notes (never part of the repo).
+.cache/
+.npie-*.md
+# Personal build helper (single-machine paths).
+tools/
+start-dev.sh
+upgrade.sh
+
+# Vendored reference checkouts (Effect, Alchemy). Populated on demand by
+# `vp run sync:repos`; never part of a clone or a source archive.
+.repos/

@@ -1,0 +1,87 @@
+name: Release
+
+# Npie's own release pipeline. The upstream T3 Code workflow is parked in
+# .github/workflows-disabled/release.yml: it signs macOS and Windows builds, submits to
+# TestFlight and Google Play, and deploys a Vercel marketing site, so it needs about a
+# dozen credentials this fork does not operate. Running it here would only produce red
+# runs, and could publish artifacts under someone else's accounts.
+#
+# This workflow publishes source archives for a tag. Binary release channels are added
+# once this fork has its own signing identities.
+
+on:
+  push:
+    tags:
+      - "v*"
+  workflow_dispatch:
+    inputs:
+      tag:
+        description: "Existing tag to publish, for example v0.1.0-npie.1"
+        required: true
+        type: string
+
+permissions:
+  contents: read
+
+concurrency:
+  group: release-${{ github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  checks:
+    name: Verify source before publishing
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 1
+
+      - name: Brand invariants
+        run: bash scripts/check-fork-invariants.sh
+
+      - name: No upstream download endpoints leak into user-facing code
+        run: |
+          if git grep -n "t3\.codes/install" -- 'apps/*/src' 'packages/*/src' ':!*.test.ts' ':!*.test.tsx'; then
+            echo "::error::A user-facing install hint still points at the upstream domain."
+            exit 1
+          fi
+
+  source-archive:
+    name: Attach source archives
+    needs: checks
+    runs-on: ubuntu-24.04
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - name: Pack
+        run: |
+          set -euo pipefail
+          tag="${{ github.event.inputs.tag || github.ref_name }}"
+          git archive --format=tar.gz --prefix="npie-${tag}/" -o "npie-${tag}-source.tar.gz" "$tag"
+          git archive --format=zip    --prefix="npie-${tag}/" -o "npie-${tag}-source.zip" "$tag"
+          sha256sum npie-* > SHA256SUMS.txt
+          cat SHA256SUMS.txt
+
+      - name: Publish
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          tag="${{ github.event.inputs.tag || github.ref_name }}"
+          # Prefer hand-written notes for this tag; fall back to generated ones.
+          notes=".github/release-notes/${tag}.md"
+          if [ -f "$notes" ]; then
+            notes_args=(--notes-file "$notes")
+          else
+            notes_args=(--generate-notes)
+          fi
+          gh release create "$tag" \
+            --repo "$GITHUB_REPOSITORY" \
+            --verify-tag \
+            "${notes_args[@]}" \
+            --title "$tag" \
+            npie-*-source.tar.gz npie-*-source.zip SHA256SUMS.txt

@@ -1,0 +1,50 @@
+---
+import ForkNotice from "../components/ForkNotice.astro";
+
+const upstream = "https://github.com/pingdotgg/t3code";
+---
+
+<ForkNotice
+  title="Terms of Service | Npie"
+  description="Npie is an MIT-licensed fork of upstream T3 Code. Upstream terms are linked here."
+  heading="Terms"
+  lede="Npie is a self-hosted fork of T3 Code (upstream). There is no Npie legal entity behind this site, and no Npie-operated service to sign up for."
+>
+  <section>
+    <h2>What governs this fork</h2>
+    <p>
+      The source code in this fork is distributed under the <strong>MIT license</strong>. That
+      license — not a service agreement — is what governs your use, copying, modification, and
+      redistribution of the code. The full text ships with the repository as{" "}
+      <a href="https://github.com/BannyLon/npie/blob/main/LICENSE">LICENSE</a>.
+    </p>
+    <p>
+      You run Npie yourself. You are responsible for the machines, credentials, provider
+      subscriptions, and repositories you connect to it, and for complying with the terms of those
+      providers.
+    </p>
+  </section>
+
+  <section>
+    <h2>Upstream terms</h2>
+    <p>
+      Npie is a fork of <a href={upstream}>{upstream}</a>. The upstream project publishes its own
+      terms of service and operates the services those terms describe. This fork does not adopt
+      them as its own and does not provide those services; they are linked here for reference.
+    </p>
+    <div class="notice-callout">
+      <p>
+        <strong>No warranty.</strong> The software is provided “as is”, without warranty of any
+        kind, as stated in the MIT license.
+      </p>
+    </div>
+  </section>
+
+  <section>
+    <h2>Contact</h2>
+    <p>
+      Questions about this fork belong in the repository issue tracker:{" "}
+      <a href="https://github.com/BannyLon/npie/issues">github.com/BannyLon/npie/issues</a>.
+    </p>
+  </section>
+</ForkNotice>

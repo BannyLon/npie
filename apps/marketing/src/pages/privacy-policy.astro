@@ -1,0 +1,51 @@
+---
+import ForkNotice from "../components/ForkNotice.astro";
+
+const upstream = "https://github.com/pingdotgg/t3code";
+---
+
+<ForkNotice
+  title="Privacy Policy | Npie"
+  description="Npie is a self-hosted fork. This fork collects no telemetry or personal data; the upstream privacy policy is linked here."
+  heading="Privacy"
+  lede="Npie is a self-hosted fork of T3 Code (upstream). This page describes what this fork does — and does not do — with data."
+>
+  <section>
+    <h2>This fork collects nothing</h2>
+    <div class="notice-callout">
+      <p>
+        <strong>Npie does not collect telemetry, analytics, or personal data.</strong> The fork ships
+        with no analytics project of its own: the telemetry key and endpoint are empty by default, so
+        nothing is sent anywhere. Your threads, prompts, files, and credentials stay on the machine
+        you run it on.
+      </p>
+    </div>
+    <p>
+      There is no Npie account, no hosted web app, and no Npie-operated relay in this fork. If you
+      connect to remote machines, you do so with your own networking (LAN, Tailscale, SSH, or a
+      tunnel you control).
+    </p>
+  </section>
+
+  <section>
+    <h2>Upstream policy</h2>
+    <p>
+      Npie is a fork of <a href={upstream}>{upstream}</a>. The upstream project and its maintainers
+      publish their own privacy policy and operate their own hosted services; those terms cover the
+      upstream product, not this fork. If you use upstream services or upstream builds, read their
+      policy.
+    </p>
+    <p>
+      The pages and services this fork's website links to are third parties. Their privacy practices
+      are their own.
+    </p>
+  </section>
+
+  <section>
+    <h2>Contact</h2>
+    <p>
+      Privacy questions about this fork belong in the repository issue tracker:{" "}
+      <a href="https://github.com/BannyLon/npie/issues">github.com/BannyLon/npie/issues</a>.
+    </p>
+  </section>
+</ForkNotice>

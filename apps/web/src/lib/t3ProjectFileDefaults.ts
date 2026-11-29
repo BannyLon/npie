@@ -1,5 +1,6 @@
 import {
   T3_PROJECT_FILE_NAME,
+  T3_PROJECT_FILE_NAMES,
   type EnvironmentId,
   type ProjectReadFileResult,
   type T3ProjectFile,
@@ -18,14 +19,10 @@ import { appAtomRegistry } from "~/rpc/atomRegistry";
 function toT3ProjectFile(
   environmentId: EnvironmentId,
   workspaceRoot: string,
+  fileName: string,
   result: ProjectReadFileResult | null,
 ): T3ProjectFile | null {
-  const data = resolveProjectFileQueryData(
-    environmentId,
-    workspaceRoot,
-    T3_PROJECT_FILE_NAME,
-    result,
-  );
+  const data = resolveProjectFileQueryData(environmentId, workspaceRoot, fileName, result);
   if (data === null || data.exists === false || data.truncated) return null;
   return parseT3ProjectFile(data.contents);
 }
@@ -38,21 +35,30 @@ export async function readT3ProjectFile(
   workspaceRoot: string,
   signal?: AbortSignal,
 ): Promise<T3ProjectFile | null> {
-  const query = getProjectFileQueryAtom(environmentId, workspaceRoot, T3_PROJECT_FILE_NAME);
-  // A refresh that fails, or stalls on a reconnecting host, keeps the last file read.
-  const lastRead = Option.getOrNull(AsyncResult.value(appAtomRegistry.get(query)));
-  const refreshWait = AbortSignal.timeout(REFRESH_WAIT_MS);
-  const result = await executeAtomQuery(appAtomRegistry, query, {
-    reportDefect: false,
-    reportFailure: false,
-    signal:
-      lastRead === null ? signal : AbortSignal.any(signal ? [signal, refreshWait] : [refreshWait]),
-  });
-  return toT3ProjectFile(
-    environmentId,
-    workspaceRoot,
-    result._tag === "Success" ? result.value : lastRead,
-  );
+  // A project configured before the rename still carries the old name; `npie.json` wins when
+  // a project has both.
+  for (const name of T3_PROJECT_FILE_NAMES) {
+    const query = getProjectFileQueryAtom(environmentId, workspaceRoot, name);
+    // A refresh that fails, or stalls on a reconnecting host, keeps the last file read.
+    const lastRead = Option.getOrNull(AsyncResult.value(appAtomRegistry.get(query)));
+    const refreshWait = AbortSignal.timeout(REFRESH_WAIT_MS);
+    const result = await executeAtomQuery(appAtomRegistry, query, {
+      reportDefect: false,
+      reportFailure: false,
+      signal:
+        lastRead === null
+          ? signal
+          : AbortSignal.any(signal ? [signal, refreshWait] : [refreshWait]),
+    });
+    const parsed = toT3ProjectFile(
+      environmentId,
+      workspaceRoot,
+      name,
+      result._tag === "Success" ? result.value : lastRead,
+    );
+    if (parsed !== null) return parsed;
+  }
+  return null;
 }
 
 /** The project's settled t3.json, or `undefined` while none has loaded or a refresh is in flight. */
@@ -64,6 +70,6 @@ export function peekT3ProjectFile(
     getProjectFileQueryAtom(environmentId, workspaceRoot, T3_PROJECT_FILE_NAME),
   );
   return AsyncResult.isSuccess(result) && !result.waiting
-    ? toT3ProjectFile(environmentId, workspaceRoot, result.value)
+    ? toT3ProjectFile(environmentId, workspaceRoot, T3_PROJECT_FILE_NAME, result.value)
     : undefined;
 }

@@ -1976,6 +1976,7 @@ function OpenCommandPaletteDialog(props: {
         "grouping",
         "checkout",
         "remove",
+        "npie.json",
         "t3.json",
       ],
       title: gt`Project settings`,

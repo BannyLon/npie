@@ -1487,9 +1487,13 @@ it.layer(NodeServices.layer)("build-desktop-artifact", (it) => {
     Effect.gen(function* () {
       const fs = yield* FileSystem.FileSystem;
       const path = yield* Path.Path;
+      // This fork parks the upstream macOS preview publish workflow under workflows-disabled/.
       const workflow = yield* fs.readFileString(
         yield* path.fromFileUrl(
-          new URL("../.github/workflows/desktop-macos-preview-publish.yml", import.meta.url),
+          new URL(
+            "../.github/workflows-disabled/desktop-macos-preview-publish.yml",
+            import.meta.url,
+          ),
         ),
       );
       const { jobs } = yield* Schema.decodeEffect(

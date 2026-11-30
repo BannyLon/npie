@@ -1,4 +1,4 @@
-const DEFAULT_MARKETING_SITE_URL = "https://github.com/BannyLon/npie";
+const DEFAULT_MARKETING_SITE_URL = "https://npie.net";
 
 function resolveMarketingSiteUrl(override: string | undefined): URL {
   try {

@@ -107,6 +107,31 @@ describe("provider compatibility", () => {
     );
   });
 
+  it("marks Antigravity below 1.5 broken and recommends 1.5.22 in the bundled manifest", () => {
+    const policies = ModelManifest.BUNDLED_MODEL_MANIFEST.compatibility;
+    const antigravity = ProviderDriverKind.make("antigravity");
+    for (const version of [
+      "1.1.1",
+      "1.3.0",
+      "1.4.1",
+      "1.4.5",
+      "1.4.9",
+      "agy_acp_server_1.4.5",
+      "1.4.5-beta",
+    ]) {
+      const advisory = resolveProviderCompatibility(policies, antigravity, version, "0.1.0");
+      assert.strictEqual(advisory?.status, "broken", version);
+    }
+    const supported = resolveProviderCompatibility(policies, antigravity, "1.5.11", "0.1.0");
+    assert.strictEqual(supported?.status, "supported");
+    assert.strictEqual(supported?.recommendedRange, ">=1.5.22 <2");
+    // Stable releases before 0.1.0 cannot install the CLI, so they keep the policy they shipped with.
+    assert.strictEqual(
+      resolveProviderCompatibility(policies, antigravity, "1.4.5", "0.0.45")?.status,
+      "supported",
+    );
+  });
+
   it("classifies boundaries and treats unlisted versions and release tags as unknown", () => {
     for (const [version, expected] of [
       ["0.9.9", "broken"],

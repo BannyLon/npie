@@ -1,14 +1,6 @@
 #!/usr/bin/env node
-// Npie CLI bootstrap.
-//
-// Npie ships source only. This launcher keeps a checkout in NPIE_HOME (default
-// ~/.npie-cli/source), fetches the requested version, installs dependencies once, builds the
-// server, and then runs it. The bin is still called `npie` because every doc, service unit
-// and keybinding in the product uses that name.
-//
-// Why not ship prebuilt binaries: signing macOS and Windows builds needs certificates
-// this project does not hold yet. A bootstrap is honest about what it does and works on
-// every platform Node runs on.
+// Npie CLI bootstrap: builds a checkout from source in NPIE_HOME, then runs it.
+// No prebuilt binaries: signing needs certificates this project does not hold.
 
 import { spawn, spawnSync } from "node:child_process";
 import fs from "node:fs";

@@ -228,7 +228,7 @@ const probeFailure = (
   }
   return new PeerLinkError({
     reason: "not_a_t3_environment",
-    message: `${origin} answered, but not as an Npie environment this version understands.`,
+    message: `${origin} answered, but not as a Npie environment this version understands.`,
   });
 };
 

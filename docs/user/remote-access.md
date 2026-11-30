@@ -2,12 +2,12 @@
 
 Drive Npie from a phone client you build yourself, a local browser, or another desktop app while your agents run on a host computer or server. The host must stay awake and running while you work.
 
-## Connect / relay (upstream T3 service)
+## Relay (self-hosted)
 
-The hosted Connect/relay feature and its paid tiers are operated by upstream T3 Code, not by this fork. This fork ships the client code so it can be built and pointed at a relay you operate yourself (`T3CODE_RELAY_URL`), but it does not provide an account service. Do not assume an account on `app.t3.codes` is an Npie service.
+This fork has no hosted relay or account service. The client code can be pointed at a relay you operate yourself (`T3CODE_RELAY_URL`); otherwise use the direct LAN/Tailscale pairing below. Do not assume an account on the upstream hosted site is an Npie account.
 
 - **Desktop host**: Open **Settings → Sharing & access** to configure a relay you control (closing the desktop app's last window stops its local server—use the [background service](./background-service.md) for unattended access).
-- **CLI / headless host**: `npie up` still supports local/LAN/Tailscale setup. `npie connect`/`npie up --connect` require an upstream T3 account and relay.
+- **CLI / headless host**: `npie up` supports local/LAN/Tailscale setup. `npie connect` / `npie up --connect` require a self-hosted relay and account.
 - **Other devices**: Pair using the direct pairing URL described below, or a relay you operate.
 
 ### Approve new devices
@@ -32,7 +32,7 @@ Two independent switches live with each saved environment in **Settings → Shar
 
 ### Reach one machine several ways
 
-A host can have multiple routes (LAN, Tailscale, VPN, public URL, SSH, Npie Connect). Npie automatically learns LAN and Tailscale routes when network access is enabled, connects over the fastest working route, and switches back to higher-priority routes when you return home. Reorder or add routes in **Settings → Environments** (**Add route**).
+A host can have multiple routes (LAN, Tailscale, VPN, public URL, SSH, your own relay). Npie automatically learns LAN and Tailscale routes when network access is enabled, connects over the fastest working route, and switches back to higher-priority routes when you return home. Reorder or add routes in **Settings → Environments** (**Add route**).
 
 ### Tailscale HTTPS
 
@@ -47,7 +47,7 @@ On web and desktop with 2+ connected machines, enable **Settings → Environment
 
 ## Desktop-managed SSH
 
-In the desktop app, open **Settings → Environments → Add environment → SSH** and enter a host or SSH alias (e.g. `user@example.com`). Npie downloads its runtime to `~/.t3/runtime` on the Linux or Apple Silicon macOS host, starts or reuses a server, and manages port forwarding automatically.
+In the desktop app, open **Settings → Environments → Add environment → SSH** and enter a host or SSH alias (e.g. `user@example.com`). Npie downloads its runtime to `~/.t3/runtime` on the Linux or Apple Silicon macOS host, starts or reuses a server, and manages port forwarding automatically. (`~/.t3` is the internal data-directory name kept for compatibility with existing installs; it is not an upstream service.)
 
 - Provider CLIs must be on a non-interactive login shell's `PATH` (check with `ssh user@example.com 'sh -lc "command -v claude codex"'`).
 - For 2FA/Duo hosts on macOS/Linux, enable SSH `ControlMaster` in `~/.ssh/config` and open a terminal SSH session first.
@@ -94,7 +94,7 @@ Open a delegated task or thread link on a linked machine to follow it live (read
 Manage pairing links and active client sessions in **Settings → Sharing & access** or via `npie auth --help`.
 
 - **Scoped tokens**: Pass `--scope <scope>` (repeatable) to `npie pair`, `npie auth pairing create`, or `npie auth session issue` to restrict permissions (e.g. `orchestration:read`, `source-control:write`, `filesystem:read`, `filesystem:write`, `terminal:operate`, `relay:configure`). Re-pair with a fresh link to change an existing client's scopes.
-- **Deregister from Npie Connect**: Open your account menu → **Npie Connect → Deregister** (or `npie connect unlink` / `npie connect logout` on CLI hosts). Idle tunnels are automatically cleaned up after 5–10 minutes offline and recreated on reconnect (hosts on older versions offline for 7+ days need an update first).
+- **Unlink a relay device**: On a CLI host use `npie connect unlink` / `npie connect logout`; in the desktop app remove the device from **Settings → Sharing & access**. Idle tunnels are automatically cleaned up after 5–10 minutes offline and recreated on reconnect.
 - Treat pairing URLs and codes as passwords—never paste them into logs or screenshots.
 
 ## Desktop app as a remote only
@@ -103,4 +103,4 @@ Switch off **Settings → Environments → Local environment** in the desktop ap
 
 ## Troubleshooting
 
-See [Npie Connect troubleshooting](./t3-connect-troubleshooting.md) for step-by-step connection diagnostics, and [Outside agents](./outside-agents.md) for MCP connections.
+See [connection troubleshooting](./t3-connect-troubleshooting.md) for step-by-step connection diagnostics, and [Outside agents](./outside-agents.md) for MCP connections.

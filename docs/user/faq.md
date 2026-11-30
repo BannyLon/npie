@@ -25,9 +25,9 @@ Nothing. You pay your own model/agent providers. Use LAN, Tailscale, or your own
 
 Yes, for the source code. The [MIT License](../../LICENSE) covers source code only—not the upstream T3 Tools, Inc. trademarks, name, wordmark, logos, or icons. Npie is an unofficial fork: it is not affiliated with, endorsed by, or maintained by T3 Tools, Inc. See [TRADEMARK.md](../../TRADEMARK.md).
 
-## Can I connect more than 3 machines with Npie Connect?
+## How many machines can I connect?
 
-Paid Npie Chat tiers are an upstream T3 service, not part of this fork. For remote access here, use LAN, Tailscale, or relay infrastructure you operate yourself; there are no account machine limits.
+This fork has no hosted relay or paid tiers. For remote access, use LAN, Tailscale, or relay infrastructure you operate yourself; there are no account machine limits.
 
 ## Why is my Claude 5-hour limit draining so fast?
 
@@ -35,7 +35,7 @@ Claude in Npie uses your Claude Code subscription directly. If you see a faster 
 
 ## How do I use Npie remotely?
 
-Your agents run wherever the Npie server runs (desktop, server, or VPS). Run `npx @npie/cli@latest` then `npie up` on that machine and connect over LAN, Tailscale, SSH port forwarding, or [the local web app](http://localhost:3773). See [Remote access](./remote-access.md).
+Your agents run wherever the Npie server runs (desktop, server, or VPS). Run `npx @npie/cli@latest up` on that machine and connect over LAN, Tailscale, SSH port forwarding, or [the local web app](http://localhost:3773). See [Remote access](./remote-access.md).
 
 ## How do I use Npie on my phone?
 

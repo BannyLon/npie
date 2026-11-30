@@ -110,25 +110,25 @@ vp run build:desktop
 
 ## 常用操作
 
-| 场景 | 做法 |
-| --- | --- |
-| 手机上批准下一步 | 用 `npx @npie/cli@latest` 启动后，在服务端运行 `npie serve --lan`，再 `npie pair` 出配对码，手机扫码（客户端需自行编译，见下方） |
-| 让两个智能体协作 | 会话中切换模型，或让一个智能体派子任务 |
-| 并行跑多个任务 | 每个任务选「新建工作区」，各用独立分支 |
-| 只读不写，先看方案 | 权限设为「需审批」 |
-| 换语言 | 设置 → 外观 → 语言 |
-| 用外部的 Claude/Cursor 连进来 | [通过 MCP 接入](./docs/user/outside-agents.md) |
-| 在别的电脑上继续 | [远程访问](./docs/user/remote-access.md) |
+| 场景                          | 做法                                                                                                                                                                                        |
+| ----------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| 手机上批准下一步              | 在服务端运行 `npx @npie/cli@latest serve --lan`，另开一个终端运行 `npx @npie/cli@latest pair` 出配对码，手机扫码（客户端需自行编译，见下方）。想直接敲 `npie` 命令，先 `npm i -g @npie/cli` |
+| 让两个智能体协作              | 会话中切换模型，或让一个智能体派子任务                                                                                                                                                      |
+| 并行跑多个任务                | 每个任务选「新建工作区」，各用独立分支                                                                                                                                                      |
+| 只读不写，先看方案            | 权限设为「需审批」                                                                                                                                                                          |
+| 换语言                        | 设置 → 外观 → 语言                                                                                                                                                                          |
+| 用外部的 Claude/Cursor 连进来 | [通过 MCP 接入](./docs/user/outside-agents.md)                                                                                                                                              |
+| 在别的电脑上继续              | [远程访问](./docs/user/remote-access.md)                                                                                                                                                    |
 
 ## 文档
 
-| | |
-| --- | --- |
-| **上手** | [安装](./docs/user/install.md) · [欢迎页](./docs/user/welcome-page.md) · [常见问题](./docs/user/faq.md) |
-| **日常** | [会话](./docs/user/thread-sidebar.md) · [输入与上下文](./docs/user/composer.md) · [权限模式](./docs/user/permission-modes.md) · [差异与工作区](./docs/user/diffs.md) · [源代码管理](./docs/user/source-control.md) |
-| **工具** | [终端](./docs/user/terminal.md) · [浏览器](./docs/user/browser.md) · [设备](./docs/user/devices.md) · [语音](./docs/user/voice-input.md) · [快照](./docs/user/snap-shot.md) · [定时任务](./docs/user/workflows.md) · [工作流](./docs/user/workflows.md) |
-| **远程与安全** | [远程访问](./docs/user/remote-access.md) · [共享与访问](./docs/user/guest-links.md) · [密钥](./docs/user/secrets.md) · [托管策略](./docs/user/managed-policy.md) |
-| **智能体** | [Codex](./docs/user/providers-codex.md) · [Claude](./docs/user/providers-claude.md) · [Cursor](./docs/user/cursor.md) · [Grok](./docs/user/providers-grok.md) · [Antigravity](./docs/user/providers-antigravity.md) · [OpenCode](./docs/user/providers-opencode.md) · [Kiro](./docs/user/providers-kiro.md) · [Pi](./docs/user/providers-pi.md) · [Muse](./docs/user/providers-muse.md) · [fx](./docs/user/providers-fx.md) · [ACP](./docs/user/providers-acp.md) |
+|                |                                                                                                                                                                                                                                                                                                                                                                                                                                                                   |
+| -------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| **上手**       | [安装](./docs/user/install.md) · [欢迎页](./docs/user/welcome-page.md) · [常见问题](./docs/user/faq.md)                                                                                                                                                                                                                                                                                                                                                           |
+| **日常**       | [会话](./docs/user/thread-sidebar.md) · [输入与上下文](./docs/user/composer.md) · [权限模式](./docs/user/permission-modes.md) · [差异与工作区](./docs/user/diffs.md) · [源代码管理](./docs/user/source-control.md)                                                                                                                                                                                                                                                |
+| **工具**       | [终端](./docs/user/terminal.md) · [浏览器](./docs/user/browser.md) · [设备](./docs/user/devices.md) · [语音](./docs/user/voice-input.md) · [快照](./docs/user/snap-shot.md) · [定时任务](./docs/user/workflows.md) · [工作流](./docs/user/workflows.md)                                                                                                                                                                                                           |
+| **远程与安全** | [远程访问](./docs/user/remote-access.md) · [共享与访问](./docs/user/guest-links.md) · [密钥](./docs/user/secrets.md) · [托管策略](./docs/user/managed-policy.md)                                                                                                                                                                                                                                                                                                  |
+| **智能体**     | [Codex](./docs/user/providers-codex.md) · [Claude](./docs/user/providers-claude.md) · [Cursor](./docs/user/cursor.md) · [Grok](./docs/user/providers-grok.md) · [Antigravity](./docs/user/providers-antigravity.md) · [OpenCode](./docs/user/providers-opencode.md) · [Kiro](./docs/user/providers-kiro.md) · [Pi](./docs/user/providers-pi.md) · [Muse](./docs/user/providers-muse.md) · [fx](./docs/user/providers-fx.md) · [ACP](./docs/user/providers-acp.md) |
 
 完整索引见 [docs/README.md](./docs/README.md)。
 

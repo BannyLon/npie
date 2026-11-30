@@ -68,7 +68,9 @@ export async function runCommunityReleaseCheck(bridge: {
                 return counts === null
                   ? newest
                   : `${counts}\n${newest}\n${m(
-                      msg("Run git pull when you choose to; this build never overwrites your local changes."),
+                      msg(
+                        "Run git pull when you choose to; this build never overwrites your local changes.",
+                      ),
                     )}`;
               })()
             : m(

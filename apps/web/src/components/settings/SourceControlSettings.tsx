@@ -585,8 +585,8 @@ export function SourceControlSettingsPanel() {
       <p className="px-3 text-sm text-muted-foreground sm:px-4">
         <T>
           This inspects the tools installed on the machine running Npie (Git, Jujutsu, and the
-          hosting providers they can reach), not the repositories you own. Signing in to GitHub
-          here also brings issues and pull requests into threads.
+          hosting providers they can reach), not the repositories you own. Signing in to GitHub here
+          also brings issues and pull requests into threads.
         </T>
       </p>
       <ProjectDefaultsSettings category="source-control" />

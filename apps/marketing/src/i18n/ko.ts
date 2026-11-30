@@ -87,7 +87,8 @@ export const ko: Messages = {
     armNote: "ARM을 쓰시나요? arm64 {deb} 또는 {appimage}를 다운로드하세요.",
     terminal: "터미널",
     fromSource: "소스에서 빌드",
-    sourceNote: "이 포크는 App Store나 Google Play 빌드를 배포하지 않습니다. 저장소를 클론해 직접 빌드하세요.",
+    sourceNote:
+      "이 포크는 App Store나 Google Play 빌드를 배포하지 않습니다. 저장소를 클론해 직접 빌드하세요.",
     tryOnce: "설치 없이 한 번 실행해 보려면:",
     allBuilds: "모든 빌드: {link}",
     releasesPage: "GitHub 릴리스 페이지",

@@ -92,9 +92,7 @@ export const UsageCleanupTab = memo(function UsageCleanupTab(props: {
   const rows = props.environments.map((environment, index) => {
     const query = reports[index];
     const report =
-      query?._tag === "Success"
-        ? query.value
-        : (lastRun.find((entry) => entry.startedAt) ?? null);
+      query?._tag === "Success" ? query.value : (lastRun.find((entry) => entry.startedAt) ?? null);
     const diskQuery = diskSpaces[index];
     const diskReport: DiskSpaceReport | null =
       diskQuery?._tag === "Success" ? diskQuery.value : null;

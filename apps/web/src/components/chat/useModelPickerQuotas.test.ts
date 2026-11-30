@@ -54,7 +54,9 @@ describe("useModelPickerQuotas matching", () => {
 
   it("leaves a row bare when the provider reports no per-model window", () => {
     expect(resolveModelQuota(quotas, instanceId, "claude-sonnet-4-5")).toBeUndefined();
-    expect(resolveModelQuota(quotas, "other-instance" as ProviderInstanceId, "gpt-5-mini")).toBeUndefined();
+    expect(
+      resolveModelQuota(quotas, "other-instance" as ProviderInstanceId, "gpt-5-mini"),
+    ).toBeUndefined();
     expect(resolveModelQuota(undefined, instanceId, "gpt-5-mini")).toBeUndefined();
   });
 });

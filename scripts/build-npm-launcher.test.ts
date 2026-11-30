@@ -45,7 +45,9 @@ it.layer(NodeServices.layer)("build-npm-launcher", (it) => {
       NodeAssert.equal(manifest.dependencies, undefined);
       NodeAssert.equal(manifest.optionalDependencies, undefined);
       // The server reads this back to migrate a database it inherited from an older install.
-      NodeAssert.ok(Number((manifest.t3code as { databaseMigration?: number })?.databaseMigration ?? 0) > 0);
+      NodeAssert.ok(
+        Number((manifest.t3code as { databaseMigration?: number })?.databaseMigration ?? 0) > 0,
+      );
       NodeAssert.equal(manifest.license, "MIT");
       NodeAssert.match(String(manifest.homepage), /github\.com\/BannyLon\/npie/);
     }),
@@ -72,12 +74,7 @@ it.layer(NodeServices.layer)("build-npm-launcher", (it) => {
         .filter((entry) => NodeFS.statSync(NodePath.join(staging, "package", entry)).isFile())
         .sort();
 
-      NodeAssert.deepEqual(files, [
-        "README.md",
-        "bin/t3.mjs",
-        "dist/bin.mjs",
-        "package.json",
-      ]);
+      NodeAssert.deepEqual(files, ["README.md", "bin/t3.mjs", "dist/bin.mjs", "package.json"]);
     }),
   );
 

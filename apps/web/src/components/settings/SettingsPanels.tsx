@@ -2033,8 +2033,8 @@ export function ThreadsSettingsPanel() {
     <SettingsPageContainer>
       <p className="px-3 text-sm text-muted-foreground sm:px-4">
         <T>
-          These are defaults for new threads everywhere. Per-project overrides live under Settings
-          → Projects.
+          These are defaults for new threads everywhere. Per-project overrides live under Settings →
+          Projects.
         </T>
       </p>
       <SettingsSection id="new-projects" title={gt("New projects")}>

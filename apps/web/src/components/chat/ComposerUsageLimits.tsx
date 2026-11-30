@@ -191,7 +191,7 @@ function UsageLimitsBannerBody({
           </span>
         ))}
       </ComposerBanner.Body>
-      </ComposerBanner.Scroll>
+    </ComposerBanner.Scroll>
   );
 }
 
@@ -210,7 +210,9 @@ export function modelQuotaWarningBannerItem(
     variant: critical ? "error" : "warning",
     icon: <TriangleAlertIcon />,
     title: resolve(msg("Model quota running low")),
-    description: resolve(msg("{model} · {percent}% remaining", { model: modelName, percent: remaining })),
+    description: resolve(
+      msg("{model} · {percent}% remaining", { model: modelName, percent: remaining }),
+    ),
     children: (
       <div className="flex flex-wrap items-center gap-x-3 gap-y-1">
         <div className="flex min-w-24 flex-1 items-center gap-2">

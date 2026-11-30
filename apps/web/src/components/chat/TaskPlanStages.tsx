@@ -116,8 +116,7 @@ function GroupedToolChips({
     <div className="plan-step-sub">
       {groups.map((group) => {
         const kindLabel = uiText(TOOL_KIND_LABELS[group.kind]);
-        const tag =
-          group.items.length > 1 ? `${kindLabel} ×${group.items.length}` : kindLabel;
+        const tag = group.items.length > 1 ? `${kindLabel} ×${group.items.length}` : kindLabel;
         const separator = group.kind === "search" ? " / " : " · ";
         return (
           <div className="plan-tool-chip" key={group.kind} data-tool-kind={group.kind}>
@@ -130,11 +129,8 @@ function GroupedToolChips({
                 // A file path is only a supplement when the label carries no useful text.
                 // A chip must never render as a bare "·" separator — that made the completed
                 // task card look broken whenever a provider payload was sparse.
-                const labelText =
-                  typeof activity.label === "string" ? activity.label.trim() : "";
-                const pathText = activity.path
-                  ? middleTruncateFilename(activity.path)
-                  : "";
+                const labelText = typeof activity.label === "string" ? activity.label.trim() : "";
+                const pathText = activity.path ? middleTruncateFilename(activity.path) : "";
                 const commandText =
                   typeof activity.command === "string" && activity.command.trim().length > 0
                     ? activity.command.trim()
@@ -146,7 +142,7 @@ function GroupedToolChips({
                       ? pathText
                       : commandText.length > 0
                         ? commandText
-                        : (uiText(TOOL_KIND_LABELS[activity.kind]) || uiText("Task steps"));
+                        : uiText(TOOL_KIND_LABELS[activity.kind]) || uiText("Task steps");
                 return (
                   <span
                     key={activity.id}

@@ -87,7 +87,8 @@ export const ru: Messages = {
     armNote: "На ARM? Скачайте {deb} или {appimage} для arm64.",
     terminal: "Терминал",
     fromSource: "Собрать из исходников",
-    sourceNote: "Этот форк не публикует сборки в App Store и Google Play. Склонируйте репозиторий и соберите приложение сами.",
+    sourceNote:
+      "Этот форк не публикует сборки в App Store и Google Play. Склонируйте репозиторий и соберите приложение сами.",
     tryOnce: "Или попробуйте без установки:",
     allBuilds: "Все сборки на {link}",
     releasesPage: "странице релизов GitHub",

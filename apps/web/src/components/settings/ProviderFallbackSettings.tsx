@@ -40,7 +40,7 @@ export function ProviderFallbackSettings({
   const gt = useGT();
   const [selected, setSelected] = useState<ProviderInstanceId | null>(null);
   const source =
-    instances.find((instance) => instance.instanceId === selected)??
+    instances.find((instance) => instance.instanceId === selected) ??
     instances.find((instance) => instance.instanceId === selectedInstanceId) ??
     instances[0];
   const chain =
@@ -112,7 +112,10 @@ export function ProviderFallbackSettings({
           </SettingsRow>
           <SettingsRow
             title={gt("Usage-based billing")}
-            description={gt("Mark {label} as a paid API to show billing information when choosing a fallback.", { label: source.label })}
+            description={gt(
+              "Mark {label} as a paid API to show billing information when choosing a fallback.",
+              { label: source.label },
+            )}
           >
             <Switch
               aria-label={gt("{label} usage-based billing", { label: source.label })}
@@ -174,7 +177,9 @@ export function ProviderFallbackSettings({
           ))}
           <SettingsRow
             title={
-              chain.length === 0 ? gt("No fallback providers configured") : gt("Add fallback provider")
+              chain.length === 0
+                ? gt("No fallback providers configured")
+                : gt("Add fallback provider")
             }
             description={gt(
               "Tries each provider once per turn in order. If all fail, the original error is kept.",

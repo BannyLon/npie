@@ -29,8 +29,7 @@ export const fr: Messages = {
     sourceLink: "Volez notre code (légalement)",
     mobileSourceNote: "Mobile : compilez depuis les sources",
     buildFromSource: "Compiler depuis les sources",
-    screenshotAlt:
-      "Npie exécutant des sous-agents Claude, Codex, Muse et Gemini dans un même fil",
+    screenshotAlt: "Npie exécutant des sous-agents Claude, Codex, Muse et Gemini dans un même fil",
     endorsementsTitle: "Toléré par plus de {users} devs",
     endorsementsSub: "Certains en ont même dit du bien sur X.",
     endorsementsLabel: "Avis de développeurs",
@@ -91,7 +90,8 @@ export const fr: Messages = {
     armNote: "Sur ARM ? Téléchargez le {deb} ou l'{appimage} arm64.",
     terminal: "Terminal",
     fromSource: "Compiler depuis les sources",
-    sourceNote: "Ce fork ne publie aucune version sur l'App Store ni sur Google Play. Clonez le dépôt et compilez l'app vous-même.",
+    sourceNote:
+      "Ce fork ne publie aucune version sur l'App Store ni sur Google Play. Clonez le dépôt et compilez l'app vous-même.",
     tryOnce: "Ou essayez-le sans rien installer :",
     allBuilds: "Toutes les versions sont sur la {link}",
     releasesPage: "page des releases GitHub",

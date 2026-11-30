@@ -29,8 +29,7 @@ export const de: Messages = {
     sourceLink: "Klau unseren Code (legal)",
     mobileSourceNote: "Mobil: aus dem Quellcode bauen",
     buildFromSource: "Aus dem Quellcode bauen",
-    screenshotAlt:
-      "Npie führt Subagenten von Claude, Codex, Muse und Gemini in einem Thread aus",
+    screenshotAlt: "Npie führt Subagenten von Claude, Codex, Muse und Gemini in einem Thread aus",
     endorsementsTitle: "Toleriert von über {users} Devs",
     endorsementsSub: "Ein paar haben sogar Nettes getwittert.",
     endorsementsLabel: "Stimmen von Entwicklern",
@@ -91,7 +90,8 @@ export const de: Messages = {
     armNote: "Auf ARM? Lade das {deb} oder {appimage} für arm64 herunter.",
     terminal: "Terminal",
     fromSource: "Aus dem Quellcode bauen",
-    sourceNote: "Dieser Fork veröffentlicht keine Version für den App Store oder Google Play. Klone das Repository und baue die App selbst.",
+    sourceNote:
+      "Dieser Fork veröffentlicht keine Version für den App Store oder Google Play. Klone das Repository und baue die App selbst.",
     tryOnce: "Oder einmal ohne Installation ausprobieren:",
     allBuilds: "Alle Builds findest du auf der {link}",
     releasesPage: "GitHub-Releases-Seite",

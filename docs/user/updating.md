@@ -27,13 +27,13 @@ In the desktop app, change **Settings → About → Update track** to switch con
 
 ## Update a connected server manually
 
-| Situation                           | Action                                                                                                |
-| ----------------------------------- | ----------------------------------------------------------------------------------------------------- |
-| Background service / desktop server | Click **Update server** in **Settings → Environments** (desktop hosts relaunch automatically).        |
-| Installed `npie` CLI                  | Run `npie update <version>` on the host (then `npie service restart` if you declined the restart prompt). |
-| `npx` server                        | Stop the server and relaunch with `npx @npie/cli@<version>` and your usual flags.                     |
-| Source checkout (this fork)         | Use the `npie-safe-update` skill; do not `git merge` upstream into `main`.                            |
-| Package manager (Nix, AUR)          | Update via your package manager.                                                                      |
+| Situation                           | Action                                                                                                    |
+| ----------------------------------- | --------------------------------------------------------------------------------------------------------- |
+| Background service / desktop server | Click **Update server** in **Settings → Environments** (desktop hosts relaunch automatically).            |
+| Installed `npie` CLI                | Run `npie update <version>` on the host (then `npie service restart` if you declined the restart prompt). |
+| `npx` server                        | Stop the server and relaunch with `npx @npie/cli@<version>` and your usual flags.                         |
+| Source checkout (this fork)         | Use the `npie-safe-update` skill; do not `git merge` upstream into `main`.                                |
+| Package manager (Nix, AUR)          | Update via your package manager.                                                                          |
 
 Each server checks npm/Homebrew/pnpm using its own local registry and proxy settings.
 

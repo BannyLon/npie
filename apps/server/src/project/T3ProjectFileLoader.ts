@@ -6,7 +6,11 @@ import * as Option from "effect/Option";
 import * as Path from "effect/Path";
 import * as Schema from "effect/Schema";
 
-import { T3_PROJECT_FILE_NAMES, T3_PROJECT_FILE_NAME, type T3ProjectFile } from "@t3tools/contracts";
+import {
+  T3_PROJECT_FILE_NAMES,
+  T3_PROJECT_FILE_NAME,
+  type T3ProjectFile,
+} from "@t3tools/contracts";
 import { T3ProjectFileFromJson } from "@t3tools/shared/t3ProjectFile";
 
 const decodeT3ProjectFileJson = Schema.decodeEffect(T3ProjectFileFromJson);
@@ -55,9 +59,7 @@ export const make = Effect.gen(function* () {
       let filePath = path.join(workspaceRoot, T3_PROJECT_FILE_NAME);
       for (const name of T3_PROJECT_FILE_NAMES) {
         const candidate = path.join(workspaceRoot, name);
-        const exists = yield* fileSystem
-          .exists(candidate)
-          .pipe(Effect.orElseSucceed(() => false));
+        const exists = yield* fileSystem.exists(candidate).pipe(Effect.orElseSucceed(() => false));
         if (exists) {
           filePath = candidate;
           break;

@@ -8,7 +8,7 @@
 Everything you already subscribe to, behind one interface.</p>
 
 <p align="center">
-  <a href="./README.md">简体中文</a> · <a href="#quickstart">Quickstart</a> · <a href="./docs/user/README.md">Docs</a>
+  <a href="https://npie.net">Website</a> · <a href="./README.md">简体中文</a> · <a href="#quickstart">Quickstart</a> · <a href="./docs/user/README.md">Docs</a>
 </p>
 
 <p align="center">
@@ -115,7 +115,7 @@ certificates, so none are published yet.
 
 | I want to… | Do this |
 | --- | --- |
-| Approve the next step from my phone | Run `t3 serve --lan` on the server, then `t3 pair` for a QR code |
+| Approve the next step from my phone | Run `npx @npie/cli serve --lan` on the server, then `npx @npie/cli pair` for a QR code |
 | Make two agents collaborate | Switch model mid-thread, or have one agent delegate |
 | Run several tasks in parallel | Choose **New worktree** per task, each gets its own branch |
 | Review a plan before any writes | Set the thread to **Supervised** |

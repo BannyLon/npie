@@ -98,7 +98,9 @@ export function summarizeGrowth(history: DiskSpaceReport["history"]): {
   if (current === undefined || previous === undefined) return null;
   const days = Math.max(1, Math.round((Date.parse(current.at) - Date.parse(previous.at)) / DAY_MS));
   let fastest: { kind: DiskSpaceKind; bytesChange: number } | null = null;
-  for (const [kind, after] of Object.entries(current.bytesByKind) as Array<[DiskSpaceKind, number]>) {
+  for (const [kind, after] of Object.entries(current.bytesByKind) as Array<
+    [DiskSpaceKind, number]
+  >) {
     const before = previous.bytesByKind[kind];
     if (before === undefined) continue;
     const bytesChange = after - before;
@@ -348,7 +350,9 @@ const make = Effect.gen(function* () {
     );
     yield* fs
       .writeFileString(historyPath, encodeHistory(history))
-      .pipe(Effect.catch((cause) => Effect.logWarning("Could not save disk space history", { cause })));
+      .pipe(
+        Effect.catch((cause) => Effect.logWarning("Could not save disk space history", { cause })),
+      );
     return {
       measuredAt: at,
       measuring: false,

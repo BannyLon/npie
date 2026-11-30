@@ -116,8 +116,8 @@ describe("searchSettings", () => {
 
     // The search list is filtered by `settingsForThisPlatform`, which reads the real
     // client; the items must carry the flag or a browser would still offer them.
-    const snapShotItems: ReadonlyArray<SettingsSearchItem> = SETTINGS_SEARCH_ITEMS.filter(
-      (item) => item.id.startsWith("snap-shot-"),
+    const snapShotItems: ReadonlyArray<SettingsSearchItem> = SETTINGS_SEARCH_ITEMS.filter((item) =>
+      item.id.startsWith("snap-shot-"),
     );
     expect(snapShotItems.length).toBeGreaterThan(0);
     expect(snapShotItems.every((item) => item.desktopOnly === true)).toBe(true);

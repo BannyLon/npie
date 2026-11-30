@@ -36,12 +36,12 @@ npie pair                       # 生成配对链接，供手机或其它设备�
 
 ## 前置要求
 
-| | |
-| --- | --- |
-| Node.js | **24 或更新**（`node --version` 检查） |
-| pnpm | 通过 `corepack enable pnpm` 启用，Node 自带 |
-| 磁盘 | 首次构建约需 1.5 GB（依赖 + 产物） |
-| 智能体 | 至少安装并登录一个，例如 `claude auth login` 或 `codex login` |
+|         |                                                               |
+| ------- | ------------------------------------------------------------- |
+| Node.js | **24 或更新**（`node --version` 检查）                        |
+| pnpm    | 通过 `corepack enable pnpm` 启用，Node 自带                   |
+| 磁盘    | 首次构建约需 1.5 GB（依赖 + 产物）                            |
+| 智能体  | 至少安装并登录一个，例如 `claude auth login` 或 `codex login` |
 
 ## 为什么要先构建
 

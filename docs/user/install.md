@@ -19,8 +19,8 @@ vp run build:desktop
 
 Then run the server with `node apps/server/dist/bin.mjs`, or start everything in development mode with `vp run dev`. Once a release is published, `scripts/install.sh` and `scripts/install.ps1` from this repository install that archive instead.
 
-| Task                          | Command                                                                 |
-| ----------------------------- | ----------------------------------------------------------------------- |
+| Task                          | Command                                                                   |
+| ----------------------------- | ------------------------------------------------------------------------- |
 | Start server and open web app | `npie` (or `t3 ./my-project`)                                             |
 | Start server without browser  | `npie serve`                                                              |
 | Set up remote access          | `npie up` ([Remote access](./remote-access.md))                           |

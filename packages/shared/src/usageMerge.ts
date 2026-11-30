@@ -9,7 +9,6 @@ import {
   type UsageTokenTotals,
 } from "@t3tools/contracts";
 
-
 export {
   MIN_THROUGHPUT_MODEL_MS,
   TURN_TOOL_ITEM_TYPES,
@@ -468,7 +467,13 @@ export function mergeUsage(
   >();
   const modelThroughputAccumulator = new Map<
     string,
-    { provider: UsageProviderKind; model: string; outputTokens: number; modelMs: number; turns: number }
+    {
+      provider: UsageProviderKind;
+      model: string;
+      outputTokens: number;
+      modelMs: number;
+      turns: number;
+    }
   >();
   const modelUnitPrices: Record<string, number> = {};
   const orderedByReadAt = [...current].sort(

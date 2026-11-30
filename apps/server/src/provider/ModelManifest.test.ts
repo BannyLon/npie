@@ -1,4 +1,11 @@
+import { vi } from "vitest";
 import { assert, describe, it } from "@effect/vitest";
+
+// The fork only fetches a model catalog when an operator configures a URL. Point this at a
+// non-empty URL before ModelManifest.ts is imported so the fetch-mock tests exercise that path.
+vi.hoisted(() => {
+  process.env.T3CODE_MODEL_MANIFEST_URL = "https://example.test/model-manifest.json";
+});
 import * as NodeServices from "@effect/platform-node/NodeServices";
 import { ProviderDriverKind } from "@t3tools/contracts";
 import * as ModelCatalog from "@t3tools/provider-core/server/ModelCatalog";

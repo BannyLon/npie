@@ -17,13 +17,13 @@ npx @npie/cli@latest          # 首次运行会拉取源码并构建，需要几
 ```bash
 npm install -g @npie/cli
 t3                            # 启动服务端并打开 Web 界面
-t3 serve                      # 只启动服务端
-t3 pair                       # 生成配对链接，供手机或其它设备连接
+npie serve                      # 只启动服务端
+npie pair                       # 生成配对链接，供手机或其它设备连接
 ```
 
 ## 它做了什么
 
-第一次运行 `t3` 时，它会：
+第一次运行 `npie` 时，它会：
 
 1. 从 GitHub 下载对应版本的源码
 2. 运行 `pnpm install --frozen-lockfile`

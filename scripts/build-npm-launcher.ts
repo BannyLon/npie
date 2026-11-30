@@ -33,8 +33,7 @@ export class NpmLauncherCommandFailedError extends Schema.TaggedError<NpmLaunche
 /** engines requires import.meta.dirname and fetch. `t3code` is read back by npmReleaseDatabaseMigration. */
 /**
  * Npie ships source only, so this launcher bootstraps a checkout instead of downloading a
- * prebuilt executable. Keep the bin name `t3` — it is the command every existing doc,
- * service unit and keybinding refers to.
+ * prebuilt executable. The command is `npie`.
  */
 export function npmLauncherPackageManifest(version: string, databaseMigration: number) {
   return {
@@ -50,7 +49,7 @@ export function npmLauncherPackageManifest(version: string, databaseMigration: n
     homepage: "https://github.com/BannyLon/npie",
     keywords: ["npie", "嗯哌", "coding-agent", "ai-agents", "cli"],
     // npm rejects a `./` prefix in bin paths and silently drops the entry.
-    bin: { t3: "bin/t3.mjs" },
+    bin: { npie: "bin/t3.mjs" },
     files: ["bin", "dist"],
     engines: { node: ">=20.11" },
     t3code: { databaseMigration },

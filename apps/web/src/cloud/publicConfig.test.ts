@@ -18,6 +18,9 @@ describe("hasCloudPublicConfig", () => {
 
   describe("browser origins", () => {
     beforeEach(() => {
+      // This fork ships with the hosted Connect surface off; these cases cover the
+      // configuration checks that apply once an operator turns it back on.
+      vi.stubEnv("VITE_NPIE_CONNECT_ENABLED", "1");
       vi.stubEnv("VITE_CLERK_PUBLISHABLE_KEY", `pk_live_${btoa("clerk.example.com$")}`);
       vi.stubEnv("VITE_CLERK_JWT_TEMPLATE", "t3-relay");
       vi.stubEnv("VITE_T3CODE_RELAY_URL", "https://relay.example.test");

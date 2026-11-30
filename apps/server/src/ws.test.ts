@@ -1350,8 +1350,8 @@ it.effect("access changes made while the snapshot loads reach the client after i
               }),
               Layer.mock(ScratchThreadPromotion.ScratchThreadPromotion)({}),
               Layer.mock(ServerEnvironment.ServerEnvironment)({
-          getEnvironmentId: Effect.succeed(EnvironmentId.make("config-test")),
-        }),
+                getEnvironmentId: Effect.succeed(EnvironmentId.make("config-test")),
+              }),
               Layer.mock(EnvironmentAuth.EnvironmentAuth)({
                 listPairingLinks: () => Effect.succeed([]),
                 listConnectDevices: () => Effect.succeed([]),
@@ -1888,8 +1888,8 @@ it.effect("a missing thread worktree gets its project's skills in the cwd snapsh
       }),
       Layer.mock(ScratchThreadPromotion.ScratchThreadPromotion)({}),
       Layer.mock(ServerEnvironment.ServerEnvironment)({
-          getEnvironmentId: Effect.succeed(EnvironmentId.make("config-test")),
-        }),
+        getEnvironmentId: Effect.succeed(EnvironmentId.make("config-test")),
+      }),
       Layer.mock(EnvironmentAuth.EnvironmentAuth)({}),
     );
     const server = yield* RpcServer.makeNoSerialization(
@@ -1978,8 +1978,8 @@ it.effect(
           Layer.mock(ManagedProjectFolders.ManagedProjectFolders)({ namedProjectsRoot: "/unused" }),
           Layer.mock(ScratchThreadPromotion.ScratchThreadPromotion)({}),
           Layer.mock(ServerEnvironment.ServerEnvironment)({
-          getEnvironmentId: Effect.succeed(EnvironmentId.make("config-test")),
-        }),
+            getEnvironmentId: Effect.succeed(EnvironmentId.make("config-test")),
+          }),
           Layer.mock(EnvironmentAuth.EnvironmentAuth)({}),
         );
         const server = yield* RpcServer.makeNoSerialization(WsRpcGroup, {
@@ -2071,8 +2071,8 @@ it.effect(
           Layer.mock(ManagedProjectFolders.ManagedProjectFolders)({ namedProjectsRoot: "/unused" }),
           Layer.mock(ScratchThreadPromotion.ScratchThreadPromotion)({}),
           Layer.mock(ServerEnvironment.ServerEnvironment)({
-          getEnvironmentId: Effect.succeed(EnvironmentId.make("config-test")),
-        }),
+            getEnvironmentId: Effect.succeed(EnvironmentId.make("config-test")),
+          }),
           Layer.mock(EnvironmentAuth.EnvironmentAuth)({}),
         );
         const server = yield* RpcServer.makeNoSerialization(WsRpcGroup, {
@@ -2158,8 +2158,8 @@ it.effect("a git action that fails partway still refreshes the repository status
       Layer.mock(ManagedProjectFolders.ManagedProjectFolders)({ namedProjectsRoot: "/unused" }),
       Layer.mock(ScratchThreadPromotion.ScratchThreadPromotion)({}),
       Layer.mock(ServerEnvironment.ServerEnvironment)({
-          getEnvironmentId: Effect.succeed(EnvironmentId.make("config-test")),
-        }),
+        getEnvironmentId: Effect.succeed(EnvironmentId.make("config-test")),
+      }),
       Layer.mock(EnvironmentAuth.EnvironmentAuth)({}),
     );
     const server = yield* RpcServer.makeNoSerialization(WsRpcGroup, {
@@ -2240,8 +2240,8 @@ it.effect("a publish whose push fails still refreshes the new remote", () =>
       Layer.mock(ManagedProjectFolders.ManagedProjectFolders)({ namedProjectsRoot: "/unused" }),
       Layer.mock(ScratchThreadPromotion.ScratchThreadPromotion)({}),
       Layer.mock(ServerEnvironment.ServerEnvironment)({
-          getEnvironmentId: Effect.succeed(EnvironmentId.make("config-test")),
-        }),
+        getEnvironmentId: Effect.succeed(EnvironmentId.make("config-test")),
+      }),
       Layer.mock(EnvironmentAuth.EnvironmentAuth)({}),
     );
     const server = yield* RpcServer.makeNoSerialization(WsRpcGroup, {
@@ -2800,8 +2800,8 @@ it.effect("ACP session RPCs list a thread missing its history and repair it on i
       Layer.mock(ManagedProjectFolders.ManagedProjectFolders)({ namedProjectsRoot: "/unused" }),
       Layer.mock(ScratchThreadPromotion.ScratchThreadPromotion)({}),
       Layer.mock(ServerEnvironment.ServerEnvironment)({
-          getEnvironmentId: Effect.succeed(EnvironmentId.make("config-test")),
-        }),
+        getEnvironmentId: Effect.succeed(EnvironmentId.make("config-test")),
+      }),
       Layer.mock(EnvironmentAuth.EnvironmentAuth)({}),
       Layer.mock(ProjectService.ProjectService)({
         getById: () =>
@@ -2976,8 +2976,8 @@ const makeWorkflowClient = Effect.fn("test.makeWorkflowClient")(function* (
     Layer.mock(ManagedProjectFolders.ManagedProjectFolders)({ namedProjectsRoot: "/unused" }),
     Layer.mock(ScratchThreadPromotion.ScratchThreadPromotion)({}),
     Layer.mock(ServerEnvironment.ServerEnvironment)({
-          getEnvironmentId: Effect.succeed(EnvironmentId.make("config-test")),
-        }),
+      getEnvironmentId: Effect.succeed(EnvironmentId.make("config-test")),
+    }),
     Layer.mock(EnvironmentAuth.EnvironmentAuth)({
       // Another client's session beside this one: the answer names only the one that sent it.
       listClientSessions: () =>
@@ -3043,8 +3043,8 @@ const makeAcpRegistryClient = Effect.fn("test.makeAcpRegistryClient")(function* 
     Layer.mock(ManagedProjectFolders.ManagedProjectFolders)({ namedProjectsRoot: "/unused" }),
     Layer.mock(ScratchThreadPromotion.ScratchThreadPromotion)({}),
     Layer.mock(ServerEnvironment.ServerEnvironment)({
-          getEnvironmentId: Effect.succeed(EnvironmentId.make("config-test")),
-        }),
+      getEnvironmentId: Effect.succeed(EnvironmentId.make("config-test")),
+    }),
     Layer.mock(EnvironmentAuth.EnvironmentAuth)({}),
     ServerSettings.layerTest({}, options.managedPolicy),
     Layer.mock(AcpRegistrySupport.AcpRegistryCatalog)({

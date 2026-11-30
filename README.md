@@ -67,7 +67,7 @@ Codex、Claude Code、Cursor、Grok Build、fx、OpenCode、Google Antigravity�
 
 ## 快速开始
 
-需要 **Node.js 24.10+**（推荐 24 LTS；仓库开发使用 26.13.1）。服务端包兼容 22.16+ / 23.11+ / 24.10+，但开源发布包以 24.10+ 为准。
+需要 **Node.js 26+**（CLI 单文件打包依赖 Node 25.7 起的 SEA 支持；仓库以 26.13.1 开发）。
 
 一条命令启动：
 

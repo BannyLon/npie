@@ -1,7 +1,7 @@
 // @effect-diagnostics-next-line nodeBuiltinImport:off - reads the checked-in workflow to decide whether its cases apply.
 import * as NodeFS from "node:fs";
 // @effect-diagnostics-next-line nodeBuiltinImport:off - resolves the workflow path beside this test.
-import * as NodeFSPath from "node:path";
+import * as NodePath from "node:path";
 import * as NodeServices from "@effect/platform-node/NodeServices";
 import { assert, it } from "@effect/vitest";
 import * as Cause from "effect/Cause";
@@ -338,7 +338,7 @@ function workflowRun(workflow: string, stepName: string) {
 // The fork's release workflow publishes source archives only; it has no Discord announce jobs,
 // so the workflow-wiring cases below cannot run here. The CLI cases stay.
 const releaseWorkflow = NodeFS.readFileSync(
-  NodeFSPath.join(import.meta.dirname, "../.github/workflows/release.yml"),
+  NodePath.join(import.meta.dirname, "../.github/workflows/release.yml"),
   "utf8",
 );
 const hasDiscordWorkflow = releaseWorkflow.includes("Announce prerelease on Discord");

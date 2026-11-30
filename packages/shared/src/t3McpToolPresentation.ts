@@ -117,6 +117,8 @@ const T3_MCP_SERVER_ALIASES = new Set([
   "t3code",
   "t3-code-direct",
   "t3_code_direct",
+  "npie",
+  "npie-code",
 ]);
 
 // `server: null` removes the server, so that call reads as a removal.
@@ -508,7 +510,7 @@ function parseT3McpToolName(value: string): string | null {
   }
 
   const namespaceMatch =
-    /^(?<server>t3[-_]code[-_]direct|t3-code|t3_code|t3code)(?:[.:/]|\s*·\s*)(?<tool>.+)$/i.exec(
+    /^(?<server>t3[-_]code[-_]direct|t3-code|t3_code|t3code|npie)(?:[.:/]|\s*·\s*|\s+)(?<tool>.+)$/i.exec(
       label,
     );
   if (namespaceMatch?.groups) {

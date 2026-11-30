@@ -29,8 +29,7 @@ export const ptBR: Messages = {
     sourceLink: "Roube nosso código (legalmente)",
     mobileSourceNote: "Celular: compile do código-fonte",
     buildFromSource: "Compilar a partir do código-fonte",
-    screenshotAlt:
-      "Npie executando subagentes do Claude, Codex, Muse e Gemini em uma mesma thread",
+    screenshotAlt: "Npie executando subagentes do Claude, Codex, Muse e Gemini em uma mesma thread",
     endorsementsTitle: "Tolerado por mais de {users} devs",
     endorsementsSub: "Alguns até tuitaram sobre isso.",
     endorsementsLabel: "Depoimentos de desenvolvedores",
@@ -91,7 +90,8 @@ export const ptBR: Messages = {
     armNote: "Usa ARM? Baixe o {deb} ou o {appimage} para arm64.",
     terminal: "Terminal",
     fromSource: "Compilar a partir do código-fonte",
-    sourceNote: "Este fork não publica versões na App Store nem no Google Play. Clone o repositório e compile o app você mesmo.",
+    sourceNote:
+      "Este fork não publica versões na App Store nem no Google Play. Clone o repositório e compile o app você mesmo.",
     tryOnce: "Ou experimente uma vez sem instalar:",
     allBuilds: "Todas as versões estão na {link}",
     releasesPage: "página de releases do GitHub",

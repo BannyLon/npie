@@ -3,7 +3,10 @@ import { useLocale } from "gt-react";
 
 import { readUiLocale, uiText, type UiLocale } from "./index";
 
-export function useUiText(): (source: string, values?: Readonly<Record<string, unknown>>) => string {
+export function useUiText(): (
+  source: string,
+  values?: Readonly<Record<string, unknown>>,
+) => string {
   const locale = useLocale();
   const resolved: UiLocale = typeof locale === "string" && /^zh/i.test(locale) ? "zh-CN" : "en";
   // `useLocale` keeps this hook subscribed; `readUiLocale` stays for call sites without React.

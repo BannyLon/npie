@@ -29,8 +29,7 @@ export const ja: Messages = {
     sourceLink: "コードを盗もう（合法的に）",
     mobileSourceNote: "モバイル：ソースからビルド",
     buildFromSource: "ソースからビルド",
-    screenshotAlt:
-      "ひとつのスレッドで Claude、Codex、Muse、Gemini のサブエージェントを動かす Npie",
+    screenshotAlt: "ひとつのスレッドで Claude、Codex、Muse、Gemini のサブエージェントを動かす Npie",
     endorsementsTitle: "{users}人以上の開発者たちが「悪くない」と言っています",
     endorsementsSub: "温かいツイートまでいただいています。",
     endorsementsLabel: "開発者の声",
@@ -91,7 +90,8 @@ export const ja: Messages = {
     armNote: "ARM をお使いですか？　arm64 版の {deb} または {appimage} をダウンロード。",
     terminal: "ターミナル",
     fromSource: "ソースからビルド",
-    sourceNote: "このフォークは App Store / Google Play 版を公開していません。リポジトリをクローンして自分でビルドしてください。",
+    sourceNote:
+      "このフォークは App Store / Google Play 版を公開していません。リポジトリをクローンして自分でビルドしてください。",
     tryOnce: "インストールせずに試すなら：",
     allBuilds: "すべてのビルド：{link}",
     releasesPage: "GitHub のリリースページ",

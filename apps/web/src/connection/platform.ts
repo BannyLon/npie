@@ -275,7 +275,8 @@ export const provisionDesktopSshEnvironment = Effect.fn(
       return new ConnectionBlockedError({
         reason: "configuration",
         detail: m(
-          msg("{label} runs Npie {serverVersion}, but this desktop is {appVersion}, and that server could not accept its pairing. Restart the Npie server on {label} so it runs {appVersion}, then retry.",
+          msg(
+            "{label} runs Npie {serverVersion}, but this desktop is {appVersion}, and that server could not accept its pairing. Restart the Npie server on {label} so it runs {appVersion}, then retry.",
             {
               label: descriptor.label,
               serverVersion: descriptor.serverVersion,

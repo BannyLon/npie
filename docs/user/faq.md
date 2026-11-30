@@ -4,7 +4,7 @@
 
 No. A harness turns an LLM into an agent (tools, execution loop, and results)—like Claude Code's Agent SDK or Codex App Server. Npie drives those harnesses through one fast interface; it does not work without at least one installed agent.
 
-Bring your own: Claude Code, Codex, Cursor, Grok Build, OpenCode, Google Antigravity, Kiro, Pi, Muse Code, fx, or any [ACP agent](./providers-acp.md). See [Provider setup](./install.md#providers). (Longer read: [What is a harness?](https://github.com/pingdotgg/t3code/blob/main/docs/user/faq.md))
+Bring your own: Claude Code, Codex, Cursor, Grok Build, OpenCode, Google Antigravity, Kiro, Pi, Muse Code, fx, or any [ACP agent](./providers-acp.md). See [Provider setup](./install.md#providers).
 
 ## Why use Npie instead of Claude Code or the Codex app?
 
@@ -47,7 +47,7 @@ Open **Settings → Environments**, select the machine, and choose **Details**�
 
 ## Will I get banned for using my subscription?
 
-No. Npie stays within the TOS of Claude Code, Codex, Google Antigravity, Grok Build, Cursor, and official ACP bindings.
+Npie does not add account-switching or other automation meant to bypass provider rules. Whether a given use is allowed is decided by each provider's own terms of service, so check those terms for your account.
 
 ## Can I add a bunch of accounts for one provider?
 

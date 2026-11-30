@@ -370,7 +370,8 @@ function PublishStep({
       <div className="rounded-lg border">
         <OnboardingToggleRow
           title={gt("Publish this environment")}
-          description={gt("Make this environment available to your other devices through Npie Connect.",
+          description={gt(
+            "Make this environment available to your other devices through Npie Connect.",
           )}
           checked={exposeEnvironment}
           disabled={disabled}
@@ -388,7 +389,8 @@ function PublishStep({
         {requireDeviceApproval !== null ? (
           <OnboardingToggleRow
             title={gt("Require approval for new devices")}
-            description={gt("Devices that sign in to your Npie Connect account wait until someone already connected here approves them.",
+            description={gt(
+              "Devices that sign in to your Npie Connect account wait until someone already connected here approves them.",
             )}
             checked={requireDeviceApproval}
             disabled={disabled || requireDeviceApprovalLocked}

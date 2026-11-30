@@ -87,7 +87,8 @@ export const en = {
     armNote: "On ARM? Download the arm64 {deb} or {appimage}.",
     terminal: "Terminal",
     fromSource: "Build from source",
-    sourceNote: "This fork publishes no App Store or Google Play build. Clone the repository and build the app yourself.",
+    sourceNote:
+      "This fork publishes no App Store or Google Play build. Clone the repository and build the app yourself.",
     tryOnce: "Or try it once without installing:",
     allBuilds: "All builds are on the {link}",
     releasesPage: "GitHub releases page",

@@ -1,9 +1,5 @@
 import { uiText } from "../../portI18n";
-import type {
-  ProviderDriverKind,
-  ServerProvider,
-  UsageProviderKind,
-} from "@t3tools/contracts";
+import type { ProviderDriverKind, ServerProvider, UsageProviderKind } from "@t3tools/contracts";
 import type { ModelThroughputTotals } from "@t3tools/shared/usageMerge";
 import { DEFAULT_QUOTA_PREFERENCES, quotaState, quotaWindow } from "../usage/quotaTopbarModel";
 

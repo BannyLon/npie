@@ -381,8 +381,7 @@ const make = Effect.gen(function* () {
       new TaskFolderError({ operation, detail: `${prefix}: ${failureDetail(cause)}`, cause });
 
   // A project that lays its own thread folder out says so in its `t3.json`.
-  const projectFile = (projectRoot: string) =>
-    readT3ProjectFile(fileSystem, projectRoot);
+  const projectFile = (projectRoot: string) => readT3ProjectFile(fileSystem, projectRoot);
   const worktreeLayout = (projectRoot: string) =>
     projectFile(projectRoot).pipe(Effect.map((config) => config?.worktreeLayout ?? null));
   /**

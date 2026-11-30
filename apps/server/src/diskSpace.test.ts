@@ -8,12 +8,13 @@ import {
   summarizeGrowth,
 } from "./diskSpace.ts";
 
-const item = (name: string, modifiedAt: string | null, bytes: number | null = 1024) => ({
-  name,
-  path: `/data/${name}`,
-  bytes,
-  modifiedAt,
-}) satisfies Omit<DiskSpaceItem, "overRetention">;
+const item = (name: string, modifiedAt: string | null, bytes: number | null = 1024) =>
+  ({
+    name,
+    path: `/data/${name}`,
+    bytes,
+    modifiedAt,
+  }) satisfies Omit<DiskSpaceItem, "overRetention">;
 
 describe("disk space parsing", () => {
   it("reads kilobytes from du and rejects output without a total", () => {

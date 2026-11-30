@@ -103,9 +103,11 @@ it.effect("turns off Ollama's reasoning unless the model selection names a level
     );
     const run = (yield* generators.runner(ID))!;
     const send = (options?: ReadonlyArray<{ id: string; value: string }>) =>
-      run(options === undefined ? request : { ...request, modelSelection: { ...request.modelSelection, options } }).pipe(
-        Effect.provideService(FetchHttpClient.Fetch, upstream),
-      );
+      run(
+        options === undefined
+          ? request
+          : { ...request, modelSelection: { ...request.modelSelection, options } },
+      ).pipe(Effect.provideService(FetchHttpClient.Fetch, upstream));
 
     yield* send();
     yield* send([{ id: "reasoningEffort", value: "high" }]);

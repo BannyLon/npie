@@ -109,7 +109,8 @@ export const AUTH_SCOPE_OPTIONS: ReadonlyArray<{
   {
     scope: AuthRelayConfigureScope,
     title: msg("Configure relay (admin)"),
-    description: msg("Set up or replace Npie Connect, including its trusted pairing credential issuer.",
+    description: msg(
+      "Set up or replace Npie Connect, including its trusted pairing credential issuer.",
     ),
   },
 ];

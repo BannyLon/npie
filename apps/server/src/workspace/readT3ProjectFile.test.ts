@@ -10,7 +10,10 @@ import { describe, expect, it } from "@effect/vitest";
 
 import { readT3ProjectFile } from "./readT3ProjectFile.ts";
 
-const withProject = <A, E>(files: Record<string, string>, use: (root: string) => Effect.Effect<A, E>) =>
+const withProject = <A, E>(
+  files: Record<string, string>,
+  use: (root: string) => Effect.Effect<A, E>,
+) =>
   Effect.acquireUseRelease(
     Effect.sync(() => {
       const root = NodeFS.mkdtempSync(NodePath.join(NodeOS.tmpdir(), "npie-project-file-"));

@@ -31,7 +31,7 @@ jobs:
   fingerprint:
     name: Native fingerprint diff
     if: github.event.action != 'edited' || github.event.changes.base
-    runs-on: blacksmith-8vcpu-ubuntu-2404
+    runs-on: ubuntu-24.04
     permissions:
       contents: read
     env:
@@ -66,7 +66,7 @@ jobs:
         if: steps.changes.outputs.relevant == 'true'
         uses: voidzero-dev/setup-vp@250f29ce396baf5e8f24498e17c0dfdebabc26eb # v1.15.0
         with:
-          node-version-file: package.json
+          node-version: 24
           cache: true
           run-install: |
             args:

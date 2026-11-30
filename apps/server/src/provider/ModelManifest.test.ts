@@ -1,4 +1,4 @@
-import { vi } from "vitest";
+import { vi } from "vite-plus/test";
 import { assert, describe, it } from "@effect/vitest";
 
 // The fork only fetches a model catalog when an operator configures a URL. Point this at a

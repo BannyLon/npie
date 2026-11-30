@@ -1,3 +1,4 @@
+// @effect-diagnostics nodeBuiltinImport:off - This test packs a real npm tarball on disk with node's builtins.
 import * as NodeAssert from "node:assert/strict";
 import * as NodeChildProcess from "node:child_process";
 import NodeFS from "node:fs";

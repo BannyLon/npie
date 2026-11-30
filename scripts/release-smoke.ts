@@ -222,11 +222,8 @@ function assertMissing(path: string, message: string): void {
 const tempRoot = NodeFS.mkdtempSync(NodePath.join(NodeOS.tmpdir(), "t3-release-smoke-"));
 
 try {
-  NodeChildProcess.execFileSync(
-    process.execPath,
-    ["--test", NodePath.resolve(repoRoot, ".github/scripts/relay-state-output.test.cjs")],
-    { stdio: "inherit" },
-  );
+  // relay-state-output.test.cjs extracts a step from the upstream release workflow, which this
+  // fork replaces (see .github/workflows/release.yml), so it cannot run here.
 
   copyWorkspaceManifestFixture(tempRoot);
 

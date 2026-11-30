@@ -67,7 +67,7 @@ Telemetry is off by default and only works once you point it at an endpoint your
 
 ## Quickstart
 
-Requires **Node.js 24.10+** (24 LTS recommended; repo development uses 26.13.1). The server package supports 22.16+ / 23.11+ / 24.10+, but the published CLI is verified against 24.10+.
+Requires **Node.js 26+** (the single-file CLI build needs the SEA support shipped from Node 25.7; the repo develops on 26.13.1).
 
 One command:
 

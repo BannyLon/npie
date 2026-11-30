@@ -33,7 +33,7 @@ Codex, Claude Code, Cursor, Grok Build, fx, OpenCode, Google Antigravity, Kiro, 
 
 **Desktop, web, phone — the same live threads**
 
-The server runs on the machine that holds your code. All three clients see the same threads: start a task on your laptop, watch progress and approve it from your phone.
+The server runs on the machine that holds your code. All three clients see the same threads: start a task on your laptop, watch progress and approve it from your phone. This fork publishes no App Store client—build the mobile app yourself from [`apps/mobile`](./docs/user/install.md#mobile-app).
 
 **A workspace per task**
 
@@ -67,7 +67,7 @@ Telemetry is off by default and only works once you point it at an endpoint your
 
 ## Quickstart
 
-Requires **Node.js 24+**.
+Requires **Node.js 24.10+** (24 LTS recommended; repo development uses 26.13.1). The server package supports 22.16+ / 23.11+ / 24.10+, but the published CLI is verified against 24.10+.
 
 One command:
 
@@ -115,7 +115,7 @@ certificates, so none are published yet.
 
 | I want to… | Do this |
 | --- | --- |
-| Approve the next step from my phone | Run `npx @npie/cli serve --lan` on the server, then `npx @npie/cli pair` for a QR code |
+| Approve the next step from my phone | After starting with `npx @npie/cli@latest`, run `npie serve --lan` on the server, then `npie pair` for a QR code (the mobile client must be built yourself, see below) |
 | Make two agents collaborate | Switch model mid-thread, or have one agent delegate |
 | Run several tasks in parallel | Choose **New worktree** per task, each gets its own branch |
 | Review a plan before any writes | Set the thread to **Supervised** |

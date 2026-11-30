@@ -4,7 +4,7 @@ Welcome to Npie. This guide explains how Npie works, what you need before starti
 
 ## How Npie works
 
-Npie is an open-source control plane for coding agents. It gives the coding agents already installed on your computer (or server) one fast, unified interface across **desktop**, **web** (`app.t3.codes` or local), and **mobile** (iOS and Android).
+Npie is an open-source control plane for coding agents. It gives the coding agents already installed on your computer (or server) one fast, unified interface across **desktop**, **web** (local or self-hosted), and **mobile** (a client you build from `apps/mobile`; this fork publishes no app-store build). `app.t3.codes` is the upstream T3 Code hosted client, not an Npie service.
 
 ### Core concepts
 
@@ -18,7 +18,7 @@ Npie is an open-source control plane for coding agents. It gives the coding agen
 
 - **Bring your own subscription or API keys**: Npie is free and does not resell tokens. You need at least **one installed, authenticated provider** on the host machine before starting a thread (Codex via ChatGPT and Google Antigravity can install and sign in directly from Npie).
 - **Code stays on your machine**: Your code and prompts go directly from your host machine to your chosen provider—never through Npie servers.
-- **Your host must stay awake**: Your phone and `app.t3.codes` are remote controls. If the host machine sleeps or shuts down, agents pause until it wakes. Use the [background service](./background-service.md) for always-on hosts.
+- **Your host must stay awake**: Your phone (self-built client) and browser are remote controls. If the host machine sleeps or shuts down, agents pause until it wakes. Use the [background service](./background-service.md) for always-on hosts.
 - **Git is optional but unlocks the best features**: Branching, isolated worktrees, turn diffs, and one-click PRs require a Git repository (and a signed-in host CLI or token for PRs/issues).
 - **No local-model focus**: Npie is designed for frontier coding agents (though OpenAI-compatible local endpoints like Ollama can be used for lightweight [text generation](./text-generation.md) like thread titles).
 - **Device vs. server settings**: Appearance, keybinding preferences, and saved PR views live per device; provider configs, thread rules, worktree cleanup, and scheduled tasks live on each server environment (with per-project overrides).
@@ -28,7 +28,7 @@ Npie is an open-source control plane for coding agents. It gives the coding agen
 1. **Install Npie** on the machine where your agents will run ([Install Npie](./install.md)).
 2. **Set up at least one agent** via the [Welcome page](./welcome-page.md) or **Settings → Providers** (for example, `claude auth login` or `codex login`).
 3. **Open or clone a project** and start a thread ([Working with threads](./thread-sidebar.md)).
-4. **Optional — connect your phone or another computer**: Run `t3 up` on the host or enable **Npie Connect** in **Settings → Sharing & access** ([Remote access](./remote-access.md)).
+4. **Optional — connect your phone or another computer**: Run `npie up --lan` on the host and pair a device, or configure a relay you operate in **Settings → Sharing & access** ([Remote access](./remote-access.md)).
 
 ---
 
@@ -36,7 +36,7 @@ Npie is an open-source control plane for coding agents. It gives the coding agen
 
 ### Getting started
 
-- [Install Npie](./install.md) — Desktop app, `t3` CLI, mobile app, WSL, and provider setup.
+- [Install Npie](./install.md) — Desktop app, `npie` CLI, mobile app, WSL, and provider setup.
 - [Welcome page](./welcome-page.md) — First-run setup and importing existing Claude, Codex, and Pi sessions.
 - [FAQ](./faq.md) — Common questions on pricing, subscriptions, privacy, limits, and troubleshooting.
 - [Threads from older Npie versions](./thread-migration.md) — V1 → V2 database migration and recovery backups.
@@ -92,22 +92,22 @@ Npie is an open-source control plane for coding agents. It gives the coding agen
 
 ### Remote, mobile & integrations
 
-- [Remote access](./remote-access.md) — Npie Connect, LAN/Tailscale pairing, desktop SSH, multi-route failover, load balancing, and linked environments.
+- [Remote access](./remote-access.md) — LAN/Tailscale pairing, self-hosted relay, desktop SSH, multi-route failover, load balancing, and linked environments.
 - [Npie Connect troubleshooting](./t3-connect-troubleshooting.md) — Diagnosing tunnel, port 7844, DNS, clock, and account errors.
 - [Mobile notifications](./mobile-notifications.md) — Push alerts, iOS Live Activities/widgets, and Android Live Updates.
 - [Guest links](./guest-links.md) — Sharing a live thread with a teammate in their browser (no account needed).
-- [Outside agents](./outside-agents.md) — Connecting Claude Code, Codex, ChatGPT, or bots to Npie over MCP, plus `t3 thread` host scripting.
+- [Outside agents](./outside-agents.md) — Connecting Claude Code, Codex, ChatGPT, or bots to Npie over MCP, plus `npie thread` host scripting.
 - [Secrets](./secrets.md) — 1Password CLI references and private in-thread agent secret cards.
 - [1Password service account](./secrets-1password-service-account.md) — Headless 1Password setup with a service account token.
 - [1Password Connect](./secrets-1password-connect.md) — Headless 1Password setup with a Connect server.
 
 ### Operations, monitoring & admin
 
-- [Running Npie in the background](./background-service.md) — Background user service, `service.env`, Linux OOM protection, and `t3 doctor`.
+- [Running Npie in the background](./background-service.md) — Background user service, `service.env`, Linux OOM protection, and `npie doctor`.
 - [Updating Npie](./updating.md) — Updating desktop, servers, providers, Stable/Nightly tracks, and restart continuation.
 - [Usage and limits](./usage.md) — Token/cost tracking, custom model pricing, pooled subscription quotas, CLIProxyAPI hubs, and HTTP quota sources.
-- [Maintenance, power, and diagnostics](./diagnostics.md) — Background activity profiles, keep awake, Diagnostics UI, and `t3 trace`.
-- [CLI reference (`t3`)](./cli.md) — Complete overview of `t3` subcommands.
+- [Maintenance, power, and diagnostics](./diagnostics.md) — Background activity profiles, keep awake, Diagnostics UI, and `npie trace`.
+- [CLI reference (`npie`)](./cli.md) — Complete overview of `npie` subcommands.
 - [Product usage data and diagnostics](./telemetry.md) — Telemetry opt-outs, agent feedback, mobile diagnostics, and OTLP export.
 - [Triage an issue](./triage.md) — Letting an agent investigate an Npie bug and draft an issue.
 - [Managed policy](./managed-policy.md) — Machine-wide enterprise configuration via JSON, macOS profiles, and Windows GPO/registry.

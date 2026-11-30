@@ -9,11 +9,11 @@
 #                            (default: stable; preview is a maintainers' test train)
 #   T3CODE_VERSION           exact version to install (overrides T3CODE_CHANNEL)
 #   T3CODE_HOME              T3 home directory (default: ~/.t3)
-#   T3CODE_INSTALL_BIN_DIR   where the `t3` command goes (default: ~/.local/bin)
+#   T3CODE_INSTALL_BIN_DIR   where the `npie` command goes (default: ~/.local/bin)
 #   T3CODE_RELEASE_BASE_URL  mirror for releases/download (default: GitHub)
 #
 # The archive is unpacked into $T3CODE_HOME/runtime/versions/<version>, the
-# same layout `t3 service install` uses, so the service reuses this download
+# same layout `npie service install` uses, so the service reuses this download
 # instead of fetching the release again.
 set -eu
 
@@ -267,10 +267,10 @@ else
   trap - EXIT
 fi
 
-step "Setting up the t3 command..."
+step "Setting up the npie command..."
 mkdir -p "$bin_dir"
 # Exec by absolute path: through a symlink, argv0 is the link, and the Cursor SDK looks for its
-# helpers beside it. t3 update and t3 install write the same script.
+# helpers beside it. npie update and npie install write the same script.
 nl='
 '
 launcher_head="#!/bin/sh${nl}exec '"
@@ -300,15 +300,15 @@ version_t3() {
   case "${1#"$2"/}" in */*/*) return 1 ;; */t3) return 0 ;; *) return 1 ;; esac
 }
 slot_empty=true
-if [ -e "${bin_dir}/t3" ] || [ -L "${bin_dir}/t3" ]; then
+if [ -e "${bin_dir}/npie" ] || [ -L "${bin_dir}/npie" ]; then
   slot_empty=false
   owned=false
   real_versions_dir="$(CDPATH='' cd -P -- "$versions_dir" && pwd)"
-  if [ -L "${bin_dir}/t3" ]; then
-    existing="$(readlink "${bin_dir}/t3" 2>/dev/null || true)"
+  if [ -L "${bin_dir}/npie" ]; then
+    existing="$(readlink "${bin_dir}/npie" 2>/dev/null || true)"
     case "$existing" in /*) ;; *) existing="${bin_dir}/${existing}" ;; esac
   else
-    existing="$(script_t3 "${bin_dir}/t3")"
+    existing="$(script_t3 "${bin_dir}/npie")"
   fi
   if [ -n "$existing" ]; then
     # Through a symlinked T3 home the path names the alias; resolve its folder to compare.
@@ -325,7 +325,7 @@ if [ -e "${bin_dir}/t3" ] || [ -L "${bin_dir}/t3" ]; then
       owned=true
     fi
   fi
-  "$owned" || fail "another t3 is already at ${bin_dir}/t3. Remove it and run this again, or run ${target_dir}/t3 directly."
+  "$owned" || fail "another npie is already at ${bin_dir}/npie. Remove it and run this again, or run ${target_dir}/t3 directly."
 fi
 launcher_tmp="$(mktemp "${bin_dir}/.t3.XXXXXX")"
 trap 'rm -f "$launcher_tmp"' EXIT
@@ -335,16 +335,16 @@ launcher_script "${target_dir}/t3" > "$launcher_tmp"
 chmod 755 "$launcher_tmp"
 # An empty spot is hard-linked without -f, so a file that appears after the check above is kept.
 if "$slot_empty"; then
-  ln "$launcher_tmp" "${bin_dir}/t3" || fail "could not write ${bin_dir}/t3; something else was created there."
+  ln "$launcher_tmp" "${bin_dir}/npie" || fail "could not write ${bin_dir}/npie; something else was created there."
 else
   # Known race, accepted: a file written here after the ownership check above is overwritten.
   # mv replaces a legacy symlink rather than writing through it.
-  mv -f "$launcher_tmp" "${bin_dir}/t3"
+  mv -f "$launcher_tmp" "${bin_dir}/npie"
 fi
 rm -f "$launcher_tmp"
 trap - EXIT
 # Pruning keeps what this launcher points at; a background service cannot see bin_dir otherwise.
-launcher="$(CDPATH='' cd -P -- "$bin_dir" && pwd)/t3"
+launcher="$(CDPATH='' cd -P -- "$bin_dir" && pwd)/npie"
 launchers="${t3_home}/runtime/launchers"
 grep -qxF "$launcher" "$launchers" 2>/dev/null || printf '%s\n' "$launcher" >> "$launchers"
 if "$interactive"; then printf '\r\033[2K' >&2; fi
@@ -357,7 +357,7 @@ read_from() {
     /*) case "$1" in *[!A-Za-z0-9_./-]*) ;; *) printf '%s' "$1" ;; esac ;;
   esac
 }
-# A command to paste for zsh, Linux bash, or fish, like `t3 install` prints. macOS bash reads only
+# A command to paste for zsh, Linux bash, or fish, like `npie install` prints. macOS bash reads only
 # one of several startup files, so no single file is safe to change there.
 path_command=
 path_rest="$bin_dir"
@@ -384,7 +384,7 @@ fi
 # A t3 earlier on PATH runs instead; the PATH command adds this folder last.
 # A PATH entry with a trailing slash gives `dir//t3`.
 first_t3="$(command -v t3 2>/dev/null | tr -s / || true)"
-case "$first_t3" in "" | "${bin_dir}/t3") first_t3= ;; esac
+case "$first_t3" in "" | "${bin_dir}/npie") first_t3= ;; esac
 if [ -n "$first_t3" ]; then
   printf '  Another t3 at %s runs first, so run %s%s/t3%s to use this one.\n\n' "$first_t3" "$bold" "$bin_dir" "$reset"
 else

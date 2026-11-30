@@ -27,7 +27,7 @@ revocation and ceilings hold, not what a full-scope session can do once issued.
 | Principal                                                                                        | How it gets in                                                           | What it may do                                                                                                                                                                             |
 | ------------------------------------------------------------------------------------------------ | ------------------------------------------------------------------------ | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
 | Anyone who reaches the port                                                                      | Network                                                                  | Read the environment descriptor, pair with a valid one-time credential, run OAuth flows. Nothing else.                                                                                     |
-| Full-scope client (desktop, paired browser or phone, `t3 auth session issue`, T3 Connect device) | Pairing, token exchange, Connect mint                                    | Everything the server's OS user can do. This is the default grant.                                                                                                                         |
+| Full-scope client (desktop, paired browser or phone, `npie auth session issue`, T3 Connect device) | Pairing, token exchange, Connect mint                                    | Everything the server's OS user can do. This is the default grant.                                                                                                                         |
 | Narrow client                                                                                    | Pairing link with explicit scopes                                        | Only the RPCs and routes its scopes allow. Can never widen its own grant.                                                                                                                  |
 | MCP client (outside agent, subject `mcp-client`)                                                 | OAuth on `/mcp`                                                          | Only `/mcp`, within a read-only grant or a runtime-mode ceiling. Every other route rejects it.                                                                                             |
 | Linked environment (peer link)                                                                   | OAuth client `t3code-peer-link`                                          | Work it starts carries an immutable `linkOrigin` and never exceeds the access it was paired with.                                                                                          |
@@ -67,6 +67,35 @@ revocation and ceilings hold, not what a full-scope session can do once issued.
 9. **Filesystem writes escaping workspace path rules.** Reads are separate:
    `filesystem:read` intentionally covers the whole OS account.
 
+## Optional end-to-end encryption and transport policy
+
+This fork adds two host-side switches for remote sessions; both default off
+(`remoteTransportPolicy: "any"`, `e2eeMode: "off"` in `packages/contracts/src/settings.ts`).
+
+- **Only private transports** (`remoteTransportPolicy: "private-e2ee-only"`) accepts
+  connections whose transport classifies as loopback/SSH or Tailscale;
+  tunnels, proxies, and plain LAN are refused (`apps/server/src/auth/transportSecurity.ts`).
+- **End-to-end encryption** (`e2eeMode: "prefer" | "require"`) encrypts the WebSocket
+  session itself with an Ed25519 host identity, X25519 ephemeral handshake,
+  HKDF-SHA256, and XChaCha20-Poly1305 records (`packages/shared/src/socketE2ee.ts`).
+  The host key is generated on first use and can be rotated
+  (`apps/server/src/auth/ServerE2eeIdentity.ts`).
+
+What E2EE protects against: a relay or proxy that can observe or modify the
+WebSocket stream, and passive eavesdropping on a network path, cannot read or
+alter session contents once both endpoints support it. `require` also refuses
+legacy clients; `prefer` lets them connect unencrypted. E2EE does **not** hide
+metadata such as connection timing or the fact that a session exists, protect
+a client already compromised, or limit what an authorized full-scope session
+can do. The transport policy is independent: E2EE alone still allows tunnel
+and plain-LAN paths unless "Only private transports" is also enabled.
+
+Fingerprints are pinned by clients during pairing. A changed fingerprint
+(`E2EE_IDENTITY_MISMATCH`) means either an intentional host-key rotation/server
+replacement or a substituted server; clients disconnect rather than silently
+accept it. Verify the new fingerprint out of band before re-pairing. Turning
+E2EE off invalidates previously paired encrypted sessions.
+
 ## Intended, not vulnerabilities
 
 - A full-scope session gives a shell. Leaking its token is serious, but the bug
@@ -84,7 +113,7 @@ revocation and ceilings hold, not what a full-scope session can do once issued.
   all others" removes them.
 - `filesystem:read` reads anything the server's OS user can read, including
   paths outside projects.
-- Plain HTTP on a LAN or tailnet is the user's choice. `t3 serve` warns when
+- Plain HTTP on a LAN or tailnet is the user's choice. `npie serve` warns when
   advertising a non-loopback HTTP address. The iOS app allows arbitrary loads so
   it can reach these addresses.
 - `access-control-allow-origin: *` on the environment API. Auth is a bearer
@@ -133,7 +162,8 @@ revocation and ceilings hold, not what a full-scope session can do once issued.
 - Guest links: [`guest/GuestShareService.ts`](apps/server/src/guest/GuestShareService.ts)
 - Files and assets: [`workspace/WorkspaceFileSystem.ts`](apps/server/src/workspace/WorkspaceFileSystem.ts), [`assets/AssetAccess.ts`](apps/server/src/assets/AssetAccess.ts)
 - Managed policy: [`apps/server/src/policy`](apps/server/src/policy)
-- T3 Connect: [`cloud/CloudLink.ts`](apps/server/src/cloud/CloudLink.ts), [`EnvironmentConnector.ts`](infra/relay/src/environments/EnvironmentConnector.ts)
+- Relay / Connect: [`cloud/CloudLink.ts`](apps/server/src/cloud/CloudLink.ts), [`EnvironmentConnector.ts`](infra/relay/src/environments/EnvironmentConnector.ts)
+- Transport policy and E2EE: [`auth/transportSecurity.ts`](apps/server/src/auth/transportSecurity.ts), [`auth/ServerE2eeIdentity.ts`](apps/server/src/auth/ServerE2eeIdentity.ts), [`socketE2ee.ts`](packages/shared/src/socketE2ee.ts)
 - Desktop preview isolation: [`preview/WebviewPreferences.ts`](apps/desktop/src/preview/WebviewPreferences.ts)
 
 ## How to audit and triage

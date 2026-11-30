@@ -14,7 +14,7 @@ Click the **Update** button at the bottom of the sidebar (web or desktop) to upd
 
 In the desktop app, change **Settings → About → Update track** to switch connected machines together.
 
-- Moving a background service to an older Stable release requires running `t3 update --channel stable --allow-downgrade` on that host.
+- Moving a background service to an older Stable release requires running `npie update --channel stable --allow-downgrade` on that host.
 - A switch is blocked if the machine's database has schema changes the target track doesn't support yet. macOS desktop apps must switch on that Mac.
 
 ## Continue threads after restarts
@@ -30,8 +30,9 @@ In the desktop app, change **Settings → About → Update track** to switch con
 | Situation                           | Action                                                                                                |
 | ----------------------------------- | ----------------------------------------------------------------------------------------------------- |
 | Background service / desktop server | Click **Update server** in **Settings → Environments** (desktop hosts relaunch automatically).        |
-| Installed `t3` CLI                  | Run `t3 update <version>` on the host (then `t3 service restart` if you declined the restart prompt). |
-| `npx` server                        | Stop the server and relaunch with `npx t3@<version>` and your usual flags.                            |
+| Installed `npie` CLI                  | Run `npie update <version>` on the host (then `npie service restart` if you declined the restart prompt). |
+| `npx` server                        | Stop the server and relaunch with `npx @npie/cli@<version>` and your usual flags.                     |
+| Source checkout (this fork)         | Use the `npie-safe-update` skill; do not `git merge` upstream into `main`.                            |
 | Package manager (Nix, AUR)          | Update via your package manager.                                                                      |
 
 Each server checks npm/Homebrew/pnpm using its own local registry and proxy settings.
@@ -43,7 +44,11 @@ Open **Settings → Providers** and click **Update now** on individual providers
 ## Mobile updates
 
 - Update connected environments and providers from **Settings → Environments** on mobile.
-- Update the mobile app via the App Store or Google Play (background over-the-air updates apply on next app switch and preserve drafts/queued messages).
+- This fork publishes no App Store / Google Play build. Rebuild the mobile client from `apps/mobile` when you update the server; store-listed T3 Code apps connect to upstream T3 services, not your Npie server.
+
+## Sync with upstream T3 Code
+
+This fork keeps two branches: `main` is a snapshot of the release history, while `npie` carries the full upstream history. Never `git merge` upstream into `main`—the two histories have no common ancestor. The `npie-safe-update` skill (`.agents/skills/npie-safe-update/SKILL.md`) backs up, rebases upstream changes onto `npie`, resolves branding conflicts, runs the invariant checks, and snapshots the result back to `main` with `git read-tree`. Follow that skill for every upstream security fix.
 
 ## Troubleshooting
 

@@ -9,8 +9,8 @@ Bring your own: Claude Code, Codex, Cursor, Grok Build, OpenCode, Google Antigra
 ## Why use Npie instead of Claude Code or the Codex app?
 
 - **Bring your own subscription**: Use Claude, Codex, and every other agent you already have installed in one place.
-- **Remote-first**: Run `t3 up` on any box and drive it from anywhere.
-- **Native mobile app**: Approve steps, review PRs, and steer threads from iOS and Android.
+- **Remote-first**: Run `npie up` on any box and drive it from anywhere.
+- **Remote mobile control**: Approve steps, review PRs, and steer threads from a mobile client you build from `apps/mobile` (no App Store build is published for this fork).
 - **Open source (MIT)**: Fork the source code under your own branding if you ever want something different.
 
 ## Can I use Npie with my Claude Code subscription?
@@ -19,31 +19,31 @@ Yes.
 
 ## How much does Npie cost?
 
-Nothing. You pay your own model/agent providers. Npie Connect is free for up to 3 connected host machines per account (phones and browsers don't count). You can also self-host or use LAN/Tailscale.
+Nothing. You pay your own model/agent providers. Use LAN, Tailscale, or your own relay for remote access. This fork does not operate a Connect service or paid tiers.
 
 ## Can I fork or redistribute Npie?
 
-Yes, for the source code. The [MIT License](../../LICENSE) covers source code only—not Npie's trademarks, name, wordmark, logos, or icons. Any public fork or build must use its own branding and clearly state that it is unofficial and not affiliated with Npie Tools, Inc. See [TRADEMARK.md](../../TRADEMARK.md).
+Yes, for the source code. The [MIT License](../../LICENSE) covers source code only—not the upstream T3 Tools, Inc. trademarks, name, wordmark, logos, or icons. Npie is an unofficial fork: it is not affiliated with, endorsed by, or maintained by T3 Tools, Inc. See [TRADEMARK.md](../../TRADEMARK.md).
 
 ## Can I connect more than 3 machines with Npie Connect?
 
-Yes. Link a paid Npie Chat account from your account menu → **Npie Chat → Link Npie Chat**: Npie Chat Pro raises the limit to 10 machines, and Premier raises it to 100. See [More machines with Npie Chat](./remote-access.md#more-machines-with-npie-chat).
+Paid Npie Chat tiers are an upstream T3 service, not part of this fork. For remote access here, use LAN, Tailscale, or relay infrastructure you operate yourself; there are no account machine limits.
 
 ## Why is my Claude 5-hour limit draining so fast?
 
-Since v0.1.7, Claude in Npie drains your 5-hour limit at the same rate as Claude Code directly (an earlier Anthropic Agent SDK discrepancy has been resolved). If you still see it, [update Npie](./updating.md) on the machine running your agents.
+Claude in Npie uses your Claude Code subscription directly. If you see a faster drain than expected, check the same limit in Claude Code itself and [update Npie](./updating.md) on the machine running your agents.
 
 ## How do I use Npie remotely?
 
-Your agents run wherever the Npie server runs (desktop, server, or VPS). Run `t3 up` on that machine and connect via Npie Connect, LAN, Tailscale, or [the local web app](http://localhost:3773). See [Remote access](./remote-access.md).
+Your agents run wherever the Npie server runs (desktop, server, or VPS). Run `npx @npie/cli@latest` then `npie up` on that machine and connect over LAN, Tailscale, SSH port forwarding, or [the local web app](http://localhost:3773). See [Remote access](./remote-access.md).
 
 ## How do I use Npie on my phone?
 
-Build the iOS or Android client from `apps/mobile` and connect it to your computer with Npie Connect or a pairing link. The phone is a remote control—your host computer runs the agents and must stay on. See [Mobile app](./install.md#mobile-app) and [Remote access](./remote-access.md).
+This fork does not publish an App Store or Google Play client. Build the iOS or Android client from `apps/mobile` yourself, then connect it to your computer with a pairing link over LAN, Tailscale, or your own relay. The phone is a remote control—your host computer runs the agents and must stay on. See [Mobile app](./install.md#mobile-app) and [Remote access](./remote-access.md).
 
-## Why does Npie Connect keep disconnecting?
+## Why does my remote connection keep disconnecting?
 
-Open **Settings → Environments**, select the machine, and choose **Details**—the first failed check identifies the cause. See [Npie Connect troubleshooting](./t3-connect-troubleshooting.md). Tailscale also works great as a direct fallback.
+Open **Settings → Environments**, select the machine, and choose **Details**—the first failed check identifies the cause. See [Connection troubleshooting](./t3-connect-troubleshooting.md). Tailscale also works great as a direct fallback.
 
 ## Will I get banned for using my subscription?
 
@@ -63,9 +63,9 @@ No. Npie focuses on frontier coding agents.
 
 ## Does my code go to Npie servers?
 
-No. Code and prompts go directly from your machine to your chosen provider. With Npie Connect, traffic travels over a Cloudflare tunnel (`cloudflared` on your machine); T3's relay coordinates the link without proxying your HTTP/WebSocket sessions.
+No. Code and prompts go directly from your machine to your chosen provider. For remote access, use LAN, Tailscale, or relay infrastructure you operate yourself.
 
-Npie sends basic product usage events (provider, model, token totals—no prompts or file contents). Disable with `T3CODE_TELEMETRY_ENABLED=false` or `DO_NOT_TRACK=1`. See [Product usage data](./telemetry.md).
+Product usage reporting is **off by default** in this fork: it requires you to set both `T3CODE_TELEMETRY_HOST` and `T3CODE_TELEMETRY_KEY` to your own endpoint before anything is sent. See [Product usage data](./telemetry.md).
 
 ## Worktrees are eating my disk. How do I clean them up?
 
@@ -77,7 +77,7 @@ Yes—on-device speech on iOS, Android, and macOS 26+ desktop, or via a paired e
 
 ## Does it work on Windows, Mac, and Linux?
 
-Yes, all three (desktop app and CLI). Note: there is no standalone `t3` binary for Intel Macs (use the desktop app there), and Windows users can also run agents inside WSL. See [Install](./install.md).
+Yes, all three (desktop app and CLI). Note: there is no standalone `npie` binary for Intel Macs (use the desktop app there), and Windows users can also run agents inside WSL. See [Install](./install.md).
 
 ## Why is my provider not showing up?
 

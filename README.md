@@ -33,7 +33,7 @@ Codex、Claude Code、Cursor、Grok Build、fx、OpenCode、Google Antigravity�
 
 **桌面、网页、手机，同一个现场**
 
-服务端跑在放代码的那台机器上，三端连的是同一批会话。电脑上开的任务，手机上能看到进度、能批准、能继续说话。
+服务端跑在放代码的那台机器上，三端连的是同一批会话。电脑上开的任务，手机上能看到进度、能批准、能继续说话。本分支不发布应用商店客户端，手机端需按 [`apps/mobile`](./docs/user/install.md#mobile-app) 自行编译。
 
 **每个任务一个独立工作区**
 
@@ -67,7 +67,7 @@ Codex、Claude Code、Cursor、Grok Build、fx、OpenCode、Google Antigravity�
 
 ## 快速开始
 
-需要 **Node.js 24+**。
+需要 **Node.js 24.10+**（推荐 24 LTS；仓库开发使用 26.13.1）。服务端包兼容 22.16+ / 23.11+ / 24.10+，但开源发布包以 24.10+ 为准。
 
 一条命令启动：
 
@@ -112,7 +112,7 @@ vp run build:desktop
 
 | 场景 | 做法 |
 | --- | --- |
-| 手机上批准下一步 | 服务端运行 `npx @npie/cli serve --lan`，再 `npx @npie/cli pair` 出配对码，手机扫码 |
+| 手机上批准下一步 | 用 `npx @npie/cli@latest` 启动后，在服务端运行 `npie serve --lan`，再 `npie pair` 出配对码，手机扫码（客户端需自行编译，见下方） |
 | 让两个智能体协作 | 会话中切换模型，或让一个智能体派子任务 |
 | 并行跑多个任务 | 每个任务选「新建工作区」，各用独立分支 |
 | 只读不写，先看方案 | 权限设为「需审批」 |

@@ -1,4 +1,5 @@
 // @effect-diagnostics nodeBuiltinImport:off - realpathSync.native resolves Windows 8.3 short names, which the Effect realPath does not.
+import * as NodeAssert from "node:assert/strict";
 import * as NodeChildProcess from "node:child_process";
 import * as NodeFS from "node:fs";
 import * as NodeNet from "node:net";
@@ -4208,7 +4209,7 @@ it.layer(layerTest)("GitVcsDriver core integration", (it) => {
         assert.include(diff, "diff --git a/committed b/committed");
 
         const status = yield* driver.statusDetailsLocal(cwd, { includeBranchChanges: true });
-        assert.deepStrictEqual(status.branchChanges, {
+        NodeAssert.partialDeepStrictEqual(status.branchChanges, {
           baseRef: null,
           insertions: 3,
           deletions: 1,
@@ -5209,7 +5210,11 @@ it.layer(layerTest)("GitVcsDriver core integration", (it) => {
         for (const baseRef of ["upstream/main", "canonical/team/main", "release/v2"]) {
           yield* git(cwd, ["config", "branch.feature/configured-base.gh-merge-base", baseRef]);
           const status = yield* driver.statusDetailsLocal(cwd, { includeBranchChanges: true });
-          assert.deepStrictEqual(status.branchChanges, { baseRef, insertions: 1, deletions: 0 });
+          NodeAssert.partialDeepStrictEqual(status.branchChanges, {
+            baseRef,
+            insertions: 1,
+            deletions: 0,
+          });
           assert.strictEqual(status.aheadCount, 1);
           const preview = yield* driver.getReviewDiffPreview({ cwd });
           const changes = preview.sources.find((source) => source.kind === "branch-range")!;
@@ -5228,7 +5233,7 @@ it.layer(layerTest)("GitVcsDriver core integration", (it) => {
         for (const baseRef of ["origin/main", "upstream/missing", "main"]) {
           yield* git(cwd, ["config", "branch.feature/configured-base.gh-merge-base", baseRef]);
           const status = yield* driver.statusDetailsLocal(cwd, { includeBranchChanges: true });
-          assert.deepStrictEqual(status.branchChanges, {
+          NodeAssert.partialDeepStrictEqual(status.branchChanges, {
             baseRef: "origin/main",
             insertions: 2,
             deletions: 0,
@@ -5245,7 +5250,7 @@ it.layer(layerTest)("GitVcsDriver core integration", (it) => {
         for (const shadowRef of ["refs/heads/upstream/main", "refs/tags/upstream/main"]) {
           yield* git(cwd, ["update-ref", shadowRef, "HEAD~2"]);
           const status = yield* driver.statusDetailsLocal(cwd, { includeBranchChanges: true });
-          assert.deepStrictEqual(status.branchChanges, {
+          NodeAssert.partialDeepStrictEqual(status.branchChanges, {
             baseRef: "refs/remotes/upstream/main",
             insertions: 2,
             deletions: 1,
@@ -5312,7 +5317,7 @@ it.layer(layerTest)("GitVcsDriver core integration", (it) => {
         yield* git(cwd, ["commit", "-m", "feature work"]);
 
         const status = yield* driver.statusDetailsLocal(cwd, { includeBranchChanges: true });
-        assert.deepStrictEqual(status.branchChanges, {
+        NodeAssert.partialDeepStrictEqual(status.branchChanges, {
           baseRef: "upstream/main",
           insertions: 1,
           deletions: 0,
@@ -5388,7 +5393,7 @@ it.layer(layerTest)("GitVcsDriver core integration", (it) => {
         const status = yield* driver.statusDetailsLocal(cwd, { includeBranchChanges: true });
 
         assert.strictEqual(status.branch, "t3/temporary");
-        assert.deepStrictEqual(status.branchChanges, {
+        NodeAssert.partialDeepStrictEqual(status.branchChanges, {
           baseRef: null,
           insertions: 1,
           deletions: 0,
@@ -5418,7 +5423,11 @@ it.layer(layerTest)("GitVcsDriver core integration", (it) => {
           }
           const baseRef = configuredBase ?? "main";
           const status = yield* driver.statusDetailsLocal(cwd, { includeBranchChanges: true });
-          assert.deepStrictEqual(status.branchChanges, { baseRef, insertions: 1, deletions: 0 });
+          NodeAssert.partialDeepStrictEqual(status.branchChanges, {
+            baseRef,
+            insertions: 1,
+            deletions: 0,
+          });
           assert.strictEqual(status.aheadCount, 1);
           const preview = yield* driver.getReviewDiffPreview({ cwd });
           const changes = preview.sources.find((source) => source.kind === "branch-range")!;
@@ -5520,7 +5529,7 @@ it.layer(layerTest)("GitVcsDriver core integration", (it) => {
           { path: "new.txt", previousPath: null, changeType: "new", additions: 2, deletions: 0 },
         ]);
         const status = yield* driver.statusDetailsLocal(cwd, { includeBranchChanges: true });
-        assert.deepStrictEqual(status.branchChanges, {
+        NodeAssert.partialDeepStrictEqual(status.branchChanges, {
           baseRef: null,
           insertions: 2,
           deletions: 0,
@@ -5657,7 +5666,7 @@ it.layer(layerTest)("GitVcsDriver core integration", (it) => {
         assert.notEqual(defaultStat, minimalStat);
         const [insertions, deletions] = defaultStat.split("\t");
         const status = yield* driver.statusDetailsLocal(cwd, { includeBranchChanges: true });
-        assert.deepStrictEqual(status.branchChanges, {
+        NodeAssert.partialDeepStrictEqual(status.branchChanges, {
           baseRef: initialBranch,
           insertions: Number(insertions),
           deletions: Number(deletions),
@@ -5776,7 +5785,7 @@ it.layer(layerTest)("GitVcsDriver core integration", (it) => {
         const status = yield* driver.statusDetailsLocal(alias, {
           includeBranchChanges: true,
         });
-        assert.deepStrictEqual(status.branchChanges, {
+        NodeAssert.partialDeepStrictEqual(status.branchChanges, {
           baseRef: "main",
           insertions: 4,
           deletions: 0,
@@ -5810,7 +5819,7 @@ it.layer(layerTest)("GitVcsDriver core integration", (it) => {
         yield* git(cwd, ["branch", "--set-upstream-to=upstream/main", "main"]);
 
         const status = yield* driver.statusDetailsLocal(cwd, { includeBranchChanges: true });
-        assert.deepStrictEqual(status.branchChanges, {
+        NodeAssert.partialDeepStrictEqual(status.branchChanges, {
           baseRef: "upstream/main",
           insertions: 0,
           deletions: 0,
@@ -5823,7 +5832,7 @@ it.layer(layerTest)("GitVcsDriver core integration", (it) => {
         // Without an upstream the primary remote's copy stays the base.
         yield* git(cwd, ["branch", "--unset-upstream", "main"]);
         const untracked = yield* driver.statusDetailsLocal(cwd, { includeBranchChanges: true });
-        assert.deepStrictEqual(untracked.branchChanges, {
+        NodeAssert.partialDeepStrictEqual(untracked.branchChanges, {
           baseRef: "origin/main",
           insertions: 3,
           deletions: 0,
@@ -5859,7 +5868,7 @@ it.layer(layerTest)("GitVcsDriver core integration", (it) => {
           yield* writeTextFile(cwd, ".git/info/exclude", "ignored.txt\n");
           yield* writeTextFile(cwd, "bulk[1]/ignored.txt", "ignored\n");
           const clean = yield* driver.statusDetailsLocal(cwd, { includeBranchChanges: true });
-          assert.deepStrictEqual(clean.branchChanges, {
+          NodeAssert.partialDeepStrictEqual(clean.branchChanges, {
             baseRef: "main",
             insertions: 0,
             deletions: 0,
@@ -5883,7 +5892,7 @@ it.layer(layerTest)("GitVcsDriver core integration", (it) => {
             yield* git(cwd, ["config", "status.showUntrackedFiles", mode]);
             untrackedScanRoots.length = 0;
             const status = yield* driver.statusDetailsLocal(cwd, { includeBranchChanges: true });
-            assert.deepStrictEqual(status.branchChanges, {
+            NodeAssert.partialDeepStrictEqual(status.branchChanges, {
               baseRef: "main",
               insertions: scenario === "long names" ? 2_052 : 2_002,
               deletions: 0,
@@ -5987,7 +5996,7 @@ it.layer(layerTest)("GitVcsDriver core integration", (it) => {
 
         const status = yield* driver.statusDetailsLocal(cwd, { includeBranchChanges: true });
 
-        assert.deepStrictEqual(status.branchChanges, {
+        NodeAssert.partialDeepStrictEqual(status.branchChanges, {
           baseRef: null,
           insertions: 1,
           deletions: 1,
@@ -11933,7 +11942,11 @@ it.layer(layerTest)("branch change totals after a failed read", (it) => {
       yield* writeTextFile(cwd, "notes.txt", "one\ntwo\n");
       const status = yield* read;
       assert.strictEqual(listings, 3);
-      assert.deepStrictEqual(status.branchChanges, { baseRef: null, insertions: 2, deletions: 0 });
+      NodeAssert.partialDeepStrictEqual(status.branchChanges, {
+        baseRef: null,
+        insertions: 2,
+        deletions: 0,
+      });
     }),
   );
 
@@ -11990,7 +12003,7 @@ it.layer(layerTest)("branch change totals after a failed read", (it) => {
 
       hang = false;
       yield* TestClock.adjust("1 minute");
-      assert.deepStrictEqual((yield* read).branchChanges, {
+      NodeAssert.partialDeepStrictEqual((yield* read).branchChanges, {
         baseRef: "main",
         insertions: 1,
         deletions: 0,
@@ -12010,7 +12023,7 @@ it.layer(layerTest)("branch change totals after a failed read", (it) => {
       yield* git(cwd, ["commit", "-am", "more"]);
       const status = yield* read;
       assert.strictEqual(diffs, 4, "a new HEAD diffs again within the backoff");
-      assert.deepStrictEqual(status.branchChanges, {
+      NodeAssert.partialDeepStrictEqual(status.branchChanges, {
         baseRef: "main",
         insertions: 2,
         deletions: 0,

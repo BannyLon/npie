@@ -127,15 +127,16 @@ it("on a touch tablet, tapping outside the Permissions menu leaves the editor un
   const { handle, ui } = withComposer(<PickerWithPermissions />);
   await using screen = await render(ui, { router: false }); // no routes involved
   await userEvent.click(screen.getByRole("button", { name: "Model" }));
-  await userEvent.click(page.getByRole("button", { name: "Permissions: Full access" }));
-  const fullAccess = page.getByRole("menuitemradio", { name: "Full access" });
-  await expect.element(fullAccess).toBeInTheDocument();
-  const permissionsTrigger = page.getByRole("button", { name: "Permissions: Full access" });
-  // The first outside tap closes the Permissions menu, the second the picker around it.
+  // The V9 picker footer renders permissions as an always-visible segmented radiogroup.
+  const segments = page.getByRole("radiogroup", { name: "Permissions" });
+  await expect.element(segments).toBeInTheDocument();
+  const fullAccess = segments.getByRole("radio", { name: "Full access" });
+  await expect.element(fullAccess).toHaveAttribute("aria-checked", "true");
+  // The first outside tap closes the picker, which removes the segments.
   await userEvent.click(document.body, { position: { x: 1, y: 1 } });
-  await expect.element(fullAccess).not.toBeInTheDocument();
+  await expect.element(segments).not.toBeInTheDocument();
   await userEvent.click(screen.getByText("Timeline"));
-  await expect.element(permissionsTrigger).not.toBeInTheDocument();
+  await expect.element(segments).not.toBeInTheDocument();
   // Focusing the editor after a tap opens the on-screen keyboard on Android tablets.
   expect(handle.focusAtEnd).not.toHaveBeenCalled();
 });

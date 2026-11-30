@@ -53,10 +53,24 @@ const SEA_TARGETS = {
   "win-x64": { platform: "win", arch: "x64" },
 } as const;
 const packExecutableTarget = process.env.T3CODE_PACK_EXE_TARGET?.trim();
-const cliNodeVersion = rootPackageJson.engines.node;
-if (packExecutable && !packExecutableTarget && process.versions.node !== cliNodeVersion) {
+// The SEA binary embeds the Node it was built with, so record the exact running version.
+// `engines.node` is a supported range (">=24.10"), not a pinned build version, so compare
+// the running Node against its minimum instead of demanding an exact string match.
+const cliNodeVersion = process.versions.node;
+const enginesNodeRange = rootPackageJson.engines.node;
+const minimumNode = /(\d+)\.(\d+)/.exec(enginesNodeRange);
+const runningNode = /^(\d+)\.(\d+)/.exec(cliNodeVersion);
+if (
+  packExecutable &&
+  !packExecutableTarget &&
+  minimumNode !== null &&
+  runningNode !== null &&
+  (Number(runningNode[1]) < Number(minimumNode[1]) ||
+    (Number(runningNode[1]) === Number(minimumNode[1]) &&
+      Number(runningNode[2]) < Number(minimumNode[2])))
+) {
   throw new Error(
-    `Native CLI executables must be built with Node ${cliNodeVersion}; running ${process.versions.node}.`,
+    `Native CLI executables must be built with Node ${enginesNodeRange}; running ${cliNodeVersion}.`,
   );
 }
 if (packExecutableTarget && !Object.hasOwn(SEA_TARGETS, packExecutableTarget)) {

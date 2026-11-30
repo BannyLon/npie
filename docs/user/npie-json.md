@@ -13,11 +13,11 @@ Settings that `npie.json` can declare resolve in this order (first non-inherited
 
 ## Schema reference
 
-The JSON Schema is generated from `packages/contracts/src/t3ProjectFile.ts` and served by the marketing site at `/schema/npie.json`. Run `vp run dev:marketing` to serve it locally, then point `$schema` at that URL for editor autocomplete and validation:
+The JSON Schema is generated from `packages/contracts/src/t3ProjectFile.ts`, checked into this repo as `schemas/t3.json`, and served by the marketing site at `/schema/t3.json`. A checked-in `npie.json` points `$schema` at the raw GitHub copy of `schemas/t3.json`; editors may use that URL or the served route. Run `vp run dev:marketing` to serve it locally, then point `$schema` at the local URL for editor autocomplete and validation:
 
 ```json
 {
-  "$schema": "http://localhost:4173/schema/npie.json",
+  "$schema": "http://localhost:4173/schema/t3.json",
   "iconPath": "assets/logo.svg",
   "defaultThreadEnvMode": "worktree",
   "worktreeSubmodules": "top-level",

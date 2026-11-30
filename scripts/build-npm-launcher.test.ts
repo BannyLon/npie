@@ -23,7 +23,7 @@ const VERSION = "1.2.3-npie.1";
  * minutes, so it is exercised by hand against a real release instead of here.
  */
 it.layer(NodeServices.layer)("build-npm-launcher", (it) => {
-  it.effect("builds a scoped package with the t3 bin and no runtime dependencies", () =>
+  it.effect("builds a scoped package with the npie bin and no runtime dependencies", () =>
     Effect.gen(function* () {
       const fs = yield* FileSystem.FileSystem;
       const path = yield* Path.Path;
@@ -40,7 +40,7 @@ it.layer(NodeServices.layer)("build-npm-launcher", (it) => {
 
       NodeAssert.equal(manifest.name, "@npie/cli");
       NodeAssert.equal(manifest.version, VERSION);
-      NodeAssert.deepStrictEqual(manifest.bin, { t3: "bin/t3.mjs" });
+      NodeAssert.deepStrictEqual(manifest.bin, { npie: "bin/t3.mjs" });
       // A launcher that pulled in the repo's dependencies would install the whole monorepo.
       NodeAssert.equal(manifest.dependencies, undefined);
       NodeAssert.equal(manifest.optionalDependencies, undefined);

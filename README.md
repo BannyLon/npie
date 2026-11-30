@@ -8,7 +8,7 @@
 把你在电脑上已经订阅的智能体，接进一个界面。</p>
 
 <p align="center">
-  <a href="./README.en.md">English</a> · <a href="#快速开始">快速开始</a> · <a href="./docs/user/README.md">文档</a>
+  <a href="https://npie.net">官网</a> · <a href="./README.en.md">English</a> · <a href="#快速开始">快速开始</a> · <a href="./docs/user/README.md">文档</a>
 </p>
 
 <p align="center">
@@ -112,7 +112,7 @@ vp run build:desktop
 
 | 场景 | 做法 |
 | --- | --- |
-| 手机上批准下一步 | 服务端运行 `t3 serve --lan`，再 `t3 pair` 出配对码，手机扫码 |
+| 手机上批准下一步 | 服务端运行 `npx @npie/cli serve --lan`，再 `npx @npie/cli pair` 出配对码，手机扫码 |
 | 让两个智能体协作 | 会话中切换模型，或让一个智能体派子任务 |
 | 并行跑多个任务 | 每个任务选「新建工作区」，各用独立分支 |
 | 只读不写，先看方案 | 权限设为「需审批」 |

@@ -2582,13 +2582,22 @@ export function AboutSettingsPanel() {
       </SettingsSection>
 
       <SettingsSection id="legal" title={gt`Legal`}>
-        {/* No policy URL ships with this build: pointing at the upstream project's policy would
-            describe someone else's data handling. Supply your own and link it here when ready. */}
         <SettingsRow
           {...setting("privacy-policy")}
           description={
             telemetryOff ??
             gt`Your data stays on this machine. No usage data leaves it unless the server administrator configures an analytics endpoint.`
+          }
+          control={
+            <Button
+              size="sm"
+              variant="outline"
+              render={
+                <a href="https://npie.net/legal/privacy-policy" target="_blank" rel="noreferrer" />
+              }
+            >
+              <T>Open</T>
+            </Button>
           }
         />
         <SettingsRow

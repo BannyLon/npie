@@ -113,25 +113,25 @@ certificates, so none are published yet.
 
 ## Common tasks
 
-| I want to… | Do this |
-| --- | --- |
-| Approve the next step from my phone | After starting with `npx @npie/cli@latest`, run `npie serve --lan` on the server, then `npie pair` for a QR code (the mobile client must be built yourself, see below) |
-| Make two agents collaborate | Switch model mid-thread, or have one agent delegate |
-| Run several tasks in parallel | Choose **New worktree** per task, each gets its own branch |
-| Review a plan before any writes | Set the thread to **Supervised** |
-| Change the interface language | Settings → Appearance → Language |
-| Connect an external Claude/Cursor | [Connect over MCP](./docs/user/outside-agents.md) |
-| Continue from another computer | [Remote access](./docs/user/remote-access.md) |
+| I want to…                          | Do this                                                                                                                                                                                                                                 |
+| ----------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Approve the next step from my phone | Run `npx @npie/cli@latest serve --lan` on the server, then `npx @npie/cli@latest pair` in another terminal for a QR code (the mobile client must be built yourself, see below). To type `npie` directly, first run `npm i -g @npie/cli` |
+| Make two agents collaborate         | Switch model mid-thread, or have one agent delegate                                                                                                                                                                                     |
+| Run several tasks in parallel       | Choose **New worktree** per task, each gets its own branch                                                                                                                                                                              |
+| Review a plan before any writes     | Set the thread to **Supervised**                                                                                                                                                                                                        |
+| Change the interface language       | Settings → Appearance → Language                                                                                                                                                                                                        |
+| Connect an external Claude/Cursor   | [Connect over MCP](./docs/user/outside-agents.md)                                                                                                                                                                                       |
+| Continue from another computer      | [Remote access](./docs/user/remote-access.md)                                                                                                                                                                                           |
 
 ## Documentation
 
-| | |
-| --- | --- |
-| **Getting started** | [Install](./docs/user/install.md) · [Welcome page](./docs/user/welcome-page.md) · [FAQ](./docs/user/faq.md) |
-| **Daily use** | [Threads](./docs/user/thread-sidebar.md) · [Composer](./docs/user/composer.md) · [Permission modes](./docs/user/permission-modes.md) · [Diffs](./docs/user/diffs.md) · [Source control](./docs/user/source-control.md) |
-| **Tools** | [Terminal](./docs/user/terminal.md) · [Browser](./docs/user/browser.md) · [Devices](./docs/user/devices.md) · [Voice](./docs/user/voice-input.md) · [SnapShots](./docs/user/snap-shot.md) · [Workflows](./docs/user/workflows.md) |
-| **Remote & security** | [Remote access](./docs/user/remote-access.md) · [Sharing & access](./docs/user/guest-links.md) · [Secrets](./docs/user/secrets.md) · [Managed policy](./docs/user/managed-policy.md) |
-| **Agents** | [Codex](./docs/user/providers-codex.md) · [Claude](./docs/user/providers-claude.md) · [Cursor](./docs/user/cursor.md) · [Grok](./docs/user/providers-grok.md) · [Antigravity](./docs/user/providers-antigravity.md) · [OpenCode](./docs/user/providers-opencode.md) · [Kiro](./docs/user/providers-kiro.md) · [Pi](./docs/user/providers-pi.md) · [Muse](./docs/user/providers-muse.md) · [fx](./docs/user/providers-fx.md) · [ACP](./docs/user/providers-acp.md) |
+|                       |                                                                                                                                                                                                                                                                                                                                                                                                                                                                   |
+| --------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| **Getting started**   | [Install](./docs/user/install.md) · [Welcome page](./docs/user/welcome-page.md) · [FAQ](./docs/user/faq.md)                                                                                                                                                                                                                                                                                                                                                       |
+| **Daily use**         | [Threads](./docs/user/thread-sidebar.md) · [Composer](./docs/user/composer.md) · [Permission modes](./docs/user/permission-modes.md) · [Diffs](./docs/user/diffs.md) · [Source control](./docs/user/source-control.md)                                                                                                                                                                                                                                            |
+| **Tools**             | [Terminal](./docs/user/terminal.md) · [Browser](./docs/user/browser.md) · [Devices](./docs/user/devices.md) · [Voice](./docs/user/voice-input.md) · [SnapShots](./docs/user/snap-shot.md) · [Workflows](./docs/user/workflows.md)                                                                                                                                                                                                                                 |
+| **Remote & security** | [Remote access](./docs/user/remote-access.md) · [Sharing & access](./docs/user/guest-links.md) · [Secrets](./docs/user/secrets.md) · [Managed policy](./docs/user/managed-policy.md)                                                                                                                                                                                                                                                                              |
+| **Agents**            | [Codex](./docs/user/providers-codex.md) · [Claude](./docs/user/providers-claude.md) · [Cursor](./docs/user/cursor.md) · [Grok](./docs/user/providers-grok.md) · [Antigravity](./docs/user/providers-antigravity.md) · [OpenCode](./docs/user/providers-opencode.md) · [Kiro](./docs/user/providers-kiro.md) · [Pi](./docs/user/providers-pi.md) · [Muse](./docs/user/providers-muse.md) · [fx](./docs/user/providers-fx.md) · [ACP](./docs/user/providers-acp.md) |
 
 Full index: [docs/README.md](./docs/README.md).
 

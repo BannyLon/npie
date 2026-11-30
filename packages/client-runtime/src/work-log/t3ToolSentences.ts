@@ -244,42 +244,48 @@ const T3_TOOL_SENTENCES: ReadonlyMap<string, T3ToolSentence> = new Map<string, T
   [
     "Create\nCreating\nCreated\nT3 threads",
     {
-      detail: msg("{status, select, inProgress {Creating Npie threads} completed {Created Npie threads} failed {Failed to create Npie threads} declined {Declined to create Npie threads} stopped {Stopped creating Npie threads} other {Creating Npie threads}}",
+      detail: msg(
+        "{status, select, inProgress {Creating Npie threads} completed {Created Npie threads} failed {Failed to create Npie threads} declined {Declined to create Npie threads} stopped {Stopped creating Npie threads} other {Creating Npie threads}}",
       ),
     },
   ],
   [
     "Start\nStarting\nStarted\na T3 thread",
     {
-      detail: msg("{status, select, inProgress {Starting an Npie thread} completed {Started an Npie thread} failed {Failed to start an Npie thread} declined {Declined to start an Npie thread} stopped {Stopped starting an Npie thread} other {Starting an Npie thread}}",
+      detail: msg(
+        "{status, select, inProgress {Starting an Npie thread} completed {Started an Npie thread} failed {Failed to start an Npie thread} declined {Declined to start an Npie thread} stopped {Stopped starting an Npie thread} other {Starting an Npie thread}}",
       ),
     },
   ],
   [
     "List\nListing\nListed\nT3 threads",
     {
-      detail: msg("{status, select, inProgress {Listing Npie threads} completed {Listed Npie threads} failed {Failed to list Npie threads} declined {Declined to list Npie threads} stopped {Stopped listing Npie threads} other {Listing Npie threads}}",
+      detail: msg(
+        "{status, select, inProgress {Listing Npie threads} completed {Listed Npie threads} failed {Failed to list Npie threads} declined {Declined to list Npie threads} stopped {Stopped listing Npie threads} other {Listing Npie threads}}",
       ),
     },
   ],
   [
     "Read\nReading\nRead\na T3 thread",
     {
-      detail: msg("{status, select, inProgress {Reading an Npie thread} completed {Read an Npie thread} failed {Failed to read an Npie thread} declined {Declined to read an Npie thread} stopped {Stopped reading an Npie thread} other {Reading an Npie thread}}",
+      detail: msg(
+        "{status, select, inProgress {Reading an Npie thread} completed {Read an Npie thread} failed {Failed to read an Npie thread} declined {Declined to read an Npie thread} stopped {Stopped reading an Npie thread} other {Reading an Npie thread}}",
       ),
     },
   ],
   [
     "Send\nSending\nSent\nto a T3 thread",
     {
-      detail: msg("{status, select, inProgress {Sending to an Npie thread} completed {Sent to an Npie thread} failed {Failed to send to an Npie thread} declined {Declined to send to an Npie thread} stopped {Stopped sending to an Npie thread} other {Sending to an Npie thread}}",
+      detail: msg(
+        "{status, select, inProgress {Sending to an Npie thread} completed {Sent to an Npie thread} failed {Failed to send to an Npie thread} declined {Declined to send to an Npie thread} stopped {Stopped sending to an Npie thread} other {Sending to an Npie thread}}",
       ),
     },
   ],
   [
     "Wait\nWaiting\nWaited\nfor a T3 thread",
     {
-      detail: msg("{status, select, inProgress {Waiting for an Npie thread} completed {Waited for an Npie thread} failed {Failed to wait for an Npie thread} declined {Declined to wait for an Npie thread} stopped {Stopped waiting for an Npie thread} other {Waiting for an Npie thread}}",
+      detail: msg(
+        "{status, select, inProgress {Waiting for an Npie thread} completed {Waited for an Npie thread} failed {Failed to wait for an Npie thread} declined {Declined to wait for an Npie thread} stopped {Stopped waiting for an Npie thread} other {Waiting for an Npie thread}}",
       ),
     },
   ],
@@ -302,7 +308,8 @@ const T3_TOOL_SENTENCES: ReadonlyMap<string, T3ToolSentence> = new Map<string, T
   [
     "Interrupt\nInterrupting\nRequested an interrupt of\na T3 thread",
     {
-      detail: msg("{status, select, inProgress {Interrupting an Npie thread} completed {Requested an interrupt of an Npie thread} failed {Failed to interrupt an Npie thread} declined {Declined to interrupt an Npie thread} stopped {Stopped interrupting an Npie thread} other {Interrupting an Npie thread}}",
+      detail: msg(
+        "{status, select, inProgress {Interrupting an Npie thread} completed {Requested an interrupt of an Npie thread} failed {Failed to interrupt an Npie thread} declined {Declined to interrupt an Npie thread} stopped {Stopped interrupting an Npie thread} other {Interrupting an Npie thread}}",
       ),
     },
   ],
@@ -677,7 +684,8 @@ const T3_TOOL_SENTENCES: ReadonlyMap<string, T3ToolSentence> = new Map<string, T
   [
     "Update\nUpdating\nUpdated\nT3 thread metadata",
     {
-      detail: msg("{status, select, inProgress {Updating Npie thread metadata} completed {Updated Npie thread metadata} failed {Failed to update Npie thread metadata} declined {Declined to update Npie thread metadata} stopped {Stopped updating Npie thread metadata} other {Updating Npie thread metadata}}",
+      detail: msg(
+        "{status, select, inProgress {Updating Npie thread metadata} completed {Updated Npie thread metadata} failed {Failed to update Npie thread metadata} declined {Declined to update Npie thread metadata} stopped {Stopped updating Npie thread metadata} other {Updating Npie thread metadata}}",
       ),
     },
   ],

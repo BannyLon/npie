@@ -3,8 +3,7 @@ import type { Messages } from "./en";
 export const es: Messages = {
   layout: {
     defaultTitle: "Npie",
-    defaultDescription:
-      "Npie. El panel de control de código abierto para agentes de programación.",
+    defaultDescription: "Npie. El panel de control de código abierto para agentes de programación.",
     socialImageAlt:
       "Npie: el panel de control de código abierto para agentes de programación, con Claude Code, Codex, Cursor, OpenCode, Grok y Antigravity.",
     homeLabel: "Inicio de Npie",
@@ -88,7 +87,8 @@ export const es: Messages = {
     armNote: "¿Usas ARM? Descarga el {deb} o el {appimage} para arm64.",
     terminal: "Terminal",
     fromSource: "Compilar desde el código fuente",
-    sourceNote: "Este fork no publica versiones en App Store ni Google Play. Clona el repositorio y compila la app tú mismo.",
+    sourceNote:
+      "Este fork no publica versiones en App Store ni Google Play. Clona el repositorio y compila la app tú mismo.",
     tryOnce: "O pruébalo sin instalar nada:",
     allBuilds: "Todas las compilaciones están en la {link}",
     releasesPage: "página de versiones de GitHub",

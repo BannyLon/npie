@@ -74,7 +74,8 @@ export function RelayClientInstallDialog() {
           <DialogDescription>
             {isInstalling
               ? gt("Npie is preparing this environment for secure access through Npie Connect.")
-              : gt("Npie needs the relay client to make this environment available through Npie Connect.",
+              : gt(
+                  "Npie needs the relay client to make this environment available through Npie Connect.",
                 )}
           </DialogDescription>
         </DialogHeader>

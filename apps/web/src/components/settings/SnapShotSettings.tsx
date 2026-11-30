@@ -44,11 +44,7 @@ import {
   snapShotSetupComplete,
   type SnapShotSoundSelection,
 } from "./SnapShotSettings.logic";
-import {
-  SettingsUnavailableGroup,
-  SettingsRow,
-  SettingsSection,
-} from "./settingsLayout";
+import { SettingsUnavailableGroup, SettingsRow, SettingsSection } from "./settingsLayout";
 import { useSearchableSetting } from "./settingsSearch";
 import { Button } from "../ui/button";
 import { Menu, MenuItem, MenuPopup, MenuRadioGroup, MenuRadioItem, MenuTrigger } from "../ui/menu";

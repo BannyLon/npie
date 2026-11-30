@@ -3286,10 +3286,7 @@
     {
       "t": "span",
       "i": 2,
-      "c": [
-        " ",
-        "(このページを開いたコンピューター上)"
-      ]
+      "c": [" ", "(このページを開いたコンピューター上)"]
     }
   ],
   "b2d53b4d1d48fbef": [
@@ -3301,10 +3298,7 @@
     {
       "t": "span",
       "i": 2,
-      "c": [
-        " ",
-        "· 実行した人にこのアクセス権が付与されます"
-      ]
+      "c": [" ", "· 実行した人にこのアクセス権が付与されます"]
     }
   ],
   "c54cc9c75db9dc58": "自分で開始したばかりのサインインだけを承認してください。",
@@ -7942,15 +7936,14 @@
   "e1fcc4b74faaae02": "ショートカットを削除…",
   "efa55bbb1d3aa45e": "変更を確認",
   "3e02b74615e20d82": "手動セットアップ",
-  "37b065d2c404df31": [
+  "98474b3d1d473346": [
     "Turn capture off in Npie to stop it. Remove the shortcut from ",
     {
       "i": 1,
       "k": "_gt_value_1",
       "v": "v"
     },
-    " ",
-    "to free up the keys."
+    " to free up the keys."
   ],
   "4bf700ad94c0c486": "ショートカットを追加しました",
   "bcdea6ebe1a65e63": "接続する ChatGPT アカウント",
@@ -10378,6 +10371,7 @@
   "5fe5a45199fa9c07": "利用できるテキスト生成プロバイダーはありません。",
   "99ceba64591c9257": "診断を表示",
   "eb576a5feda7b535": "開く",
+  "115c69de3202f664": "開く",
   "6d59e1e516e53d17": "ライセンスを表示",
   "941d08db15f62d17": "アーカイブ済み",
   "e122b2428c0d03a5": "すべての環境を開く",
@@ -12538,7 +12532,6 @@
   "672a3dae06b39402": "専用のページで開く",
   "7755500a4cde5066": "ペインを閉じる",
   "b8dcbc93a2ca1861": "この実行には含まれなくなりました。",
-  "115c69de3202f664": "開く",
   "a2bbf464a3be4882": "{count, selectordinal, one {{count}st try} two {{count}nd try} few {{count}rd try} other {{count}th try}}",
   "0398ca6c1d24b92d": "queued, next in line",
   "0af6d5ffd5166214": "{count, plural, one {queued, {count} ahead} other {queued, {count} ahead}}",

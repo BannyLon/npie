@@ -3292,10 +3292,7 @@
     {
       "t": "span",
       "i": 2,
-      "c": [
-        " ",
-        "位于打开此页面的计算机上"
-      ]
+      "c": [" ", "位于打开此页面的计算机上"]
     }
   ],
   "b2d53b4d1d48fbef": [
@@ -3307,10 +3304,7 @@
     {
       "t": "span",
       "i": 2,
-      "c": [
-        " ",
-        "· 运行它的任何人都会获得此访问权限"
-      ]
+      "c": [" ", "· 运行它的任何人都会获得此访问权限"]
     }
   ],
   "c54cc9c75db9dc58": "请只批准你刚刚发起的登录。",
@@ -7990,15 +7984,14 @@
   "e1fcc4b74faaae02": "移除快捷键…",
   "efa55bbb1d3aa45e": "查看更改",
   "3e02b74615e20d82": "手动设置",
-  "37b065d2c404df31": [
+  "98474b3d1d473346": [
     "Turn capture off in Npie to stop it. Remove the shortcut from ",
     {
       "i": 1,
       "k": "_gt_value_1",
       "v": "v"
     },
-    " ",
-    "to free up the keys."
+    " to free up the keys."
   ],
   "4bf700ad94c0c486": "我已添加快捷键",
   "bcdea6ebe1a65e63": "要连接的 ChatGPT 账户",
@@ -10435,6 +10428,7 @@
   "5fe5a45199fa9c07": "没有可用的文本生成提供方。",
   "99ceba64591c9257": "查看诊断",
   "eb576a5feda7b535": "打开",
+  "115c69de3202f664": "打开",
   "6d59e1e516e53d17": "查看许可证",
   "941d08db15f62d17": "已归档",
   "e122b2428c0d03a5": "打开所有环境",
@@ -12608,7 +12602,6 @@
   "672a3dae06b39402": "在单独的页面打开",
   "7755500a4cde5066": "关闭面板",
   "b8dcbc93a2ca1861": "此运行不再列出它。",
-  "115c69de3202f664": "打开",
   "a2bbf464a3be4882": "{count, selectordinal, one {{count}st try} two {{count}nd try} few {{count}rd try} other {{count}th try}}",
   "0398ca6c1d24b92d": "queued, next in line",
   "0af6d5ffd5166214": "{count, plural, one {queued, {count} ahead} other {queued, {count} ahead}}",

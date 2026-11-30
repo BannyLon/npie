@@ -56,9 +56,7 @@ export function DiskUsagePanel(props: {
                 total: formatBytes(total),
               })}
             </span>
-            <span data-disk-volume-free>
-              {uiText("{free} free", { free: formatBytes(free) })}
-            </span>
+            <span data-disk-volume-free>{uiText("{free} free", { free: formatBytes(free) })}</span>
           </div>
           <div data-disk-bar aria-hidden="true">
             <span data-disk-bar-fill style={{ width: `${sharePercent(used, total)}%` }} />
@@ -108,9 +106,7 @@ export function DiskUsagePanel(props: {
                 </span>
                 <span data-disk-kind-share>{sharePercent(category.bytes, used)}%</span>
                 <span data-disk-kind-state data-state={category.disposition}>
-                  {category.disposition === "protected"
-                    ? uiText("Protected")
-                    : uiText("Removable")}
+                  {category.disposition === "protected" ? uiText("Protected") : uiText("Removable")}
                 </span>
                 {open ? (
                   <ChevronDownIcon aria-hidden="true" data-disk-chevron />
@@ -164,7 +160,9 @@ export function DiskUsagePanel(props: {
                   ) : null}
                   {expired > 0 ? (
                     <p data-disk-items-note>
-                      {uiText("{count} entries are past your retention window.", { count: expired })}
+                      {uiText("{count} entries are past your retention window.", {
+                        count: expired,
+                      })}
                     </p>
                   ) : null}
                 </div>

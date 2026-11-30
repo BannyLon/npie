@@ -3287,10 +3287,7 @@
     {
       "t": "span",
       "i": 2,
-      "c": [
-        " ",
-        "(이 페이지를 연 컴퓨터)"
-      ]
+      "c": [" ", "(이 페이지를 연 컴퓨터)"]
     }
   ],
   "b2d53b4d1d48fbef": [
@@ -3302,10 +3299,7 @@
     {
       "t": "span",
       "i": 2,
-      "c": [
-        " ",
-        "· 실행하는 사람이 이 액세스 권한을 얻습니다"
-      ]
+      "c": [" ", "· 실행하는 사람이 이 액세스 권한을 얻습니다"]
     }
   ],
   "c54cc9c75db9dc58": "방금 시작한 로그인만 승인하세요.",
@@ -7944,15 +7938,14 @@
   "e1fcc4b74faaae02": "단축키 제거…",
   "efa55bbb1d3aa45e": "변경 사항 검토",
   "3e02b74615e20d82": "수동 설정",
-  "37b065d2c404df31": [
+  "98474b3d1d473346": [
     "Turn capture off in Npie to stop it. Remove the shortcut from ",
     {
       "i": 1,
       "k": "_gt_value_1",
       "v": "v"
     },
-    " ",
-    "to free up the keys."
+    " to free up the keys."
   ],
   "4bf700ad94c0c486": "단축키를 추가했습니다",
   "bcdea6ebe1a65e63": "연결할 ChatGPT 계정",
@@ -10380,6 +10373,7 @@
   "5fe5a45199fa9c07": "사용 가능한 텍스트 생성 제공자가 없습니다.",
   "99ceba64591c9257": "진단 보기",
   "eb576a5feda7b535": "열기",
+  "115c69de3202f664": "열기",
   "6d59e1e516e53d17": "라이선스 보기",
   "941d08db15f62d17": "보관됨",
   "e122b2428c0d03a5": "모든 환경 열기",
@@ -12533,7 +12527,6 @@
   "672a3dae06b39402": "전용 페이지에서 열기",
   "7755500a4cde5066": "창 닫기",
   "b8dcbc93a2ca1861": "이 실행에 더 이상 포함되지 않습니다.",
-  "115c69de3202f664": "열기",
   "a2bbf464a3be4882": "{count, selectordinal, one {{count}st try} two {{count}nd try} few {{count}rd try} other {{count}th try}}",
   "0398ca6c1d24b92d": "queued, next in line",
   "0af6d5ffd5166214": "{count, plural, one {queued, {count} ahead} other {queued, {count} ahead}}",

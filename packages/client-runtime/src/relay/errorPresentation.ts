@@ -58,7 +58,8 @@ export function relayProtectedErrorText(error: RelayProtectedError): MarkedText 
       // missing link does not read as a credential problem.
       if (error.reason === "environment_link_not_found") {
         return [
-          msg("Relay has no active link for this environment. If it was deregistered from Npie Connect, link it again on that machine.",
+          msg(
+            "Relay has no active link for this environment. If it was deregistered from Npie Connect, link it again on that machine.",
           ),
         ];
       }
@@ -67,7 +68,8 @@ export function relayProtectedErrorText(error: RelayProtectedError): MarkedText 
       }
       if (error.reason === "endpoint_provider_not_managed") {
         return [
-          msg("This environment is linked only to publish agent activity, so it cannot accept connections. On that computer, open Settings > Sharing & access and turn Npie Connect on.",
+          msg(
+            "This environment is linked only to publish agent activity, so it cannot accept connections. On that computer, open Settings > Sharing & access and turn Npie Connect on.",
           ),
         ];
       }
@@ -102,7 +104,8 @@ export function relayProtectedErrorText(error: RelayProtectedError): MarkedText 
     case "RelayEnvironmentLinkLimitExceededError":
       return error.maxTunnels < T3CHAT_PLAN_TUNNEL_LIMITS.premier
         ? [
-            msg("Relay refused the link: this account already has its maximum of {maxTunnels} managed tunnels. Unlink an environment, or link a paid Npie Chat account in your Npie Connect account settings on web or desktop. Pro raises the default limit to {pro} and Premier to {premier}.",
+            msg(
+              "Relay refused the link: this account already has its maximum of {maxTunnels} managed tunnels. Unlink an environment, or link a paid Npie Chat account in your Npie Connect account settings on web or desktop. Pro raises the default limit to {pro} and Premier to {premier}.",
               {
                 maxTunnels: error.maxTunnels,
                 pro: T3CHAT_PLAN_TUNNEL_LIMITS.pro,
@@ -171,7 +174,8 @@ export function relayOfflineReasonMessage(
   switch (status.offlineReason) {
     case "tunnel_released":
       return resolve(
-        msg("Offline for a while, so its Npie Connect tunnel was removed. Start Npie on that computer and update it to the latest version to reconnect.",
+        msg(
+          "Offline for a while, so its Npie Connect tunnel was removed. Start Npie on that computer and update it to the latest version to reconnect.",
         ),
       );
     case undefined:

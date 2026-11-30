@@ -197,12 +197,12 @@ def rebrand(text: str) -> str:
 
 ## 品牌常量（冲突时以此为准）
 
-| 位置 | 值 |
-| --- | --- |
-| `apps/web/src/branding.ts` | `APP_BASE_NAME = "Npie"`、`APP_BASE_NAME_EN = "Npie"`、`APP_BASE_NAME_ZH = "嗯哌"` |
-| `apps/desktop/package.json` | `productName: "嗯哌 (Beta)"` |
-| `apps/desktop/scripts/electron-launcher.mjs` | `appBaseName = ... "嗯哌" : "Npie"` |
-| `scripts/build-desktop-artifact.ts` | 打包名 Npie |
+| 位置                                         | 值                                                                                 |
+| -------------------------------------------- | ---------------------------------------------------------------------------------- |
+| `apps/web/src/branding.ts`                   | `APP_BASE_NAME = "Npie"`、`APP_BASE_NAME_EN = "Npie"`、`APP_BASE_NAME_ZH = "嗯哌"` |
+| `apps/desktop/package.json`                  | `productName: "嗯哌 (Beta)"`                                                       |
+| `apps/desktop/scripts/electron-launcher.mjs` | `appBaseName = ... "嗯哌" : "Npie"`                                                |
+| `scripts/build-desktop-artifact.ts`          | 打包名 Npie                                                                        |
 
 ## 已知会冲突的文件
 

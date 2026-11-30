@@ -3,7 +3,7 @@
 //
 // Npie ships source only. This launcher keeps a checkout in NPIE_HOME (default
 // ~/.npie-cli/source), fetches the requested version, installs dependencies once, builds the
-// server, and then runs it. The bin is still called `t3` because every doc, service unit
+// server, and then runs it. The bin is still called `npie` because every doc, service unit
 // and keybinding in the product uses that name.
 //
 // Why not ship prebuilt binaries: signing macOS and Windows builds needs certificates

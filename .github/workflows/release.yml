@@ -75,10 +75,12 @@ jobs:
           set -euo pipefail
           # A tag must be cut from a commit whose full CI matrix already passed. Inspect the
           # check runs for the exact commit the tag points at and refuse to publish otherwise.
-          sha="$(git rev-list -n 1 "$TAG")"
+          sha="$(git rev-list -n 1 "$TAG^{commit}")"
           echo "Checking CI for $TAG ($sha)"
+          # Exclude the Release workflow's own running check (empty conclusion) and the
+          # intentionally skipped mobile analysis.
           gh api "repos/$GITHUB_REPOSITORY/commits/$sha/check-runs" \
-            --jq '.check_runs[] | select(.name != "Mobile Native Static Analysis") | [.name, .conclusion] | @tsv' > /tmp/checks.tsv
+            --jq '.check_runs[] | select(.name != "Mobile Native Static Analysis") | select(.name != "Verify source before publishing") | [.name, .conclusion] | @tsv' > /tmp/checks.tsv
           cat /tmp/checks.tsv
           if grep -vE '\t(success|skipped)$' /tmp/checks.tsv; then
             echo "::error::CI has not passed for the tagged commit; refusing to publish."

@@ -29,8 +29,9 @@ concurrency:
 
 jobs:
   # Calling .github/workflows/ci.yml as a reusable workflow fails at startup (GitHub rejects the
-  # invocation before any job runs), so the release gate runs the checks it needs inline instead.
-  # The full suite still gates `main`; this is the minimum that must hold for a tag.
+  # invocation before any job runs), so this gate runs the checks it can do without a full install:
+  # brand invariants and formatting/lint. The complete test matrix gates `main`, and a tag is cut
+  # from a commit that already passed it.
   checks:
     name: Verify source before publishing
     runs-on: ubuntu-24.04
@@ -62,9 +63,6 @@ jobs:
 
       - name: Format and lint
         run: vp check
-
-      - name: Typecheck
-        run: vp run typecheck
 
   source-archive:
     name: Attach source archives

@@ -71,6 +71,8 @@ else
 fi
 reject "install.sh banner is not upstream" scripts/install.sh 'T3 Code'
 reject "install.sh does not fetch upstream-hosted archives" scripts/install.sh 'pingdotgg/t3code'
+reject "npm README has no upstream command" scripts/npm-launcher/README.md '^t3 '
+reject "npm README links a stale branch" scripts/npm-launcher/README.md 'blob/npie/'
 
 echo "== Remote cache =="
 # The shared build cache belongs to upstream; a fork must not point at it.

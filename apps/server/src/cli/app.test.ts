@@ -207,6 +207,9 @@ describe("t3 server command safety", () => {
           serviceManaged: true,
         });
         yield* Effect.promise(() => NodeFSP.mkdir(stateDir, { recursive: true }));
+        yield* Effect.promise(() =>
+          NodeFSP.writeFile(NodePath.join(baseDir, ".npie-home"), "npie\n"),
+        );
         yield* Effect.promise(() => NodeFSP.writeFile(statePath, record));
         const newDirectory = NodePath.join(root, "new-project");
         const platform = yield* HostProcess.Platform;

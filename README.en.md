@@ -6,8 +6,6 @@
 
 <p align="center"><b>Unofficial fork</b>: based on the T3 Code source, and not affiliated with, endorsed by, or approved by T3 Tools, Inc.</p>
 
-<p align="center"><b>Security notice</b>: if you ran v0.1.0-npie.6, <a href="./docs/user/security-notice-npie6.md">check your data directory</a>.</p>
-
 <p align="center"><b>The open-source control plane for coding agents.</b><br/>
 Everything you already subscribe to, behind one interface.</p>
 

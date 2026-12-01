@@ -283,7 +283,7 @@ effectIt.effect("adds a directory an installer wrote to the registry after launc
 
 // Home-directory ownership: never adopt a directory that belonged to another program.
 effectIt.layer(NodeServices.layer)("resolveBaseDir home ownership", (it) => {
-  const withTemp = <A, E>(run: (home: string) => Effect.Effect<A, E>) =>
+  const withTemp = <A, E, R>(run: (home: string) => Effect.Effect<A, E, R>) =>
     Effect.acquireUseRelease(
       Effect.sync(() => NodeFS.mkdtempSync(NodePath.join(NodeOS.tmpdir(), "npie-home-test-"))),
       (home) =>
@@ -294,12 +294,12 @@ effectIt.layer(NodeServices.layer)("resolveBaseDir home ownership", (it) => {
       (home) => Effect.sync(() => NodeFS.rmSync(home, { recursive: true, force: true })),
     );
 
-  it.effect("claims a fresh home and writes a marker", () =>
+  it.effect("resolves a fresh home read-only without creating it", () =>
     withTemp((home) =>
       Effect.gen(function* () {
         const base = yield* resolveBaseDir(undefined);
         assert.equal(base, NodePath.join(home, ".npie"));
-        assert.equal(NodeFS.readFileSync(NodePath.join(base, ".npie-home"), "utf8"), "npie\n");
+        assert.isFalse(NodeFS.existsSync(base));
       }),
     ),
   );

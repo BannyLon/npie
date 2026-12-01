@@ -141,6 +141,7 @@ it.layer(NodeServices.layer)("cli config resolution", (it) => {
         const baseDir = path.join(root, name);
         const stateDir = path.join(baseDir, "userdata");
         yield* fs.makeDirectory(stateDir, { recursive: true });
+        yield* fs.writeFileString(path.join(baseDir, ".npie-home"), "npie\n");
         yield* fs.writeFileString(
           path.join(stateDir, "server-runtime.json"),
           yield* encodeUnknownJson({
@@ -228,6 +229,7 @@ it.layer(NodeServices.layer)("cli config resolution", (it) => {
       assert(child.pid !== undefined);
       const stateDir = path.join(baseDir, "userdata");
       yield* fs.makeDirectory(stateDir, { recursive: true });
+      yield* fs.writeFileString(path.join(baseDir, ".npie-home"), "npie\n");
       yield* fs.writeFileString(
         path.join(stateDir, "server-runtime.json"),
         yield* encodeUnknownJson({
@@ -285,6 +287,7 @@ it.layer(NodeServices.layer)("cli config resolution", (it) => {
         const baseDir = source === "default" ? path.join(home, ".npie") : home;
         const stateDir = path.join(baseDir, "userdata");
         yield* fs.makeDirectory(stateDir, { recursive: true });
+        yield* fs.writeFileString(path.join(baseDir, ".npie-home"), "npie\n");
         yield* fs.writeFileString(
           path.join(stateDir, "server-runtime.json"),
           yield* encodeUnknownJson({

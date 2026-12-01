@@ -63,6 +63,7 @@ describe.skipIf(HostProcess.Platform.defaultValue() !== "linux")("installer chan
               T3CODE_VERSION: "",
               T3CODE_CHANNEL: channel,
               T3CODE_HOME: NodePath.join(root, "home"),
+              T3CODE_SKIP_SOURCE_NOTICE: "1",
               T3CODE_INSTALL_BIN_DIR: NodePath.join(root, "bin"),
               // A wrong version must fail here instead of downloading a real release.
               T3CODE_RELEASE_BASE_URL: origin,
@@ -110,6 +111,7 @@ async function installOver(input: {
       T3CODE_CHANNEL: "",
       T3CODE_VERSION: "1.2.3",
       T3CODE_HOME: input.home,
+      T3CODE_SKIP_SOURCE_NOTICE: "1",
       T3CODE_INSTALL_BIN_DIR: input.binDir,
       T3CODE_RELEASE_BASE_URL: "http://127.0.0.1:9",
       ...input.env,
@@ -394,6 +396,7 @@ describe.skipIf(HostProcess.Platform.defaultValue() !== "linux")("installer chec
                     PATH: tools,
                     T3CODE_VERSION: version,
                     T3CODE_HOME: home,
+                    T3CODE_SKIP_SOURCE_NOTICE: "1",
                     T3CODE_INSTALL_BIN_DIR: NodePath.join(root, "bin"),
                     T3CODE_RELEASE_BASE_URL: `http://127.0.0.1:${address.port}`,
                   },

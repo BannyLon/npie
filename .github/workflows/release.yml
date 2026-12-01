@@ -76,10 +76,16 @@ jobs:
           bad=0
           while IFS= read -r manifest; do
             version="$(node -p "require('./$manifest').version" 2>/dev/null || true)"
-            if [ -n "$version" ] && [ "$version" != "$expected" ]; then
-              echo "::error::$manifest is $version, expected $expected"
-              bad=1
-            fi
+            # Only the versioned release packages are in lockstep; helper/private packages use
+            # 0.0.0 or have no version at all and must not block a tag.
+            case "$version" in
+              0.1.0-npie.*)
+                if [ "$version" != "$expected" ]; then
+                  echo "::error::$manifest is $version, expected $expected"
+                  bad=1
+                fi
+                ;;
+            esac
           done < <(git ls-files 'package.json' 'apps/*/package.json' 'packages/*/package.json')
           [ "$bad" -eq 0 ]
 

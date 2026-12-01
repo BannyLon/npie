@@ -67,6 +67,29 @@ jobs:
       - name: Typecheck
         run: vp run typecheck
 
+      - name: Require the tagged commit to have passing CI
+        env:
+          GH_TOKEN: ${{ github.token }}
+          TAG: ${{ github.event.inputs.tag || github.ref_name }}
+        run: |
+          set -euo pipefail
+          # A tag must be cut from a commit whose full CI matrix already passed. Inspect the
+          # check runs for the exact commit the tag points at and refuse to publish otherwise.
+          sha="$(git rev-list -n 1 "$TAG")"
+          echo "Checking CI for $TAG ($sha)"
+          gh api "repos/$GITHUB_REPOSITORY/commits/$sha/check-runs" \
+            --jq '.check_runs[] | select(.name != "Mobile Native Static Analysis") | [.name, .conclusion] | @tsv' > /tmp/checks.tsv
+          cat /tmp/checks.tsv
+          if grep -vE '\t(success|skipped)$' /tmp/checks.tsv; then
+            echo "::error::CI has not passed for the tagged commit; refusing to publish."
+            exit 1
+          fi
+          # Require at least the aggregate Check to be present and successful.
+          grep -q '^Check\tsuccess$' /tmp/checks.tsv || {
+            echo "::error::No successful aggregate Check found for the tagged commit."
+            exit 1
+          }
+
   source-archive:
     name: Attach source archives
     needs: checks

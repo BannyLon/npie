@@ -54,6 +54,19 @@ OpenRouter 或 Hugging Face。
 
 若在手机端开启通知，客户端会连到其配置的通知/中继服务；默认未配置时不会连接。
 
+### 7. 托管安装与登录（特定提供方）
+
+这些请求由 Npie 自己发出，不是你的智能体在调用模型 API：
+
+- **Antigravity**：从 Google Cloud Run 上的更新清单
+  （`antigravity-cli-auto-updater-*.run.app/manifests`）检查版本，并从
+  `storage.googleapis.com` 下载 CLI 程序。下载带 `sha512` 校验。
+- **托管 Codex**：在"托管 Codex"模式下，Npie 完成 ChatGPT 登录、保管与续期令牌，
+  并自动安装 Codex 程序；令牌随后用于 `api.openai.com`。相关凭据存放在服务端数据目录
+  的 `userdata/secrets/` 下（默认 `~/.npie/userdata/secrets/`）。
+
+这些只在对应提供方启用时发生，不是遥测。
+
 ## 不会做的事
 
 - 不会在后台偷偷上报你的对话内容

@@ -340,4 +340,26 @@ effectIt.layer(NodeServices.layer)("resolveBaseDir home ownership", (it) => {
       }),
     ),
   );
+
+  it.effect("rejects a custom T3CODE_HOME that holds unmarked data", () =>
+    withTemp((home) =>
+      Effect.gen(function* () {
+        const custom = NodePath.join(home, "custom-home");
+        NodeFS.mkdirSync(custom, { recursive: true });
+        NodeFS.writeFileSync(NodePath.join(custom, "foreign.dat"), "other program");
+        const error = yield* resolveBaseDir(custom).pipe(Effect.flip);
+        assert.equal((error as { _tag?: string })._tag, "UnownedHomeDirectoryError");
+      }),
+    ),
+  );
+
+  it.effect("resolves a fresh custom T3CODE_HOME read-only", () =>
+    withTemp((home) =>
+      Effect.gen(function* () {
+        const custom = NodePath.join(home, "fresh-custom");
+        assert.equal(yield* resolveBaseDir(custom), custom);
+        assert.isFalse(NodeFS.existsSync(custom));
+      }),
+    ),
+  );
 });

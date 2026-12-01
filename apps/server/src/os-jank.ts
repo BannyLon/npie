@@ -332,5 +332,7 @@ export const resolveBaseDir = Effect.fn(function* (raw: string | undefined) {
     }
     return yield* claimHome(target);
   }
-  return resolve(yield* expandHomePath(raw.trim()));
+  // A custom home (T3CODE_HOME / --base-dir) gets the same ownership check: pointing it at an
+  // existing directory with someone else's data must not silently adopt it.
+  return yield* claimHome(resolve(yield* expandHomePath(raw.trim())));
 });

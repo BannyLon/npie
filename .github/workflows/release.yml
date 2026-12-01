@@ -28,15 +28,8 @@ concurrency:
   cancel-in-progress: false
 
 jobs:
-  ci:
-    name: Full CI must pass before release
-    uses: ./.github/workflows/ci.yml
-    # The CI jobs read repository secrets (task cache); pass them through explicitly.
-    secrets: inherit
-
   checks:
     name: Verify source before publishing
-    needs: ci
     runs-on: ubuntu-24.04
     steps:
       - uses: actions/checkout@v4

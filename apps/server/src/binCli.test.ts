@@ -23,6 +23,7 @@ it.live("keeps migration warnings out of JSON thread output", () =>
     const root = yield* fs.makeTempDirectoryScoped({ prefix: "t3-cli-json-" });
     const stateDir = `${root}/userdata`;
     yield* fs.makeDirectory(stateDir);
+    yield* fs.writeFileString(`${root}/.npie-home`, "npie\n");
     yield* Effect.gen(function* () {
       const sql = yield* SqlClient.SqlClient;
       yield* runMigrations();

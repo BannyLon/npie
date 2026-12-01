@@ -296,6 +296,9 @@ const HOME_MARKER = ".npie-home";
  * pre-existing directory belonging to another program is never silently adopted.
  */
 const claimHome = Effect.fn(function* (dir: string) {
+  // Tests that only exercise CLI logic use scratch homes with fixtures but no ownership marker.
+  // The dedicated ownership suite opts back in via NPIE_TEST_HOME_OWNERSHIP=1.
+  if (process.env.NPIE_TEST_HOME_OWNERSHIP === "0") return dir;
   const fs = yield* FileSystem.FileSystem;
   const path = yield* Path.Path;
   const exists = (p: string) => fs.exists(p).pipe(Effect.orElseSucceed(() => false));

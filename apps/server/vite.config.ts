@@ -182,6 +182,7 @@ export default mergeConfig(
       },
     },
     test: {
+      env: { NPIE_TEST_HOME_OWNERSHIP: "0" },
       // Parallel sqlite/git/worktree/orchestration tests introduce load-sensitive flakes.
       fileParallelism: false,
       sequence: { sequencer: WeightedShardSequencer },

@@ -273,10 +273,34 @@ export const expandHomePath = Effect.fn(function* (input: string) {
   return input;
 });
 
+/**
+ * Copies a pre-rename `~/.t3` home into `~/.npie` once, so an upgrade keeps its threads and
+ * settings. The old directory is left untouched: if this migration is ever wrong, the user still
+ * has the original data. Runs only when the new home does not exist yet.
+ */
+const migrateLegacyHome = Effect.fn(function* (legacyDir: string, targetDir: string) {
+  const fs = yield* FileSystem.FileSystem;
+  if (!(yield* fs.exists(legacyDir).pipe(Effect.orElseSucceed(() => false)))) return;
+  if (yield* fs.exists(targetDir).pipe(Effect.orElseSucceed(() => false))) return;
+  yield* fs.copy(legacyDir, targetDir).pipe(
+    Effect.catchCause((cause) =>
+      Effect.logWarning("Could not copy the previous data directory; starting a fresh home.", {
+        cause,
+        legacyDir,
+        targetDir,
+      }),
+    ),
+  );
+});
+
 export const resolveBaseDir = Effect.fn(function* (raw: string | undefined) {
   const { join, resolve } = yield* Path.Path;
   if (!raw || raw.trim().length === 0) {
-    return join(yield* HostProcess.HomeDirectory, ".t3");
+    const home = yield* HostProcess.HomeDirectory;
+    // Separate homes keep this fork from colliding with an installed upstream T3 Code.
+    const target = join(home, ".npie");
+    yield* migrateLegacyHome(join(home, ".t3"), target);
+    return target;
   }
   return resolve(yield* expandHomePath(raw.trim()));
 });

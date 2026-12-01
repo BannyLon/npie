@@ -2,6 +2,12 @@
 
 Npie clients and servers can run on different machines and must share a compatible orchestration protocol. When a server or provider is behind, the sidebar update button and **Settings → Environments** handle updates.
 
+> **This fork publishes source archives only.** There is no prebuilt server or desktop artifact to
+> download, so the built-in "update the server binary" path below cannot run here. Update a source
+> deployment by pulling the new tag and rebuilding, or use the `npie-safe-update` skill. The
+> Stable/Nightly channel switch, `npie update`, and the Nix/AUR rows describe the upstream release
+> channels and do not apply until this fork ships binaries.
+
 ## Update everything at once
 
 Click the **Update** button at the bottom of the sidebar (web or desktop) to update outdated providers, behind servers, and the desktop app in one step.

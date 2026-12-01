@@ -6,9 +6,14 @@ import * as Effect from "effect/Effect";
 import * as FileSystem from "effect/FileSystem";
 // @effect-diagnostics-next-line nodeBuiltinImport:off -- Observe the existing synchronous shell probe without launching the user's login shell.
 import * as NodeChildProcess from "node:child_process";
+// @effect-diagnostics-next-line nodeBuiltinImport:off -- Home ownership tests use temporary directories.
+import * as NodeFS from "node:fs";
+import * as NodeOS from "node:os";
+// @effect-diagnostics-next-line nodeBuiltinImport:off -- Home ownership tests use temporary directories.
+import * as NodePath from "node:path";
 import { assert, vi } from "vite-plus/test";
 
-import { fixPath, refreshWindowsPath } from "./os-jank.ts";
+import { fixPath, refreshWindowsPath, resolveBaseDir } from "./os-jank.ts";
 
 vi.mock("node:child_process", { spy: true });
 
@@ -152,3 +157,64 @@ effectIt.effect("adds a directory an installer wrote to the registry after launc
     assert.deepEqual(env, { PATH: `C:\\Tools;C:\\Windows;${installed}` });
   }),
 );
+
+// Home-directory ownership: never adopt a directory that belonged to another program.
+effectIt.layer(NodeServices.layer)("resolveBaseDir home ownership", (it) => {
+  const withTemp = <A, E>(run: (home: string) => Effect.Effect<A, E>) =>
+    Effect.acquireUseRelease(
+      Effect.sync(() => NodeFS.mkdtempSync(NodePath.join(NodeOS.tmpdir(), "npie-home-test-"))),
+      (home) =>
+        run(home).pipe(
+          Effect.provideService(HostProcess.HomeDirectory, home),
+          Effect.provideService(HostProcess.Platform, "linux" as const),
+        ),
+      (home) => Effect.sync(() => NodeFS.rmSync(home, { recursive: true, force: true })),
+    );
+
+  it.effect("claims a fresh home and writes a marker", () =>
+    withTemp((home) =>
+      Effect.gen(function* () {
+        const base = yield* resolveBaseDir(undefined);
+        assert.equal(base, NodePath.join(home, ".npie"));
+        assert.equal(NodeFS.readFileSync(NodePath.join(base, ".npie-home"), "utf8"), "npie\n");
+      }),
+    ),
+  );
+
+  it.effect("refuses a non-empty unmarked home (another program's data)", () =>
+    withTemp((home) =>
+      Effect.gen(function* () {
+        const target = NodePath.join(home, ".npie");
+        NodeFS.mkdirSync(target, { recursive: true });
+        NodeFS.writeFileSync(NodePath.join(target, "foreign.dat"), "other program");
+        const error = yield* resolveBaseDir(undefined).pipe(Effect.flip);
+        assert.equal((error as { _tag?: string })._tag, "UnownedHomeDirectoryError");
+      }),
+    ),
+  );
+
+  it.effect("accepts a marked home without re-warning", () =>
+    withTemp((home) =>
+      Effect.gen(function* () {
+        const target = NodePath.join(home, ".npie");
+        NodeFS.mkdirSync(target, { recursive: true });
+        NodeFS.writeFileSync(NodePath.join(target, ".npie-home"), "npie\n");
+        NodeFS.mkdirSync(NodePath.join(target, "userdata"), { recursive: true });
+        const base = yield* resolveBaseDir(undefined);
+        assert.equal(base, target);
+      }),
+    ),
+  );
+
+  it.effect("rejects a home copied by 0.6 (foreign data, no marker)", () =>
+    withTemp((home) =>
+      Effect.gen(function* () {
+        const target = NodePath.join(home, ".npie");
+        NodeFS.mkdirSync(NodePath.join(target, "userdata"), { recursive: true });
+        NodeFS.writeFileSync(NodePath.join(target, "userdata", "statev2.sqlite"), "copied");
+        const error = yield* resolveBaseDir(undefined).pipe(Effect.flip);
+        assert.equal((error as { _tag?: string })._tag, "UnownedHomeDirectoryError");
+      }),
+    ),
+  );
+});

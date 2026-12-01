@@ -63,11 +63,13 @@ Optional features such as workflows, prompt suggestions, and fast worktree check
 
 **No data leaves by default**
 
-Telemetry is off by default and only works once you point it at an endpoint yourself. Nothing is sent to the authors of this project.
+Telemetry is off by default and only works once you point it at an endpoint yourself. No usage data is sent to the authors of this project.
+
+That is not "no network requests": the first run pulls dependencies and source from npm and GitHub, the app checks for updates (read-only), and rendering Markdown can load remote images its author points at. See [network calls](./docs/user/network-calls.md).
 
 ## Quickstart
 
-Requires **Node.js 26+** (the single-file CLI build needs the SEA support shipped from Node 25.7; the repo develops on 26.13.1).
+Requires **Node.js 24.10+**.
 
 One command:
 

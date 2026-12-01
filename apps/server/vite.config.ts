@@ -6,7 +6,6 @@ import { defineConfig, mergeConfig } from "vite-plus";
 import baseConfig from "../../vite.config.ts";
 import { loadRepoEnv } from "../../scripts/lib/public-config.ts";
 import { resolveTaggedSourceVersion } from "../../scripts/lib/tagged-source-version.ts";
-import rootPackageJson from "../../package.json" with { type: "json" };
 import packageJson from "./package.json" with { type: "json" };
 import { WeightedShardSequencer } from "./src/testUtils/weightedShardSequencer.ts";
 
@@ -53,24 +52,22 @@ const SEA_TARGETS = {
   "win-x64": { platform: "win", arch: "x64" },
 } as const;
 const packExecutableTarget = process.env.T3CODE_PACK_EXE_TARGET?.trim();
-// The SEA binary embeds the Node it was built with, so record the exact running version.
-// `engines.node` is a supported range (">=24.10"), not a pinned build version, so compare
-// the running Node against its minimum instead of demanding an exact string match.
+// The SEA binary embeds the Node it was built with. Vite+ only supports `--exe` from Node 25.7,
+// which is stricter than the runtime floor in `engines.node`; keep the build gate separate so a
+// supported runtime does not silently produce an unbuildable binary.
+const SEA_MINIMUM_NODE = [25, 7] as const;
 const cliNodeVersion = process.versions.node;
-const enginesNodeRange = rootPackageJson.engines.node;
-const minimumNode = /(\d+)\.(\d+)/.exec(enginesNodeRange);
 const runningNode = /^(\d+)\.(\d+)/.exec(cliNodeVersion);
 if (
   packExecutable &&
   !packExecutableTarget &&
-  minimumNode !== null &&
   runningNode !== null &&
-  (Number(runningNode[1]) < Number(minimumNode[1]) ||
-    (Number(runningNode[1]) === Number(minimumNode[1]) &&
-      Number(runningNode[2]) < Number(minimumNode[2])))
+  (Number(runningNode[1]) < SEA_MINIMUM_NODE[0] ||
+    (Number(runningNode[1]) === SEA_MINIMUM_NODE[0] &&
+      Number(runningNode[2]) < SEA_MINIMUM_NODE[1]))
 ) {
   throw new Error(
-    `Native CLI executables must be built with Node ${enginesNodeRange}; running ${cliNodeVersion}.`,
+    `Native CLI executables need Node ${SEA_MINIMUM_NODE[0]}.${SEA_MINIMUM_NODE[1]}+ to build; running ${cliNodeVersion}.`,
   );
 }
 if (packExecutableTarget && !Object.hasOwn(SEA_TARGETS, packExecutableTarget)) {

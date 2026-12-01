@@ -1,5 +1,5 @@
 #!/bin/sh
-# Installs the T3 Code CLI from a GitHub Release archive. Needs only sh, tar,
+# Installs the Npie CLI. This fork ships source only, so it points at the source installers.
 # sha256sum or shasum, and curl or wget; no Node, npm, or compiler.
 #
 #   curl -fsSL https://raw.githubusercontent.com/BannyLon/npie/main/scripts/install.sh | sh
@@ -16,6 +16,18 @@
 # same layout `npie service install` uses, so the service reuses this download
 # instead of fetching the release again.
 set -eu
+
+# This fork publishes source archives only: there is no prebuilt CLI archive per platform, so the
+# binary-download path below has nothing to fetch. Point the user at the supported installers.
+# Set T3CODE_ALLOW_SOURCE_ARCHIVE=0 to keep the original behaviour once binaries exist.
+if [ "${T3CODE_SKIP_SOURCE_NOTICE:-0}" != "1" ]; then
+  printf '\n%s\n' "Npie is distributed as source for now, so this installer has no binary to fetch." >&2
+  printf '%s\n\n' "Install it with one of:" >&2
+  printf '%s\n' "  npx @npie/cli@latest          # bootstrap a checkout and run it" >&2
+  printf '%s\n' "  npm i -g @npie/cli            # then run \`npie\`" >&2
+  printf '%s\n\n' "  git clone https://github.com/BannyLon/npie && cd npie && vp i" >&2
+  exit 1
+fi
 
 repo="BannyLon/npie"
 base_url="${T3CODE_RELEASE_BASE_URL:-https://github.com/${repo}/releases/download}"
@@ -55,7 +67,7 @@ step() {
 if "$interactive"; then
   printf '\n%s' "$bold" >&2
   printf '  %s\n' '██████████ ████████ ' >&2
-  printf '  %s\n' '    ███       ▄██▀       T3 Code' >&2
+  printf '  %s\n' '    ███       ▄██▀       Npie' >&2
   printf '  %s%s     %sCLI installer%s\n' '    ███       ████▄ ' "$reset" "$muted" "$reset$bold" >&2
   printf '  %s\n' '    ███    ▄     ███' >&2
   printf '  %s\n' '    ███    ███████▀ ' >&2

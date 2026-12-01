@@ -468,12 +468,21 @@ const remoteCache = Effect.fn("nativeClient.remoteCache")(
     if (environment.T3_NATIVE_CLIENT_CACHE === "off") return null;
     const fs = yield* FileSystem.FileSystem;
     const path = yield* Path.Path;
-    const { endpoint } = yield* decodeEndpoint(
-      yield* fs.readFileString(path.join((yield* roots).repo, ".task-cache.json")),
-    );
-    const credentials = yield* decodeCredentials(
-      yield* fs.readFileString(path.join(home, ".config/t3-task-cache/credentials.json")),
-    );
+    // A fork that runs no shared cache simply omits the file (or leaves the endpoint blank).
+    const endpointConfig = yield* fs
+      .readFileString(path.join((yield* roots).repo, ".task-cache.json"))
+      .pipe(
+        Effect.flatMap(decodeEndpoint),
+        Effect.map((config) => config.endpoint.trim()),
+        Effect.option,
+      );
+    if (Option.isNone(endpointConfig) || endpointConfig.value === "") return null;
+    const endpoint = endpointConfig.value;
+    const credentialsOption = yield* fs
+      .readFileString(path.join(home, ".config/t3-task-cache/credentials.json"))
+      .pipe(Effect.flatMap(decodeCredentials), Effect.option);
+    if (Option.isNone(credentialsOption)) return null;
+    const credentials = credentialsOption.value;
     const login = credentials[endpoint];
     if (!login) return null;
     const base = endpoint.replace(/\/$/, "");

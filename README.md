@@ -63,11 +63,14 @@ Codex、Claude Code、Cursor、Grok Build、fx、OpenCode、Google Antigravity�
 
 **默认不外发数据**
 
-遥测默认关闭，且必须由你显式配置上报地址才会工作。没有任何数据被发往本项目作者。
+遥测默认关闭，且必须由你显式配置上报地址才会工作。没有任何使用数据被发往本项目作者。
+
+这不是"零网络请求"：首次启动会从 npm 与 GitHub 拉取依赖和源码，运行中会检查更新（只读），
+渲染 Markdown 时可能加载作者指定的远程图片。详见[网络请求说明](./docs/user/network-calls.md)。
 
 ## 快速开始
 
-需要 **Node.js 26+**（CLI 单文件打包依赖 Node 25.7 起的 SEA 支持；仓库以 26.13.1 开发）。
+需要 **Node.js 24.10+**。
 
 一条命令启动：
 
@@ -126,7 +129,7 @@ vp run build:desktop
 | -------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | **上手**       | [安装](./docs/user/install.md) · [欢迎页](./docs/user/welcome-page.md) · [常见问题](./docs/user/faq.md)                                                                                                                                                                                                                                                                                                                                                           |
 | **日常**       | [会话](./docs/user/thread-sidebar.md) · [输入与上下文](./docs/user/composer.md) · [权限模式](./docs/user/permission-modes.md) · [差异与工作区](./docs/user/diffs.md) · [源代码管理](./docs/user/source-control.md)                                                                                                                                                                                                                                                |
-| **工具**       | [终端](./docs/user/terminal.md) · [浏览器](./docs/user/browser.md) · [设备](./docs/user/devices.md) · [语音](./docs/user/voice-input.md) · [快照](./docs/user/snap-shot.md) · [定时任务](./docs/user/workflows.md) · [工作流](./docs/user/workflows.md)                                                                                                                                                                                                           |
+| **工具**       | [终端](./docs/user/terminal.md) · [浏览器](./docs/user/browser.md) · [设备](./docs/user/devices.md) · [语音](./docs/user/voice-input.md) · [快照](./docs/user/snap-shot.md) · [定时任务](./docs/user/workflows.md#triggers) · [工作流](./docs/user/workflows.md)                                                                                                                                                                                                  |
 | **远程与安全** | [远程访问](./docs/user/remote-access.md) · [共享与访问](./docs/user/guest-links.md) · [密钥](./docs/user/secrets.md) · [托管策略](./docs/user/managed-policy.md)                                                                                                                                                                                                                                                                                                  |
 | **智能体**     | [Codex](./docs/user/providers-codex.md) · [Claude](./docs/user/providers-claude.md) · [Cursor](./docs/user/cursor.md) · [Grok](./docs/user/providers-grok.md) · [Antigravity](./docs/user/providers-antigravity.md) · [OpenCode](./docs/user/providers-opencode.md) · [Kiro](./docs/user/providers-kiro.md) · [Pi](./docs/user/providers-pi.md) · [Muse](./docs/user/providers-muse.md) · [fx](./docs/user/providers-fx.md) · [ACP](./docs/user/providers-acp.md) |
 

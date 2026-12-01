@@ -100,7 +100,10 @@
           "processEnvInEffect": "error",
           "preferSchemaTaggedError": "error",
           "extendsNativeError": "error",
-          "schemaNumber": "off"
+          "schemaNumber": "off",
+          // effect-tsgo 0.47+ emits this as a suggestion on every Schema.TaggedError but still
+          // fails the task when the cache is cold; branding all of them is upstream work.
+          "schemaClassMissingBrand": "off"
         },
         "overrides": [
           {

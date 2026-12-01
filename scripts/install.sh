@@ -8,7 +8,7 @@
 #   T3CODE_CHANNEL           release train to follow: stable, nightly, or preview
 #                            (default: stable; preview is a maintainers' test train)
 #   T3CODE_VERSION           exact version to install (overrides T3CODE_CHANNEL)
-#   T3CODE_HOME              T3 home directory (default: ~/.t3)
+#   T3CODE_HOME              Npie data directory (default: ~/.npie)
 #   T3CODE_INSTALL_BIN_DIR   where the `npie` command goes (default: ~/.local/bin)
 #   T3CODE_RELEASE_BASE_URL  mirror for releases/download (default: GitHub)
 #
@@ -19,7 +19,7 @@ set -eu
 
 # This fork publishes source archives only: there is no prebuilt CLI archive per platform, so the
 # binary-download path below has nothing to fetch. Point the user at the supported installers.
-# Set T3CODE_ALLOW_SOURCE_ARCHIVE=0 to keep the original behaviour once binaries exist.
+# Set T3CODE_SKIP_SOURCE_NOTICE=1 to exercise the binary path once binaries exist.
 if [ "${T3CODE_SKIP_SOURCE_NOTICE:-0}" != "1" ]; then
   printf '\n%s\n' "Npie is distributed as source for now, so this installer has no binary to fetch." >&2
   printf '%s\n\n' "Install it with one of:" >&2
@@ -31,7 +31,7 @@ fi
 
 repo="BannyLon/npie"
 base_url="${T3CODE_RELEASE_BASE_URL:-https://github.com/${repo}/releases/download}"
-t3_home="${T3CODE_HOME:-$HOME/.t3}"
+t3_home="${T3CODE_HOME:-$HOME/.npie}"
 case "$t3_home" in
   /*) ;;
   *)

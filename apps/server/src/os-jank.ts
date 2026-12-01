@@ -274,22 +274,19 @@ export const expandHomePath = Effect.fn(function* (input: string) {
 });
 
 /**
- * Copies a pre-rename `~/.t3` home into `~/.npie` once, so an upgrade keeps its threads and
- * settings. The old directory is left untouched: if this migration is ever wrong, the user still
- * has the original data. Runs only when the new home does not exist yet.
+ * `~/.t3` may belong to an installed upstream T3 Code, so it is never copied automatically: a
+ * whole-directory copy would drag that product's credentials into this one and could snapshot a
+ * SQLite database mid-write. If a legacy home exists but the new one does not, tell the user how
+ * to move just the data they actually want, and leave both directories untouched.
  */
-const migrateLegacyHome = Effect.fn(function* (legacyDir: string, targetDir: string) {
+const warnAboutLegacyHome = Effect.fn(function* (legacyDir: string, targetDir: string) {
   const fs = yield* FileSystem.FileSystem;
-  if (!(yield* fs.exists(legacyDir).pipe(Effect.orElseSucceed(() => false)))) return;
   if (yield* fs.exists(targetDir).pipe(Effect.orElseSucceed(() => false))) return;
-  yield* fs.copy(legacyDir, targetDir).pipe(
-    Effect.catchCause((cause) =>
-      Effect.logWarning("Could not copy the previous data directory; starting a fresh home.", {
-        cause,
-        legacyDir,
-        targetDir,
-      }),
-    ),
+  if (!(yield* fs.exists(legacyDir).pipe(Effect.orElseSucceed(() => false)))) return;
+  yield* Effect.logWarning(
+    `A directory at ${legacyDir} was found but this fork uses ${targetDir}. ` +
+      "It may belong to T3 Code, so nothing was copied. If it is yours, copy just " +
+      "userdata/ and settings into the new home manually while both apps are stopped.",
   );
 });
 
@@ -299,7 +296,7 @@ export const resolveBaseDir = Effect.fn(function* (raw: string | undefined) {
     const home = yield* HostProcess.HomeDirectory;
     // Separate homes keep this fork from colliding with an installed upstream T3 Code.
     const target = join(home, ".npie");
-    yield* migrateLegacyHome(join(home, ".t3"), target);
+    yield* warnAboutLegacyHome(join(home, ".t3"), target);
     return target;
   }
   return resolve(yield* expandHomePath(raw.trim()));

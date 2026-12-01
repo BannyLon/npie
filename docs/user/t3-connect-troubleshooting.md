@@ -82,4 +82,4 @@ Open an issue on [GitHub](https://github.com/BannyLon/npie/issues) with:
 - **Copy diagnostics** from the environment's **Details**
 - Output of `npie connect status` on the host
 - Trace ID (if shown)
-- `~/.t3/userdata/logs/relay-client.ndjson` (tunnel tokens are already stripped)
+- `~/.npie/userdata/logs/relay-client.ndjson` (tunnel tokens are already stripped)

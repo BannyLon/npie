@@ -47,7 +47,7 @@ On web and desktop with 2+ connected machines, enable **Settings → Environment
 
 ## Desktop-managed SSH
 
-In the desktop app, open **Settings → Environments → Add environment → SSH** and enter a host or SSH alias (e.g. `user@example.com`). Npie downloads its runtime to `~/.t3/runtime` on the Linux or Apple Silicon macOS host, starts or reuses a server, and manages port forwarding automatically. (`~/.t3` is the internal data-directory name kept for compatibility with existing installs; it is not an upstream service.)
+In the desktop app, open **Settings → Environments → Add environment → SSH** and enter a host or SSH alias (e.g. `user@example.com`). Npie downloads its runtime to `~/.npie/runtime` on the Linux or Apple Silicon macOS host, starts or reuses a server, and manages port forwarding automatically. (`~/.npie` is the default data directory; older installs used `~/.t3`, which is copied on first launch.)
 
 - Provider CLIs must be on a non-interactive login shell's `PATH` (check with `ssh user@example.com 'sh -lc "command -v claude codex"'`).
 - For 2FA/Duo hosts on macOS/Linux, enable SSH `ControlMaster` in `~/.ssh/config` and open a terminal SSH session first.

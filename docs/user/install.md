@@ -8,7 +8,20 @@ You need at least one installed, authenticated coding agent (provider) before st
 
 ## Command line
 
-This fork does not publish a prebuilt `npie` binary yet, so install it from source:
+This fork does not publish prebuilt binaries; the supported install is the npm bootstrap, which
+fetches the release source, builds it once, and runs it:
+
+```bash
+npx @npie/cli@latest
+```
+
+To get a `npie` command on your PATH, install it globally:
+
+```bash
+npm i -g @npie/cli
+```
+
+### Build from a source checkout
 
 ```bash
 git clone https://github.com/BannyLon/npie
@@ -17,11 +30,13 @@ vp i
 vp run build:desktop
 ```
 
-Then run the server with `node apps/server/dist/bin.mjs`, or start everything in development mode with `vp run dev`. Once a release is published, `scripts/install.sh` and `scripts/install.ps1` from this repository install that archive instead.
+Then run the server with `node apps/server/dist/bin.mjs`, or start everything in development mode
+with `vp run dev`. `scripts/install.sh` and `scripts/install.ps1` only point at the source installers
+today, because no prebuilt archive is published.
 
 | Task                          | Command                                                                   |
 | ----------------------------- | ------------------------------------------------------------------------- |
-| Start server and open web app | `npie` (or `t3 ./my-project`)                                             |
+| Start server and open web app | `npie` (or `npie ./my-project`)                                           |
 | Start server without browser  | `npie serve`                                                              |
 | Set up remote access          | `npie up` ([Remote access](./remote-access.md))                           |
 | Run in the background         | `npie service install` ([Background service](./background-service.md))    |
@@ -29,15 +44,15 @@ Then run the server with `node apps/server/dist/bin.mjs`, or start everything in
 | Reclaim database space        | `npie doctor` ([Details](./background-service.md#reclaim-database-space)) |
 | Uninstall                     | `npie uninstall`                                                          |
 
-If `npie` reports a server is already running, connect with `npie pair` or pass a separate `--base-dir`. Run `t3 --help` for all commands.
+If `npie` reports a server is already running, connect with `npie pair` or pass a separate `--base-dir`. Run `npie --help` for all commands.
 
 ### Intel Macs
 
-There is no standalone `npie` binary for Intel Macs—use the desktop app, or build a server from source with `vp` ([development runbook](../operations/00_development.md#first-checkout)):
+There is no standalone `npie` binary for Intel Macs, and this fork publishes no prebuilt desktop app. Build the server from source with `vp` ([development runbook](../operations/00_development.md#first-checkout)):
 
 ```bash
 git clone https://github.com/BannyLon/npie
-cd t3code && vp i && vp run build:desktop
+cd npie && vp i && vp run build:desktop
 node apps/server/dist/bin.mjs
 ```
 
@@ -56,7 +71,7 @@ The unsigned build lands under `apps/desktop/dist-electron`. Any release you pub
 
 ### The `npie` command
 
-The desktop app bundles `npie` and sets it up on first launch (manage anytime under **Settings → About → t3 command**). Use **Add to PATH** if needed, then open a new terminal.
+The desktop app bundles `npie` and sets it up on first launch (manage anytime under **Settings → About → npie command**). Use **Add to PATH** if needed, then open a new terminal.
 
 - **Open a folder in the running desktop app**: Run `npie app` (or `npie app ../my-project`) from a terminal, or drag folders from your file manager onto the desktop sidebar.
 

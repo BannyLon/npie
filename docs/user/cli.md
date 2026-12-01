@@ -22,7 +22,7 @@ See [Install Npie](./install.md#command-line) for installation (run `scripts/ins
 | --------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------- |
 | `npie service`                    | Manage the background service (`install`, `status`, `restart`, `uninstall`, `protect [--undo]`). See [Background service](./background-service.md). |
 | `npie update [version]`           | Update `npie` and the service (`--channel nightly`, `--allow-downgrade`, `--yes`).                                                                  |
-| `npie install` / `npie uninstall` | Install or remove the `npie` launcher and background service (keeps `~/.t3/userdata`).                                                              |
+| `npie install` / `npie uninstall` | Install or remove the `npie` launcher and background service (keeps `~/.npie/userdata`).                                                            |
 
 ## Threads, projects, and workflows
 

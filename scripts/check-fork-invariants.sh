@@ -60,6 +60,22 @@ else
   fail "no T3 brand names in i18n catalogs" "$T3_HITS files still contain brand names"
 fi
 
+echo "== Installer and user docs =="
+# A user following the docs must never be told to run the upstream command name.
+DOC_CMD_HITS=$(grep -rnE '`t3 (serve|pair|up|status|feedback|update|auth|service|install|app|doctor)( |`)' \
+  "$ROOT/docs/user" "$ROOT/README.md" "$ROOT/README.en.md" 2>/dev/null | wc -l | tr -d ' ')
+if [ "$DOC_CMD_HITS" = "0" ]; then
+  pass "no upstream command name in user docs"
+else
+  fail "no upstream command name in user docs" "$DOC_CMD_HITS references still say t3"
+fi
+reject "install.sh banner is not upstream" scripts/install.sh 'T3 Code'
+reject "install.sh does not fetch upstream-hosted archives" scripts/install.sh 'pingdotgg/t3code'
+
+echo "== Remote cache =="
+# The shared build cache belongs to upstream; a fork must not point at it.
+reject "no upstream task-cache endpoint" .task-cache.json 't3-task-cache\.pinglabs\.workers\.dev'
+
 echo "== Runtime downloads =="
 check "CLI release repository is Npie-owned" \
   packages/shared/src/cliRelease.ts \

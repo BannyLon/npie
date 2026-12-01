@@ -3,6 +3,7 @@
 // No prebuilt binaries: signing needs certificates this project does not hold.
 
 import { spawn, spawnSync } from "node:child_process";
+import { createHash } from "node:crypto";
 import fs from "node:fs";
 import os from "node:os";
 import path from "node:path";
@@ -13,8 +14,14 @@ const { version } = JSON.parse(
 );
 
 const REPOSITORY = "BannyLon/npie";
-const TARBALL = `https://codeload.github.com/${REPOSITORY}/tar.gz/refs/tags/v${version}`;
+// The release attaches a source archive and SHA256SUMS.txt covering it. Prefer those over
+// GitHub's auto-generated tarball so the download can be verified against a published digest.
+const RELEASE_BASE = `https://github.com/${REPOSITORY}/releases/download/v${version}`;
+const TARBALL_NAME = `npie-v${version}-source.tar.gz`;
+const TARBALL = `${RELEASE_BASE}/${TARBALL_NAME}`;
+const CHECKSUMS = `${RELEASE_BASE}/SHA256SUMS.txt`;
 const REQUIRED_NODE_MAJOR = 24;
+const REQUIRED_NODE_MINOR = 10;
 
 function npiHome() {
   const raw = (process.env.NPIE_HOME || "").trim();
@@ -45,7 +52,32 @@ function run(command, args, options = {}) {
   }
 }
 
-async function downloadTarball(target) {
+async function fetchText(url) {
+  const response = await fetch(url, { redirect: "follow" });
+  if (!response.ok) {
+    throw new Error(`could not download ${url} (HTTP ${response.status})`);
+  }
+  return response.text();
+}
+
+/** Downloads the release source archive and verifies it against the published digest. */
+async function downloadSource(target) {
+  let expected;
+  try {
+    const sums = await fetchText(CHECKSUMS);
+    const line = sums.split("\n").find((entry) => entry.trim().endsWith(TARBALL_NAME));
+    expected = line?.trim().split(/\s+/)[0];
+  } catch (error) {
+    fail(
+      `could not read the checksums for v${version}`,
+      `${String(error?.message ?? error)}\nCheck that the tag exists: https://github.com/${REPOSITORY}/releases`,
+    );
+  }
+  // Publishing an archive without a matching digest is a release bug, not something to skip.
+  if (!expected || !/^[0-9a-f]{64}$/i.test(expected)) {
+    fail(`v${version} has no SHA256 digest for ${TARBALL_NAME}; refusing an unverified download.`);
+  }
+
   let response;
   for (let attempt = 1; attempt <= 3; attempt += 1) {
     response = await fetch(TARBALL, { redirect: "follow" });
@@ -59,7 +91,12 @@ async function downloadTarball(target) {
       `Check that the tag exists: https://github.com/${REPOSITORY}/releases`,
     );
   }
-  fs.writeFileSync(target, Buffer.from(await response.arrayBuffer()));
+  const bytes = Buffer.from(await response.arrayBuffer());
+  const actual = createHash("sha256").update(bytes).digest("hex");
+  if (actual !== expected.toLowerCase()) {
+    fail(`checksum mismatch for ${TARBALL_NAME}`, `expected ${expected}, got ${actual}`);
+  }
+  fs.writeFileSync(target, bytes);
 }
 
 /** One checkout per version, marked complete only after dependencies and the build land. */
@@ -68,10 +105,13 @@ async function bootstrap(sourceDir) {
   if (fs.existsSync(complete) && fs.readFileSync(complete, "utf8").trim() === version) return;
 
   if (!which("node")) fail("Node.js is required but was not found on PATH.");
-  const major = Number(process.versions.node.split(".")[0]);
-  if (major < REQUIRED_NODE_MAJOR) {
+  const [major, minor] = process.versions.node.split(".").map(Number);
+  if (
+    major < REQUIRED_NODE_MAJOR ||
+    (major === REQUIRED_NODE_MAJOR && minor < REQUIRED_NODE_MINOR)
+  ) {
     fail(
-      `Npie needs Node.js ${REQUIRED_NODE_MAJOR} or newer; this is ${process.versions.node}.`,
+      `Npie needs Node.js ${REQUIRED_NODE_MAJOR}.${REQUIRED_NODE_MINOR} or newer; this is ${process.versions.node}.`,
       "Install it from https://nodejs.org, then run this command again.",
     );
   }
@@ -87,7 +127,7 @@ async function bootstrap(sourceDir) {
   const staging = fs.mkdtempSync(`${sourceDir}.staging-`);
   process.stderr.write(`npie: fetching Npie v${version}…\n`);
   const tarball = path.join(staging, "source.tar.gz");
-  await downloadTarball(tarball);
+  await downloadSource(tarball);
 
   process.stderr.write("npie: unpacking…\n");
   run("tar", ["-xzf", tarball, "-C", staging, "--strip-components=1"]);

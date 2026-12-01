@@ -300,7 +300,7 @@ describe.skipIf(HostProcess.Platform.defaultValue() !== "win32")("install.ps1 np
         env: { [pathKey]: `${binDir}\\;${process.env[pathKey] ?? ""}` },
       });
       expect(slashed.code, slashed.output).toBe(0);
-      expect(slashed.output).toContain("to use T3 Code here");
+      expect(slashed.output).toContain("to use Npie here");
       // The same when the install folder itself is given with a trailing separator.
       const bothSlashed = await installOver({
         script: "install.ps1",
@@ -309,7 +309,7 @@ describe.skipIf(HostProcess.Platform.defaultValue() !== "win32")("install.ps1 np
         env: { [pathKey]: `${binDir}\\;${process.env[pathKey] ?? ""}` },
       });
       expect(bothSlashed.code, bothSlashed.output).toBe(0);
-      expect(bothSlashed.output).toContain("to use T3 Code here");
+      expect(bothSlashed.output).toContain("to use Npie here");
     } finally {
       await NodeFSP.rm(root, { recursive: true, force: true });
     }
@@ -421,7 +421,7 @@ describe.skipIf(HostProcess.Platform.defaultValue() !== "linux")("installer chec
           } else {
             expect(code).not.toBe(0);
             expect(output).toContain("checksum mismatch");
-            expect(output).not.toContain("Installed T3 Code");
+            expect(output).not.toContain("Installed Npie");
             expect(await NodeFSP.readdir(versions)).toEqual([]);
           }
         } finally {

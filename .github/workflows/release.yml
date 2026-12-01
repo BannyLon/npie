@@ -28,15 +28,11 @@ concurrency:
   cancel-in-progress: false
 
 jobs:
-  ci:
-    name: Full CI must pass before release
-    uses: ./.github/workflows/ci.yml
-    # The CI jobs read repository secrets (task cache); pass them through explicitly.
-    secrets: inherit
-
+  # Calling .github/workflows/ci.yml as a reusable workflow fails at startup (GitHub rejects the
+  # invocation before any job runs), so the release gate runs the checks it needs inline instead.
+  # The full suite still gates `main`; this is the minimum that must hold for a tag.
   checks:
     name: Verify source before publishing
-    needs: ci
     runs-on: ubuntu-24.04
     steps:
       - uses: actions/checkout@v4
@@ -52,6 +48,23 @@ jobs:
             echo "::error::A user-facing install hint still points at the upstream domain."
             exit 1
           fi
+
+      # A tag has to be shippable: the repo must typecheck and its fast, hermetic checks must pass.
+      # The full matrix still runs on `main`; this catches a tag cut from a broken branch.
+      - name: Setup Vite+
+        uses: voidzero-dev/setup-vp@250f29ce396baf5e8f24498e17c0dfdebabc26eb # v1.15.0
+        with:
+          node-version: 26
+          cache: true
+          run-install: |
+            args:
+              - --filter=@t3tools/*...
+
+      - name: Format and lint
+        run: vp check
+
+      - name: Typecheck
+        run: vp run typecheck
 
   source-archive:
     name: Attach source archives

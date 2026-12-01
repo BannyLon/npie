@@ -16,7 +16,7 @@ npx @npie/cli@latest          # 首次运行会拉取源码并构建，需要几
 
 ```bash
 npm install -g @npie/cli
-t3                            # 启动服务端并打开 Web 界面
+npie                          # 启动服务端并打开 Web 界面
 npie serve                      # 只启动服务端
 npie pair                       # 生成配对链接，供手机或其它设备连接
 ```
@@ -36,12 +36,12 @@ npie pair                       # 生成配对链接，供手机或其它设备�
 
 ## 前置要求
 
-|         |                                                               |
-| ------- | ------------------------------------------------------------- |
-| Node.js | **24 或更新**（`node --version` 检查）                        |
-| pnpm    | 通过 `corepack enable pnpm` 启用，Node 自带                   |
-| 磁盘    | 首次构建约需 1.5 GB（依赖 + 产物）                            |
-| 智能体  | 至少安装并登录一个，例如 `claude auth login` 或 `codex login` |
+|         |                                                                       |
+| ------- | --------------------------------------------------------------------- |
+| Node.js | **24.10 或更新**（`node --version` 检查）                             |
+| pnpm    | 通过 `corepack enable pnpm` 启用（Node 24 自带；Node 25+ 需单独安装） |
+| 磁盘    | 首次构建约需 1.5 GB（依赖 + 产物）                                    |
+| 智能体  | 至少安装并登录一个，例如 `claude auth login` 或 `codex login`         |
 
 ## 为什么要先构建
 
@@ -53,7 +53,7 @@ Npie 目前只发布源码。预编译二进制需要 macOS 与 Windows 的代�
 ## 可能遇到的问题
 
 **`pnpm: command not found`**
-Node 24 自带 corepack，执行 `corepack enable pnpm` 后重试。
+Node 24 执行 `corepack enable pnpm` 后重试；Node 25 起不再自带 corepack，请按 pnpm 官网单独安装。
 
 **`ERR_PNPM_OUTDATED_LOCKFILE`**
 源码与锁文件不匹配，通常是版本刚发布。等几分钟重试，或换 `@latest`。
@@ -67,8 +67,8 @@ Node 24 自带 corepack，执行 `corepack enable pnpm` 后重试。
 ## 链接
 
 - [项目主页](https://github.com/BannyLon/npie)
-- [安装说明](https://github.com/BannyLon/npie/blob/npie/docs/user/install.md)
-- [常见问题](https://github.com/BannyLon/npie/blob/npie/docs/user/faq.md)
+- [安装说明](https://github.com/BannyLon/npie/blob/main/docs/user/install.md)
+- [常见问题](https://github.com/BannyLon/npie/blob/main/docs/user/faq.md)
 
 ## 许可
 

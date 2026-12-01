@@ -184,9 +184,8 @@ export const ensureServerDirectories = Effect.fn(function* (derivedPaths: Server
   const fs = yield* FileSystem.FileSystem;
   const path = yield* Path.Path;
 
-  // Stamp the home before creating anything inside it, so a later start recognises it as ours.
-  // resolveBaseDir already refused a non-empty unmarked home, so reaching here means the home is
-  // fresh or already ours.
+  // Stamp the home before creating anything inside it. resolveBaseDir has already refused a
+  // non-empty unmarked home, so an unmarked directory here is fresh (or empty) and safe to claim.
   const homeDir = path.dirname(derivedPaths.stateDir);
   const marker = path.join(homeDir, ".npie-home");
   if (!(yield* fs.exists(marker).pipe(Effect.orElseSucceed(() => false)))) {

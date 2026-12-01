@@ -11,6 +11,7 @@ import {
   setWindowsPath,
   WindowsShellEnvironment,
 } from "@t3tools/shared/shell";
+import * as Schema from "effect/Schema";
 import * as Duration from "effect/Duration";
 import * as Effect from "effect/Effect";
 import * as FileSystem from "effect/FileSystem";
@@ -273,48 +274,64 @@ export const expandHomePath = Effect.fn(function* (input: string) {
   return input;
 });
 
+/** Raised when a home directory exists but was not created by this fork and is not empty. */
+export class UnownedHomeDirectoryError extends Schema.TaggedError<UnownedHomeDirectoryError>()(
+  "UnownedHomeDirectoryError",
+  { directory: Schema.String },
+) {
+  override get message() {
+    return (
+      `${this.directory} already exists with content but is not marked as an Npie home. ` +
+      "Move it aside, set T3CODE_HOME to a dedicated directory, or (only if you are certain " +
+      `the data is yours) create ${this.directory}/.npie-home and restart.`
+    );
+  }
+}
+
+const HOME_MARKER = ".npie-home";
+
 /**
- * `~/.t3` may belong to an installed upstream T3 Code, so it is never copied automatically: a
- * whole-directory copy would drag that product's credentials into this one and could snapshot a
- * SQLite database mid-write. If a legacy home exists but the new one does not, tell the user how
- * to move just the data they actually want, and leave both directories untouched.
+ * Ensures `dir` is a home this fork owns before anything writes into it. An empty or missing
+ * directory is claimed with a marker; a non-empty directory without the marker is refused, so a
+ * pre-existing directory belonging to another program is never silently adopted.
  */
-const warnAboutLegacyHome = Effect.fn(function* (legacyDir: string, targetDir: string) {
+const claimHome = Effect.fn(function* (dir: string) {
   const fs = yield* FileSystem.FileSystem;
   const path = yield* Path.Path;
   const exists = (p: string) => fs.exists(p).pipe(Effect.orElseSucceed(() => false));
-
-  // A pre-existing target may be somebody else's data (an old install of v0.1.0-npie.6 copied
-  // ~/.t3 here, or an unrelated program used the name). Never treat it as ours without a marker.
-  if (yield* exists(targetDir)) {
-    const marker = path.join(targetDir, ".npie-home");
-    const looksLikeNpie =
-      (yield* exists(path.join(targetDir, "userdata"))) && (yield* exists(marker));
-    if (!looksLikeNpie) {
-      yield* Effect.logWarning(
-        `${targetDir} already exists but is not marked as an Npie home. ` +
-          "It may hold unrelated data. Move it aside and set T3CODE_HOME to a dedicated directory.",
-      );
-    }
+  const marker = path.join(dir, HOME_MARKER);
+  if (yield* exists(marker)) return dir;
+  const present = yield* exists(dir);
+  if (present) {
+    const entries = yield* fs
+      .readDirectory(dir)
+      .pipe(Effect.orElseSucceed(() => ["."] as ReadonlyArray<string>));
+    if (entries.length > 0) return yield* new UnownedHomeDirectoryError({ directory: dir });
   }
-
-  if (!(yield* exists(legacyDir))) return;
-  if (yield* exists(targetDir)) return;
-  yield* Effect.logWarning(
-    `A directory at ${legacyDir} was found but this fork uses ${targetDir}. ` +
-      "It may belong to T3 Code, so nothing was copied. If it is yours, copy just " +
-      "userdata/ and settings into the new home manually while both apps are stopped.",
-  );
+  yield* fs.makeDirectory(dir, { recursive: true });
+  yield* fs.writeFileString(marker, "npie\n").pipe(Effect.orElseSucceed(() => undefined));
+  return dir;
 });
 
 export const resolveBaseDir = Effect.fn(function* (raw: string | undefined) {
   const { join, resolve } = yield* Path.Path;
+  const fs = yield* FileSystem.FileSystem;
+  const home = yield* HostProcess.HomeDirectory;
   if (!raw || raw.trim().length === 0) {
-    const home = yield* HostProcess.HomeDirectory;
     // Separate homes keep this fork from colliding with an installed upstream T3 Code.
     const target = join(home, ".npie");
-    yield* warnAboutLegacyHome(join(home, ".t3"), target);
-    return target;
+    const legacy = join(home, ".t3");
+    // A legacy directory is only an informational hint; it is never copied into the new home.
+    if (
+      (yield* fs.exists(legacy).pipe(Effect.orElseSucceed(() => false))) &&
+      !(yield* fs.exists(target).pipe(Effect.orElseSucceed(() => false)))
+    ) {
+      yield* Effect.logWarning(
+        `A directory at ${legacy} was found but this fork uses ${target}. Nothing was copied; ` +
+          "if it holds your data, move it manually while both apps are stopped.",
+      );
+    }
+    return yield* claimHome(target);
   }
   return resolve(yield* expandHomePath(raw.trim()));
 });

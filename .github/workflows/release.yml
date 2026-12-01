@@ -31,6 +31,8 @@ jobs:
   ci:
     name: Full CI must pass before release
     uses: ./.github/workflows/ci.yml
+    # The CI jobs read repository secrets (task cache); pass them through explicitly.
+    secrets: inherit
 
   checks:
     name: Verify source before publishing

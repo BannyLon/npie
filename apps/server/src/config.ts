@@ -184,6 +184,15 @@ export const ensureServerDirectories = Effect.fn(function* (derivedPaths: Server
   const fs = yield* FileSystem.FileSystem;
   const path = yield* Path.Path;
 
+  // Stamp the home before creating anything inside it, so a later start recognises it as ours.
+  // resolveBaseDir already refused a non-empty unmarked home, so reaching here means the home is
+  // fresh or already ours.
+  const homeDir = path.dirname(derivedPaths.stateDir);
+  const marker = path.join(homeDir, ".npie-home");
+  if (!(yield* fs.exists(marker).pipe(Effect.orElseSucceed(() => false)))) {
+    yield* fs.makeDirectory(homeDir, { recursive: true });
+    yield* fs.writeFileString(marker, "npie\n").pipe(Effect.orElseSucceed(() => undefined));
+  }
   yield* fs.makeDirectory(derivedPaths.stateDir, { recursive: true });
   // Only before the database exists: a No_COW WAL beside an existing copy-on-write database
   // could not be reflinked into one backup folder with it. When unsure, leave the folder as is.

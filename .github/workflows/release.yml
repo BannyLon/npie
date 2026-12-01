@@ -28,17 +28,19 @@ concurrency:
   cancel-in-progress: false
 
 jobs:
-  # Calling .github/workflows/ci.yml as a reusable workflow fails at startup (GitHub rejects the
-  # invocation before any job runs), so this gate runs the checks it can do without a full install:
-  # brand invariants and formatting/lint. The complete test matrix gates `main`, and a tag is cut
-  # from a commit that already passed it.
+  # This fork cannot call the full CI workflow as a reusable job (GitHub rejects the invocation
+  # before it starts), so the gate runs brand invariants, formatting/lint and typecheck here.
+  # The complete test matrix still gates `main`; a tag must be cut from a commit that passed it.
   checks:
     name: Verify source before publishing
     runs-on: ubuntu-24.04
     steps:
       - uses: actions/checkout@v4
         with:
-          fetch-depth: 1
+          # Review exactly the tag being published; a dispatch from main must not be checked
+          # while a different tag is packed below.
+          ref: ${{ github.event.inputs.tag || github.ref_name }}
+          fetch-depth: 0
 
       - name: Brand invariants
         run: bash scripts/check-fork-invariants.sh
@@ -50,19 +52,20 @@ jobs:
             exit 1
           fi
 
-      # A tag has to be shippable: the repo must typecheck and its fast, hermetic checks must pass.
-      # The full matrix still runs on `main`; this catches a tag cut from a broken branch.
+      # A tag has to be shippable: typecheck catches a tag cut from a broken branch.
       - name: Setup Vite+
         uses: voidzero-dev/setup-vp@250f29ce396baf5e8f24498e17c0dfdebabc26eb # v1.15.0
         with:
           node-version: 26
           cache: true
-          run-install: |
-            args:
-              - --filter=@t3tools/*...
+          # Typecheck needs the full workspace graph, not a filtered subset.
+          run-install: true
 
       - name: Format and lint
         run: vp check
+
+      - name: Typecheck
+        run: vp run typecheck
 
   source-archive:
     name: Attach source archives
@@ -73,6 +76,7 @@ jobs:
     steps:
       - uses: actions/checkout@v4
         with:
+          ref: ${{ github.event.inputs.tag || github.ref_name }}
           fetch-depth: 0
 
       - name: Pack

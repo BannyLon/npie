@@ -4,6 +4,8 @@
 
 <h1 align="center">嗯哌 · Npie</h1>
 
+<p align="center"><b>非官方分支</b>：本项目基于 T3 Code 源码修改，与 T3 Tools, Inc. 无关联，未获其认可或背书。</p>
+
 <p align="center"><b>开源的 AI 编程智能体控制台。</b><br/>
 把你在电脑上已经订阅的智能体，接进一个界面。</p>
 

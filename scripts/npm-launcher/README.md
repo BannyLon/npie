@@ -56,7 +56,7 @@ Npie 目前只发布源码。预编译二进制需要 macOS 与 Windows 的代�
 Node 24 执行 `corepack enable pnpm` 后重试；Node 25 起不再自带 corepack，请按 pnpm 官网单独安装。
 
 **`ERR_PNPM_OUTDATED_LOCKFILE`**
-源码与锁文件不匹配，通常是版本刚发布。等几分钟重试，或换 `@latest`。
+源码包与锁文件不匹配，属于发布缺陷（源码包固定且有校验，重试或换版本都无效）。请到项目 Issues 反馈。
 
 **构建卡住或失败**
 删掉对应版本的目录再试：`rm -rf ~/.npie-cli/source/<version>`。

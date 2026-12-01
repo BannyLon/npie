@@ -1,6 +1,6 @@
 {
   "name": "@t3tools/desktop",
-  "version": "0.1.0-npie.7",
+  "version": "0.1.0-npie.8",
   "private": true,
   "type": "module",
   "main": "dist-electron/boot.cjs",
@@ -44,5 +44,5 @@
     "tailwindcss": "^4.0.0",
     "vite-plus": "catalog:"
   },
-  "productName": "嗯哌 (Beta)"
+  "productName": "\u55ef\u54cc (Beta)"
 }

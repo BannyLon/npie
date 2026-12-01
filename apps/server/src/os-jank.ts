@@ -281,8 +281,25 @@ export const expandHomePath = Effect.fn(function* (input: string) {
  */
 const warnAboutLegacyHome = Effect.fn(function* (legacyDir: string, targetDir: string) {
   const fs = yield* FileSystem.FileSystem;
-  if (yield* fs.exists(targetDir).pipe(Effect.orElseSucceed(() => false))) return;
-  if (!(yield* fs.exists(legacyDir).pipe(Effect.orElseSucceed(() => false)))) return;
+  const path = yield* Path.Path;
+  const exists = (p: string) => fs.exists(p).pipe(Effect.orElseSucceed(() => false));
+
+  // A pre-existing target may be somebody else's data (an old install of v0.1.0-npie.6 copied
+  // ~/.t3 here, or an unrelated program used the name). Never treat it as ours without a marker.
+  if (yield* exists(targetDir)) {
+    const marker = path.join(targetDir, ".npie-home");
+    const looksLikeNpie =
+      (yield* exists(path.join(targetDir, "userdata"))) && (yield* exists(marker));
+    if (!looksLikeNpie) {
+      yield* Effect.logWarning(
+        `${targetDir} already exists but is not marked as an Npie home. ` +
+          "It may hold unrelated data. Move it aside and set T3CODE_HOME to a dedicated directory.",
+      );
+    }
+  }
+
+  if (!(yield* exists(legacyDir))) return;
+  if (yield* exists(targetDir)) return;
   yield* Effect.logWarning(
     `A directory at ${legacyDir} was found but this fork uses ${targetDir}. ` +
       "It may belong to T3 Code, so nothing was copied. If it is yours, copy just " +

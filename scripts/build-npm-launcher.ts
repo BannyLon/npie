@@ -51,7 +51,7 @@ export function npmLauncherPackageManifest(version: string, databaseMigration: n
     // npm rejects a `./` prefix in bin paths and silently drops the entry.
     bin: { npie: "bin/t3.mjs" },
     files: ["bin", "dist"],
-    engines: { node: ">=20.11" },
+    engines: { node: ">=24.10" },
     t3code: { databaseMigration },
   };
 }

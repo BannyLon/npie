@@ -82,12 +82,12 @@ jobs:
           gh api "repos/$GITHUB_REPOSITORY/commits/$sha/check-runs" \
             --jq '.check_runs[] | select(.name != "Mobile Native Static Analysis") | select(.name != "Verify source before publishing") | [.name, .conclusion] | @tsv' > /tmp/checks.tsv
           cat /tmp/checks.tsv
-          if grep -vE '\t(success|skipped)$' /tmp/checks.tsv; then
+          if grep -vE '[[:space:]](success|skipped)$' /tmp/checks.tsv; then
             echo "::error::CI has not passed for the tagged commit; refusing to publish."
             exit 1
           fi
           # Require at least the aggregate Check to be present and successful.
-          grep -q '^Check\tsuccess$' /tmp/checks.tsv || {
+          grep -q '^Check[[:space:]]success$' /tmp/checks.tsv || {
             echo "::error::No successful aggregate Check found for the tagged commit."
             exit 1
           }

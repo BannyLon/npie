@@ -922,8 +922,7 @@ it("bounds the parts of a megabyte of approval text and still shows what it ends
   }
 });
 
-// Several megabyte-scale scans: the default 5 s budget is tight on shared CI runners.
-it("splits a megabyte of approval text the same way as a short one", { timeout: 30_000 }, () => {
+it("splits a megabyte of approval text the same way as a short one", () => {
   const size = 1 << 20;
   const fill = (unit: string) => unit.repeat(size / unit.length);
   const count = (text: string) => {

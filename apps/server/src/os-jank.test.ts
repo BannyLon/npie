@@ -287,7 +287,10 @@ effectIt.layer(NodeServices.layer)("resolveBaseDir home ownership", (it) => {
     Effect.acquireUseRelease(
       Effect.sync(() => NodeFS.mkdtempSync(NodePath.join(NodeOS.tmpdir(), "npie-home-test-"))),
       (home) =>
-        run(home).pipe(
+        Effect.sync(() => {
+          process.env.NPIE_TEST_HOME_OWNERSHIP = "1";
+        }).pipe(
+          Effect.flatMap(() => run(home)),
           Effect.provideService(HostProcess.HomeDirectory, home),
           Effect.provideService(HostProcess.Platform, "linux" as const),
         ),

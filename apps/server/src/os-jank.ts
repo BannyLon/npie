@@ -301,15 +301,14 @@ const claimHome = Effect.fn(function* (dir: string) {
   const exists = (p: string) => fs.exists(p).pipe(Effect.orElseSucceed(() => false));
   const marker = path.join(dir, HOME_MARKER);
   if (yield* exists(marker)) return dir;
-  const present = yield* exists(dir);
-  if (present) {
+  // Resolve must stay read-only: callers such as `app` only look up a desktop socket and must
+  // not create a home. Directory creation and stamping happen in ensureServerDirectories.
+  if (yield* exists(dir)) {
     const entries = yield* fs
       .readDirectory(dir)
       .pipe(Effect.orElseSucceed(() => ["."] as ReadonlyArray<string>));
     if (entries.length > 0) return yield* new UnownedHomeDirectoryError({ directory: dir });
   }
-  yield* fs.makeDirectory(dir, { recursive: true });
-  yield* fs.writeFileString(marker, "npie\n").pipe(Effect.orElseSucceed(() => undefined));
   return dir;
 });
 

@@ -8,15 +8,12 @@ import type { ProviderOptionDescriptor, RuntimeMode } from "@t3tools/contracts";
 import type { EffortDisplay } from "@t3tools/contracts/settings";
 import { getProviderOptionCurrentLabel } from "@t3tools/shared/model";
 import { msg, T, useGT, useMessages } from "gt-react";
-import { CheckIcon, ChevronRightIcon, ChevronUpIcon, WorkflowIcon } from "lucide-react";
+import { CheckIcon, ChevronRightIcon, WorkflowIcon } from "lucide-react";
 import { type KeyboardEvent, type ReactNode, use, useRef, useState } from "react";
 
 import { m, type MessageResolver } from "~/i18n/messages";
 import { cn } from "~/lib/utils";
-import {
-  NpieCosmicEffortSlider,
-  type CosmicEffortOption,
-} from "./NpieCosmicEffortSlider";
+import { NpieCosmicEffortSlider, type CosmicEffortOption } from "./NpieCosmicEffortSlider";
 import { NpiePermissionSegments } from "./NpiePermissionSegments";
 import {
   Menu,
@@ -28,8 +25,8 @@ import {
 } from "../ui/menu";
 import { Switch } from "../ui/switch";
 import type { ComposerControlSize } from "./ComposerControl";
-import { ComposerPermissionsSection, type RuntimeModeOption } from "./ComposerFooterControls";
-import { composerFloatingLayerProps, focusCheckedPermission } from "./composerEventScope";
+import type { RuntimeModeOption } from "./ComposerFooterControls";
+import { composerFloatingLayerProps } from "./composerEventScope";
 import { effortTier, EffortGlyph, FastBolt, resolveEffortGlyph } from "./EffortGlyph";
 import { DockedPickerContext } from "./ProviderModelPicker";
 import {
@@ -420,7 +417,9 @@ function EffortRows(props: { control: ColumnControl; traits: TraitsSelection; lo
                     event.stopPropagation();
                     traits.changeSelect(control.descriptor, next.id);
                     const sibling =
-                      step > 0 ? event.currentTarget.nextElementSibling : event.currentTarget.previousElementSibling;
+                      step > 0
+                        ? event.currentTarget.nextElementSibling
+                        : event.currentTarget.previousElementSibling;
                     (sibling as HTMLElement | null)?.focus();
                   }}
                 >
@@ -740,49 +739,6 @@ function UltracodeControl(props: { traits: TraitsSelectionInput }) {
         {ultracodeToggle.label}
       </button>
     </div>
-  );
-}
-
-/** Permissions change rarely, so the footer names the mode and nests the choice in a menu. */
-function PermissionsMenu(props: {
-  runtimeMode: RuntimeMode;
-  options: ReadonlyArray<RuntimeModeOption>;
-  onChange: (mode: RuntimeMode) => void;
-}) {
-  const gt = useGT();
-  const triggerRef = useRef<HTMLButtonElement>(null);
-  const current = props.options.find((option) => option.mode === props.runtimeMode);
-  if (!current) return null;
-  const CurrentIcon = current.icon;
-  return (
-    <Menu
-      onOpenChangeComplete={(open) => {
-        if (open) focusCheckedPermission(triggerRef.current);
-      }}
-    >
-      <MenuTrigger
-        render={
-          <button
-            ref={triggerRef}
-            type="button"
-            data-composer-permissions-trigger
-            aria-label={gt("Permissions: {mode}", { mode: current.label })}
-            className="ms-auto flex h-7 cursor-pointer items-center gap-1.5 rounded-md px-2 text-muted-foreground text-xs outline-none hover:bg-foreground/[0.09] hover:text-foreground focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-inset data-popup-open:bg-foreground/[0.09] data-popup-open:text-foreground"
-          />
-        }
-      >
-        <CurrentIcon aria-hidden="true" className="size-3.5" />
-        {current.label}
-        <ChevronUpIcon aria-hidden="true" className="size-3" />
-      </MenuTrigger>
-      <MenuPopup side="top" align="end" {...composerFloatingLayerProps}>
-        <ComposerPermissionsSection
-          runtimeMode={props.runtimeMode}
-          runtimeModeOptions={props.options}
-          onRuntimeModeChange={props.onChange}
-        />
-      </MenuPopup>
-    </Menu>
   );
 }
 

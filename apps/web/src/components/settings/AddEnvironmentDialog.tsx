@@ -488,7 +488,8 @@ export function AddEnvironmentDialog({
     toastManager.add({
       type: "success",
       title: gt("Route added"),
-      description: gt("{environment} falls back to Npie Connect when its other routes are unreachable.",
+      description: gt(
+        "{environment} falls back to Npie Connect when its other routes are unreachable.",
         { environment: routeTarget.label },
       ),
     });

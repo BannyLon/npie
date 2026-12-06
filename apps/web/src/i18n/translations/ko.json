@@ -4397,14 +4397,14 @@
       "i": 1,
       "c": "t3"
     },
-    "이(가) 있다면 설치를 건너뛰세요. 설치 후",
+    " is already on that computer. If",
     " ",
     {
       "t": "code",
       "i": 2,
       "c": "t3"
     },
-    "을(를) 찾을 수 없으면 설치 프로그램이 알려 주는 폴더를 PATH에 추가하세요."
+    " is not found afterwards, add the folder the installer names to your PATH."
   ],
   "363c45212a7c270b": [["count"], "대의 머신이 과부하 상태입니다"],
   "36411ef98a3f56a6": "꺼짐",
@@ -5273,13 +5273,7 @@
       "i": 1,
       "v": "v"
     },
-    " 계정을 관리하는 것은 권장하지 않습니다.",
-    " ",
-    {
-      "t": "a",
-      "i": 2,
-      "c": "자세히 알아보기"
-    }
+    " accounts in Npie."
   ],
   "3f2f592f75954336": "릴레이 실시간 현황 등록 시간이 초과되었습니다.",
   "3f367090db4eda5f": [

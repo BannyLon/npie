@@ -4568,14 +4568,14 @@
       "i": 1,
       "c": "t3"
     },
-    ". Si",
+    " is already on that computer. If",
     " ",
     {
       "t": "code",
       "i": 2,
       "c": "t3"
     },
-    " est introuvable après l’installation, ajoutez à votre PATH le dossier indiqué par l’installateur."
+    " is not found afterwards, add the folder the installer names to your PATH."
   ],
   "363c45212a7c270b": [["count"], " machines sont surchargées"],
   "36411ef98a3f56a6": "Désactivé",

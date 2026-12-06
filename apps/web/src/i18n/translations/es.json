@@ -4544,14 +4544,14 @@
       "i": 1,
       "c": "t3"
     },
-    ". Si no se encuentra",
+    " is already on that computer. If",
     " ",
     {
       "t": "code",
       "i": 2,
       "c": "t3"
     },
-    " después de instalarlo, añade a tu PATH la carpeta que indique el instalador."
+    " is not found afterwards, add the folder the installer names to your PATH."
   ],
   "363c45212a7c270b": [["count"], " máquinas están sobrecargadas"],
   "36411ef98a3f56a6": "Desactivado",

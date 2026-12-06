@@ -8,15 +8,12 @@ import type { ProviderOptionDescriptor, RuntimeMode } from "@t3tools/contracts";
 import type { EffortDisplay } from "@t3tools/contracts/settings";
 import { getProviderOptionCurrentLabel } from "@t3tools/shared/model";
 import { msg, T, useGT, useMessages } from "gt-react";
-import { CheckIcon, ChevronRightIcon, ChevronUpIcon, WorkflowIcon } from "lucide-react";
+import { CheckIcon, ChevronRightIcon, WorkflowIcon } from "lucide-react";
 import { type KeyboardEvent, type ReactNode, use, useRef, useState } from "react";
 
 import { m, type MessageResolver } from "~/i18n/messages";
 import { cn } from "~/lib/utils";
-import {
-  NpieCosmicEffortSlider,
-  type CosmicEffortOption,
-} from "./NpieCosmicEffortSlider";
+import { NpieCosmicEffortSlider, type CosmicEffortOption } from "./NpieCosmicEffortSlider";
 import { NpiePermissionSegments } from "./NpiePermissionSegments";
 import {
   Menu,
@@ -28,8 +25,8 @@ import {
 } from "../ui/menu";
 import { Switch } from "../ui/switch";
 import type { ComposerControlSize } from "./ComposerControl";
-import { ComposerPermissionsSection, type RuntimeModeOption } from "./ComposerFooterControls";
-import { composerFloatingLayerProps, focusCheckedPermission } from "./composerEventScope";
+import type { RuntimeModeOption } from "./ComposerFooterControls";
+import { composerFloatingLayerProps } from "./composerEventScope";
 import { effortTier, EffortGlyph, FastBolt, resolveEffortGlyph } from "./EffortGlyph";
 import { DockedPickerContext } from "./ProviderModelPicker";
 import {
@@ -416,7 +413,9 @@ function EffortRows(props: { control: ColumnControl; traits: TraitsSelection; lo
                     event.stopPropagation();
                     traits.changeSelect(control.descriptor, next.id);
                     const sibling =
-                      step > 0 ? event.currentTarget.nextElementSibling : event.currentTarget.previousElementSibling;
+                      step > 0
+                        ? event.currentTarget.nextElementSibling
+                        : event.currentTarget.previousElementSibling;
                     (sibling as HTMLElement | null)?.focus();
                   }}
                 >

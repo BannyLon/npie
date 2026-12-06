@@ -4542,14 +4542,14 @@
       "i": 1,
       "c": "t3"
     },
-    " bereits hast. Wenn",
+    " is already on that computer. If",
     " ",
     {
       "t": "code",
       "i": 2,
       "c": "t3"
     },
-    " nach der Installation nicht gefunden wird, füge den Ordner, den das Installationsprogramm nennt, zu deinem PATH hinzu."
+    " is not found afterwards, add the folder the installer names to your PATH."
   ],
   "363c45212a7c270b": [["count"], " Rechner sind überlastet"],
   "36411ef98a3f56a6": "Aus",

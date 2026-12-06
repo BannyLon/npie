@@ -4738,14 +4738,14 @@
       "i": 1,
       "c": "t3"
     },
-    ". Если после установки",
+    " is already on that computer. If",
     " ",
     {
       "t": "code",
       "i": 2,
       "c": "t3"
     },
-    " не находится, добавьте в PATH папку, которую назвал установщик."
+    " is not found afterwards, add the folder the installer names to your PATH."
   ],
   "363c45212a7c270b": [
     [

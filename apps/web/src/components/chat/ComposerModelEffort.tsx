@@ -742,7 +742,7 @@ function UltracodeControl(props: { traits: TraitsSelectionInput }) {
   );
 }
 
-/** The model picker's footer: speed stays one click away, permissions read as segments below. */
+/** The model picker's footer: speed stays one click away, permissions sit one menu deeper. */
 export function ComposerPickerFooter(props: {
   traits: TraitsSelectionInput | null;
   runtimeMode: RuntimeMode;

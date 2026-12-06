@@ -10,9 +10,9 @@ import { Kbd } from "../ui/kbd";
 import { cn } from "~/lib/utils";
 import { modelPickerModelKey } from "./modelPickerKeys";
 import { ProviderInstanceIcon } from "./ProviderInstanceIcon";
-import { SpotlightHighlight } from "./SpotlightHighlight";
 import { SharedTooltipTrigger } from "../ui/shared-tooltip";
 import { Tooltip, TooltipPopup, TooltipTrigger } from "../ui/tooltip";
+import { SpotlightHighlight } from "./SpotlightHighlight";
 import type { ModelPickerQuota } from "./useModelPickerQuotas";
 
 function ModelQuotaBadge({

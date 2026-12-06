@@ -54,7 +54,7 @@
   "929a11e234f6e5d9": "Install the Azure command-line tools ({cli}), then enable Azure DevOps support with {command}.",
   "ad599e9de33538dd": "Add a Bitbucket token in Settings → Source control & issues.",
   "d810ecd91e8cf9d0": "Install the Origin CLI with {install}, then run {login}.",
-  "eb0f60ef4f92ab7d": "Install {fj} 0.6 or later from {fjUrl} and run {fjLogin}, or install {tea} 0.16 or later from {teaUrl} and run {teaLogin} for each Forgejo or Gitea server.",
+  "1a04c8d36a7b29d3": "Install {fj} 0.6 or later from {fjUrl} and run {fjLogin}, or install {gt} 2.0 or later from {gtUrl} and run {gtLogin} for each Forgejo or Gitea server.",
   "d026a85e2e50e675": "Install the GitCafe CLI with {install}, then run {login}, save a token in Settings, or set {variable} on the server.",
   "22d3c0c48a34b5b3": "Install the TanStack Source CLI with {install}, then run {login}, save a token in Settings, or set {variable} on the server.",
   "756c80ad262ef315": "Waiting in the original thread",
@@ -5022,6 +5022,7 @@
   "13cf3cd978eef92a": "Keep attachments on this machine",
   "a4ca7da61227002d": "Remove attachments before choosing automatic routing, then attach them on the selected machine.",
   "512d8afab852df1a": "Could not switch machine",
+  "ee3ea4351c88e7d7": "This project is no longer available.",
   "32e421d1e2dfdaff": "Checking machines…",
   "0db14066bd4ce117": "Auto balance unavailable",
   "55b562c00e37321b": "Could not force stop the agent",
@@ -5428,6 +5429,7 @@
   "c928303400ccaf24": "The device hub failed to start.",
   "4cb21672153c1f18": "No simulators or emulators were found on this environment.",
   "c82410197256eb53": "iOS Simulators",
+  "31a71fec6b5f2bf3": "Android Devices",
   "ac18a5e35195a258": "Android Emulators",
   "94215375ea2558b8": "Running",
   "f8a65d4d662389b0": "Stopped",
@@ -6893,8 +6895,6 @@
   "0e3eede94227c151": "Preparing the {term, select, mr {merge request} cr {change request} other {pull request}} checkout...",
   "f5fd3733da6e3556": "Could not open a thread for the checkout",
   "09f38e303898401f": "Could not prepare the {term, select, mr {merge request} cr {change request} other {pull request}} checkout",
-  "853a77d42f86c918": "Checked out, but the thread stayed where it was",
-  "0746dfa692f895cc": "The checkout is ready on `{branch}`. Point a thread at it from the branch picker, then ask again.",
   "88db70a96177d202": "Checked out here",
   "baa66fde3613022b": "Checked out",
   "10feb68552356a08": "This repository is on the {term, select, mr {merge request} cr {change request} other {pull request}}'s branch, with a thread open on it.",
@@ -6966,6 +6966,19 @@
   "36b7fbe31bde05f3": "This repository has no labels.",
   "2764eab1d2853980": "This repository has more labels than are listed here. Apply the rest on the host.",
   "5e5917c3b907c7d6": "Applied",
+  "4affc3da49f673c2": [
+    {
+      "i": 1,
+      "k": "_gt_value_1",
+      "v": "v"
+    },
+    " ",
+    {
+      "t": "span",
+      "i": 2,
+      "c": "commented"
+    }
+  ],
   "404ee0e0134b60ae": "Searching every host for “{query}”",
   "ca612a0074954046": "Checking...",
   "8b04f78f836b6c11": "Nothing under these filters",
@@ -6997,6 +7010,7 @@
   "7074711ac6cc6f5c": "Failing",
   "75b2bb15e4624860": "Unavailable",
   "ff6b088c383bf910": "Search authors",
+  "a766a8ac2670096c": "{count, plural, one {{count} merge loaded} other {{count} merges loaded}}",
   "d6179a157948c07c": "No authors found",
   "353773803bf92ad4": "Couldn't search authors on the host",
   "e3e2d073449a0289": "Anyone",
@@ -7262,19 +7276,6 @@
       "t": "span",
       "i": 2,
       "c": "reviewed"
-    }
-  ],
-  "4affc3da49f673c2": [
-    {
-      "i": 1,
-      "k": "_gt_value_1",
-      "v": "v"
-    },
-    " ",
-    {
-      "t": "span",
-      "i": 2,
-      "c": "commented"
     }
   ],
   "04ea50285b00dcdd": "Overview",
@@ -8899,6 +8900,8 @@
   "056721d1036d33fb": "Terminal: Split Vertical",
   "8b92648854e6ddaa": "Terminal: New",
   "16dfd6305f3951a3": "Terminal: Close",
+  "6394fa415ab91b34": "Terminal: Previous",
+  "2f766180f9d12615": "Terminal: Next",
   "0e54f664e6fdc156": "Right Panel: Toggle",
   "81e0e9f4304d2f01": "Right Panel: New",
   "afdfe975da764288": "Thread Panel: Toggle",
@@ -9315,7 +9318,6 @@
   "b76e857a764ea02a": "Grouping rule for {path} on {environment}",
   "e6e55f343639ae71": "Default ({mode})",
   "87158e7b8e714bc6": "Add a project from the sidebar to configure it here.",
-  "ee3ea4351c88e7d7": "This project is no longer available.",
   "062d19d24615e108": "Project title cannot be empty",
   "303af9de2741db90": "Failed to rename project",
   "f578154800d7af01": "Failed to update project icon",
@@ -9727,6 +9729,7 @@
   "9bc60e1d0ef816cf": "Storage bytes",
   "85de927f664ee3cb": "Logical bytes",
   "ec1f81bc9b395fb9": "All I/O bytes",
+  "9fd31461cee8ff82": "{count, plural, one {{count} process} other {{count} processes}}",
   "7905928d59208450": "Read",
   "637254a20a8e24a5": "Write",
   "ab9f29f78275f7bd": "Available when this page runs inside the desktop app.",
@@ -9865,6 +9868,7 @@
   "543ef9fcaf8aa96f": "Switched off",
   "5173c50b0a60847c": "Update available: {serverVersion} → {clientVersion}",
   "987c5623ba70f390": "Routes",
+  "36d52134b8b8d455": "{count, plural, one {{count} route} other {{count} routes}}",
   "80a2ef2c87f7f180": "{label} server",
   "08f54865b364957d": "Update",
   "b426469630d60955": "Switch off {label}",

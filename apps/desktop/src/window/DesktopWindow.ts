@@ -1073,7 +1073,7 @@ export const make = Effect.gen(function* () {
       },
     );
     loadApplication();
-    // DevTools stays closed on launch (fork choice): open it with Alt+Command+I / Ctrl+Shift+I.
+    // Npie does not auto-open DevTools in development; use Alt+Command+I / Ctrl+Shift+I.
 
     window.on("closed", () => {
       if (!backendHasStarted) mainClosedDuringStartup = true;

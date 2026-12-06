@@ -40,7 +40,8 @@ const DEFAULT_APPROVAL_OPTIONS_INTERNAL = [
   },
 ] satisfies ReadonlyArray<ProviderApprovalOption>;
 
-export const DEFAULT_APPROVAL_OPTIONS: ReadonlyArray<ProviderApprovalOption> = DEFAULT_APPROVAL_OPTIONS_INTERNAL;
+export const DEFAULT_APPROVAL_OPTIONS: ReadonlyArray<ProviderApprovalOption> =
+  DEFAULT_APPROVAL_OPTIONS_INTERNAL;
 
 export const ComposerPendingApprovalActions = memo(function ComposerPendingApprovalActions({
   presentation = "composer",

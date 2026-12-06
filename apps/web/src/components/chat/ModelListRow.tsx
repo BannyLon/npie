@@ -28,11 +28,11 @@ function ModelQuotaBadge({
   const critical = remaining < 20;
   const low = remaining < 40;
   const tone = critical
-    ? "border-rose-500/45 bg-rose-500/12 text-rose-600 dark:text-rose-400"
+    ? "border-error/45 bg-error-surface text-error-foreground"
     : low
-      ? "border-amber-500/40 bg-amber-500/10 text-amber-700 dark:text-amber-400"
+      ? "border-warning/40 bg-warning-surface text-warning-foreground"
       : "border-border/70 bg-muted/60 text-muted-foreground";
-  const fill = critical ? "bg-rose-500" : low ? "bg-amber-500" : "bg-emerald-500/85";
+  const fill = critical ? "bg-error" : low ? "bg-warning" : "bg-success/85";
   const reset = quota.resetsAt ? new Date(quota.resetsAt).toLocaleString() : null;
 
   return (
@@ -148,10 +148,7 @@ export const ModelListRow = memo(function ModelListRow(props: {
           }}
         >
           {props.highlightQuery ? (
-            <SpotlightHighlight
-              text={getDisplayModelName(model)}
-              query={props.highlightQuery}
-            />
+            <SpotlightHighlight text={getDisplayModelName(model)} query={props.highlightQuery} />
           ) : (
             getDisplayModelName(model)
           )}
@@ -164,12 +161,14 @@ export const ModelListRow = memo(function ModelListRow(props: {
           <ModelQuotaBadge quota={props.quota} compact={!props.isSelected} />
         ) : null}
         {props.modelTagLabel ? (
-          <span
-            className="shrink-0 rounded border border-emerald-500/40 bg-emerald-500/10 px-1 py-px text-3xs font-medium leading-none text-emerald-700 dark:text-emerald-400"
-            title={props.modelTagLabel}
+          <SharedTooltipTrigger
+            render={
+              <span className="shrink-0 rounded border border-success/40 bg-success/10 px-1 py-px text-3xs font-medium leading-none text-success-foreground" />
+            }
+            label={props.modelTagLabel}
           >
             {props.modelTagLabel}
-          </span>
+          </SharedTooltipTrigger>
         ) : null}
         {props.subProvider ? (
           <span className="min-w-0 shrink truncate text-xs text-muted-foreground/70">

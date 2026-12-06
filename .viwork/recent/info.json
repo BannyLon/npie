@@ -1,0 +1,80 @@
+{
+  "title": "Recent — Design Inspiration",
+  "scrollH": 3701,
+  "body": {
+    "bg": "rgb(255, 255, 255)",
+    "color": "rgb(11, 11, 11)",
+    "ff": "Inter, ui-sans-serif, system-ui, sans-serif",
+    "fs": "13px"
+  },
+  "heads": [
+    {
+      "tag": "H2",
+      "text": "Browse",
+      "style": {
+        "fs": "13px",
+        "fw": "400",
+        "ff": "Inter, ui-sans-serif, system-ui, sans-serif",
+        "lh": "18.2px",
+        "ls": "normal",
+        "color": "oklch(0 0 0 / 0.267)",
+        "bg": "rgba(0, 0, 0, 0)"
+      }
+    },
+    {
+      "tag": "H2",
+      "text": "Resources",
+      "style": {
+        "fs": "13px",
+        "fw": "400",
+        "ff": "Inter, ui-sans-serif, system-ui, sans-serif",
+        "lh": "18.2px",
+        "ls": "normal",
+        "color": "oklch(0 0 0 / 0.267)",
+        "bg": "rgba(0, 0, 0, 0)"
+      }
+    },
+    {
+      "tag": "H1",
+      "text": "Design",
+      "style": {
+        "fs": "16px",
+        "fw": "500",
+        "ff": "Inter, ui-sans-serif, system-ui, sans-serif",
+        "lh": "22.4px",
+        "ls": "normal",
+        "color": "oklch(0.15 0 0)",
+        "bg": "rgba(0, 0, 0, 0)"
+      }
+    },
+    {
+      "tag": "H2",
+      "text": "Design jobs",
+      "style": {
+        "fs": "13px",
+        "fw": "400",
+        "ff": "Inter, ui-sans-serif, system-ui, sans-serif",
+        "lh": "18.2px",
+        "ls": "-0.041px",
+        "color": "oklch(0 0 0 / 0.486)",
+        "bg": "rgba(0, 0, 0, 0)"
+      }
+    }
+  ],
+  "links": [
+    "Design",
+    "Launch Videosnew",
+    "Websites",
+    "OG Images",
+    "App Screenshots",
+    "App Icons",
+    "Tools",
+    "Skills",
+    "Jobs",
+    "MobbinSponsoredMobbin MCP: The design re",
+    "Sponsor",
+    "Info"
+  ],
+  "imgCount": 107,
+  "sectionCount": 2
+}

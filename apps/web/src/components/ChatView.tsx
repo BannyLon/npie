@@ -369,10 +369,7 @@ import { useProactivePanels } from "../hooks/useProactivePanels";
 import { useIncrementalTimelineEntries } from "../hooks/useIncrementalTimelineEntries";
 import { useRightPanelSurfaceClose } from "../hooks/useRightPanelSurfaceClose";
 import { ComposerBannerStack, type ComposerBannerStackItem } from "./chat/ComposerBannerStack";
-import {
-  modelFallbackBannerItem,
-  modelQuotaWarningBannerItem,
-} from "./chat/ComposerUsageLimits";
+import { modelFallbackBannerItem, modelQuotaWarningBannerItem } from "./chat/ComposerUsageLimits";
 import { resolveModelQuota, useModelPickerQuotas } from "./chat/useModelPickerQuotas";
 import { ComposerSurface } from "./chat/ComposerSurface";
 import { resolveThreadSyncPhase } from "../threadSync";
@@ -3459,9 +3456,7 @@ export default function ChatView(props: ChatViewProps) {
       <TaskPlanSummary
         key={planKey}
         progress={taskTrailProgress}
-        details={
-          taskTrailDetailsValue ?? taskTrailDetails(taskTrailProgress, serverProjection)
-        }
+        details={taskTrailDetailsValue ?? taskTrailDetails(taskTrailProgress, serverProjection)}
         onOpenFile={openFileSurfaceStable}
       />
     ) : null;
@@ -3939,7 +3934,9 @@ export default function ChatView(props: ChatViewProps) {
                     <ChildThreadApprovals threadRef={activeThreadRef} />
                     <div className="relative">
                       {taskTrail ? (
+                        // eslint-disable-next-line shadcn/no-unknown-classes -- Positioning lives in taskPlanCapsule.css, which Tailwind never scans.
                         <div className="plan-anchor" data-composer-float-anchor="true">
+                          {/* eslint-disable-next-line shadcn/no-unknown-classes -- Same stylesheet as .plan-anchor above. */}
                           <div className="plan-anchor-slot">{taskTrail}</div>
                         </div>
                       ) : null}
@@ -4224,7 +4221,10 @@ export default function ChatView(props: ChatViewProps) {
                         </div>
                       </ComposerSurface.Shell>
                       {isDraftHeroState ? (
-                        <WelcomeBoostCards project={activeProjectRef} target={composerDraftTarget} />
+                        <WelcomeBoostCards
+                          project={activeProjectRef}
+                          target={composerDraftTarget}
+                        />
                       ) : null}
                       {isDraftHeroState && composerBannerItems.length > 0 ? (
                         // Out of flow, like the headline, so a notice never moves the centered composer.

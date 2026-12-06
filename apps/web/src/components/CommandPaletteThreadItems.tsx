@@ -198,6 +198,9 @@ export function useCommandPaletteThreadItems(input: {
   const navigate = useNavigate();
   const messageSearch = useConnectedThreadSearch(threadSearchQuery);
   const visitThread = useAtomCommand(threadEnvironment.visit, { reportFailure: false });
+  // Spotlight rows need the same shell list and project titles the action items use.
+  const threads = useVisibleThreadShells();
+  const { projectByKey } = useProjectLookups();
   // Ranking is relative to when the palette opened, so rows do not reorder as time passes.
   const [now] = useState(() => Date.now());
   // Rows already shown keep their places when a slower environment answers.

@@ -1,5 +1,9 @@
 # T3 Code
 
+> 本仓库是 Npie（嗯哌），T3 Code 的 fork。
+> 执行任何任务前先读 docs/operations/npie-fork.md。
+> 若与本文件冲突，以它为准。
+
 T3 Code is a minimal GUI for coding agents. A Node WebSocket server wraps provider CLIs and agents (Codex, Claude Code, Cursor, Grok, OpenCode, Antigravity, Kiro, Pi, Muse Code, fx) and serves web, desktop, and mobile clients.
 
 You can think of T3 Code as an open source "bring-your-own-subscription" alternative to apps like Claude Desktop, Codex App, Cursor Glass and Conductor.

@@ -25,6 +25,9 @@
 - 按上游稳定 tag 逐级前进（先 v0.1.14，再 v0.1.15……），不直接追 upstream/main。
 - skill 中的确认点必须停下等用户确认；push 被拒绝时停下询问，禁止 --force。
 - github.com:443 直连可能超时，按 skill 中记载的代理方法执行。
+- **同步开始前先补齐 main 上的改动，边界是 main 上最后一个同步提交。** 同步只跟上游，不会带 main 上后来合入的 PR。npie 与 main 无共同祖先，`npie..origin/main` 会列出 main 全部历史（约 59 条），不能用。用 `LAST_SYNC=$(git log origin/main --grep='^chore: 同步到上游' -1 --format=%H)` 取边界，再用 `git cherry -v npie origin/main "$LAST_SYNC"` 按补丁内容比对：只 cherry-pick 标 `+` 的，标 `-` 的说明 npie 里已有等价提交，跳过（否则会重复 replay）。最后验证 `git diff npie origin/main --stat` 为空。找不到 `LAST_SYNC`、或其 tree 在 npie 历史里找不到，都停下报给用户，不要自行合并。
+- **往 npie 补提交一律用 `git cherry-pick -x`**，让提交正文留下 `(cherry picked from commit <sha>)`，方便以后追溯来源、核对 `git cherry` 的判定。cherry-pick 产生空提交时停下报告，不要用 `--allow-empty` 硬提交。
+- **main 不用 `git branch -f`，改用 `git commit-tree`。** main 是发版分支，必须始终是 origin/main 的快进；直接挪指针会和远端分叉，之后只能 force push。用 `git commit-tree "npie^{tree}" -p origin/main -m "chore: 同步到上游 <tag>"` 生成提交，让 main 快进到它，推送前验证 `git diff npie <新提交> --stat` 为空。禁止 force push。提交标题必须严格保持 `chore: 同步到上游 <tag>`，上面的边界查找依赖它，改了就找不到边界。
 
 ## Fork 不变量（任何同步或改动后都必须成立）
 

@@ -94,6 +94,62 @@ git -c http.proxy=socks5h://127.0.0.1:10807 fetch upstream main --tags
 
 ## 执行流程
 
+### 第 0 步：把 main 上自上次同步以来的改动补回 npie
+
+同步只跟上游走，**不会**把 main 上的改动带过去。PR 合进 main 之后、
+开始 rebase 之前，必须先让 npie 与 origin/main 内容一致，否则同步收尾时
+`git diff npie main --stat` 不为空，而且 main 上的改动会被直接覆盖掉。
+
+**不能用 `npie..origin/main` 当范围。** npie 和 main 没有共同祖先，
+这个写法会把 main 的全部历史（约 59 条）都列出来，不是「自上次同步以来」。
+边界要用 main 上最后一个同步提交：它的标题是 `chore: 同步到上游 <tag>`。
+
+**也不能对范围里所有提交无脑 cherry-pick。** 已经补到 npie 的提交会被
+重复 replay：要么空提交，要么冲突。用 `git cherry` 按**补丁内容**比对
+（不是按 SHA，两边没有共同祖先），只处理标 `+` 的。
+
+```bash
+git -c http.proxy=socks5h://127.0.0.1:10807 fetch origin
+
+# 1) 找边界
+LAST_SYNC=$(git log origin/main --grep='^chore: 同步到上游' -1 --format=%H)
+[ -z "$LAST_SYNC" ] && echo "找不到上次同步提交，停下报告" && exit 1
+
+# 2) 校验边界：该提交的 tree 必须等于当时 npie 的 tree
+#    （main 的同步提交是「内容取自 npie」，所以 main 历史里应该有同 tree 的提交）
+LAST_TREE=$(git rev-parse "$LAST_SYNC^{tree}")
+git log npie --format='%H %T' | awk -v t="$LAST_TREE" '$2==t {found=1} END {exit !found}' \
+  || { echo "LAST_SYNC 的 tree 在 npie 历史里找不到，边界不可信，停下报告"; exit 1; }
+
+# 3) 按补丁内容比对：+ 需要补，- 说明 npie 里已有等价提交，跳过
+git cherry -v npie origin/main "$LAST_SYNC"
+
+# 4) 只 pick 标 + 的（--reverse 保证从旧到新；-x 留下来源记录）
+git switch npie
+PICK=$(git rev-list --reverse "$LAST_SYNC"..origin/main \
+  | grep -Fxf <(git cherry npie origin/main "$LAST_SYNC" | awk '$1=="+" {print $2}') || true)
+[ -n "$PICK" ] && git cherry-pick -x $PICK
+
+# 5) 必须为空才能往下走
+git diff npie origin/main --stat
+```
+
+**一律用 `git cherry-pick -x`。** 它会在提交正文留下
+`(cherry picked from commit <sha>)`，以后能直接对上来源提交，
+`git cherry` 的 `-` 判定也更好核对。
+
+实测（2026-12-11）：`LAST_SYNC=049aa7ef6d`，
+`git cherry -v npie origin/main "$LAST_SYNC"` 输出
+`- 9d346eb934 docs: add npie fork maintenance rules (#1)`——PR #1 已补过，
+标 `-`，不会再被重复 pick；耗时约 1.4 秒。同一时刻
+`npie..origin/main` 会列出 59 条。
+
+**下面任一情况都停下报给用户，不要自行合并或挑选**：找不到 `LAST_SYNC`、
+`LAST_SYNC^{tree}` 在 npie 历史里找不到、cherry-pick 有冲突、
+**cherry-pick 产生空提交**（说明该提交其实已被补过，`git cherry` 判错或
+补丁被后续改动抵消；**不要用 `--allow-empty` 硬提交**，停下来报告）、
+最后 `git diff npie origin/main --stat` 不为空。
+
 ### 第 1 步：备份
 
 ```bash
@@ -245,29 +301,42 @@ env LANG=en_US.UTF-8 LC_ALL=en_US.UTF-8 vp test run <失败的测试文件>
 ### 第 6 步：落到两个分支
 
 两个分支在跟之前已经对齐（见开头「分支拓扑」），所以同步做完后**两边内容应该一致**。
-先把临时分支落成一个提交，再让两个分支都指过去：
+先把临时分支落到 npie 上（普通快进），再在 main 上**新建一个内容相同的提交**。
+
+**不要 `git branch -f main npie`。** main 是发版分支，它必须始终是 `origin/main`
+的快进，指针一挪就会让 main 和远端分叉，之后只能 force push——那是禁止的。
 
 ```bash
 # 冲突解决和验证产生的改动，单独落一个提交，别混进 rebase 历史
 git add -A && git commit -m "chore: 同步上游 <版本>，修复合并后遗留的品牌与预算"
 
-# 快进，不是 merge
+# npie 走普通快进
 git switch npie && git merge --ff-only "update/$STAMP" && git branch -d "update/$STAMP"
 
-# main 直接指到同一个提交：内容天然一致，历史也不污染
-git branch -f main npie
+# main 用 commit-tree 造一个新提交：树取自 npie，父是 origin/main
+NEW=$(git commit-tree "npie^{tree}" -p origin/main -m "chore: 同步到上游 <tag>")
+git switch main && git merge --ff-only "$NEW"
 ```
 
-验证（三条都必须过）：
+**提交标题必须严格保持 `chore: 同步到上游 <tag>`。** 第 0 步靠
+`--grep='^chore: 同步到上游'` 找边界，标题一改，下次就找不到边界、
+整个流程会在第 0 步停下。不要加前缀、后缀，不要换措辞。
+
+推送前验证（两条都必须过，任一不通过就停下）：
 
 ```bash
-git diff npie main --stat      # 必须为空：代码一致
-git rev-list --count main      # 必须很小：历史没被污染（main 上不该出现上游一两万条）
-git push origin npie main      # 远端 npie 是祖先时是普通推送，不需要 force
+git diff npie "$NEW" --stat     # 必须为空：两边内容一致
+git log --format='%H %P' -1 "$NEW"   # 必须只有一个父：origin/main
 ```
 
-**如果 `git push` 被拒**，说明远端 npie 有本地没有的提交，停下来问用户，
-不要 `--force`。
+推送（两个分支都是普通推送，远端是祖先，不需要 force）：
+
+```bash
+git push origin npie main
+```
+
+**禁止 force push。如果 `git push` 被拒**，说明远端有本地没有的提交，
+停下来问用户，不要 `--force`。
 
 告诉用户**重启应用**才生效（源码部署要重新构建）。
 

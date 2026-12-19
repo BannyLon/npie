@@ -62,7 +62,7 @@ fi
 
 echo "== Installer and user docs =="
 # A user following the docs must never be told to run the upstream command name.
-DOC_CMD_HITS=$(grep -rnE '`t3 (serve|pair|up|status|feedback|update|auth|service|install|app|doctor)( |`)' \
+DOC_CMD_HITS=$(grep -rnE '`t3( |`)' \
   "$ROOT/docs/user" "$ROOT/README.md" "$ROOT/README.en.md" 2>/dev/null | wc -l | tr -d ' ')
 if [ "$DOC_CMD_HITS" = "0" ]; then
   pass "no upstream command name in user docs"

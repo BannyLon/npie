@@ -1,5 +1,6 @@
 import { assert, describe, it } from "@effect/vitest";
 import { ProviderDriverKind, ProviderInstanceId, type ServerProvider } from "@t3tools/contracts";
+import packageJson from "../../package.json" with { type: "json" };
 import * as ModelManifest from "./ModelManifest.ts";
 import {
   applyProviderCompatibility,
@@ -130,6 +131,38 @@ describe("provider compatibility", () => {
       resolveProviderCompatibility(policies, antigravity, "1.4.5", "0.0.45")?.status,
       "supported",
     );
+  });
+
+  it("matches an active bundled manifest policy for every driver at this npie version", () => {
+    const policies = ModelManifest.BUNDLED_MODEL_MANIFEST.compatibility;
+    for (const driverName of new Set(policies.map((entry) => entry.driver))) {
+      const advisory = resolveProviderCompatibility(
+        policies,
+        ProviderDriverKind.make(driverName),
+        null,
+        packageJson.version,
+      );
+      assert.isDefined(
+        advisory,
+        `${driverName} has no active manifest policy for npie ${packageJson.version}`,
+      );
+    }
+    for (const [driverName, catalog] of Object.entries(
+      ModelManifest.BUNDLED_MODEL_MANIFEST.providers ?? {},
+    )) {
+      const resolved = ModelManifest.resolveProviderCatalog(
+        ModelManifest.BUNDLED_MODEL_MANIFEST,
+        ProviderDriverKind.make(driverName),
+        Date.parse("2026-12-19T00:00:00Z"),
+      );
+      assert.isNotNull(resolved, `${driverName} model catalog did not resolve`);
+      for (const model of catalog.models) {
+        assert.isTrue(
+          resolved.models.some((entry) => entry.slug === model.slug),
+          `${driverName}:${model.slug} is missing from the resolved catalog`,
+        );
+      }
+    }
   });
 
   it("classifies boundaries and treats unlisted versions and release tags as unknown", () => {

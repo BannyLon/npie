@@ -70,7 +70,12 @@ else
   fail "no upstream command name in user docs" "$DOC_CMD_HITS references still say t3"
 fi
 reject "install.sh banner is not upstream" scripts/install.sh 'T3 Code'
+check "install.sh reports Npie on success" scripts/install.sh 'Installed Npie'
+check "install.sh PATH hint names Npie" scripts/install.sh 'to use Npie here'
 reject "install.sh does not fetch upstream-hosted archives" scripts/install.sh 'pingdotgg/t3code'
+check "project config filename is npie.json" packages/contracts/src/t3ProjectFile.ts 'T3_PROJECT_FILE_NAME = "npie.json"'
+check "default Npie home is ~/.npie" apps/server/src/os-jank.ts 'join\(home, "\.npie"\)'
+check "home ownership marker is .npie-home" apps/server/src/os-jank.ts 'HOME_MARKER = "\.npie-home"'
 reject "npm README has no upstream command" scripts/npm-launcher/README.md '^t3 '
 reject "npm README links a stale branch" scripts/npm-launcher/README.md 'blob/npie/'
 
@@ -92,6 +97,7 @@ check "Telemetry ingest key defaults to empty" \
   'T3CODE_TELEMETRY_KEY.*withDefault\(""\)'
 reject "No PostHog dependency" package.json 'posthog'
 reject "No Sentry dependency" package.json '@sentry'
+check "feedback subject message names the npie command" apps/server/src/feedback/FeedbackReport.ts 'the npie command'
 
 echo "== Icons =="
 # Our Npie icons must exist (not the old vector placeholders).

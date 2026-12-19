@@ -83,6 +83,15 @@ echo "== Remote cache =="
 # The shared build cache belongs to upstream; a fork must not point at it.
 reject "no upstream task-cache endpoint" .task-cache.json 't3-task-cache\.pinglabs\.workers\.dev'
 
+echo "== Hosted relay default-off =="
+HOSTED_RELAY_HITS=$(grep -rnE 'relay\.t3\.codes|pk_live_Y2xlcmsudDMuY29kZXMk' "$ROOT/apps" "$ROOT/packages" \
+  --exclude='*.test.*' --exclude='*.spec.*' --exclude-dir=node_modules --exclude-dir=dist --exclude-dir=build --exclude-dir=fixtures 2>/dev/null | wc -l | tr -d ' ')
+if [ "$HOSTED_RELAY_HITS" = "0" ]; then
+  pass "no hardcoded T3 relay URL or Clerk publishable key in source"
+else
+  fail "no hardcoded T3 relay URL or Clerk publishable key in source" "$HOSTED_RELAY_HITS references found"
+fi
+
 echo "== Runtime downloads =="
 check "CLI release repository is Npie-owned" \
   packages/shared/src/cliRelease.ts \

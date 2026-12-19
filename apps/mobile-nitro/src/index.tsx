@@ -3,6 +3,8 @@ import "./platform/globals.ts";
 import { Component, type ComponentType, type ReactNode, useEffect, useState } from "react";
 import { registerApp, ScrollView, ScrollViewContent, Text } from "nitro-ui-renderer";
 
+import { CONNECT_ENABLED } from "./cloud/config.ts";
+import { cloudStartDecision } from "./cloud/startup.ts";
 import { markStartupPhase, onLiveThreadShellSubmitted } from "./platform/startupTrace.ts";
 
 // Pool simulators do not stream app logs back, so startup failures render on screen.
@@ -59,7 +61,7 @@ const appLoad = Promise.all([import("./state/environments.ts"), import("./state/
       let stopLiveListener: (() => void) | undefined;
 
       const triggerCloudStart = () => {
-        if (cloudStarted) return;
+        if (!CONNECT_ENABLED || cloudStarted) return;
         cloudStarted = true;
         if (cloudFallbackTimer !== undefined) {
           clearTimeout(cloudFallbackTimer);
@@ -87,15 +89,10 @@ const appLoad = Promise.all([import("./state/environments.ts"), import("./state/
               }
             }
             if (!cloudStarted && entries.length > 0) {
-              const hasEnabledRelay = enabled.some(
-                (entry) => entry.target._tag === "RelayConnectionTarget",
-              );
-              const hasEnabledDirect = enabled.some(
-                (entry) => entry.target._tag !== "RelayConnectionTarget",
-              );
-              if (hasEnabledRelay || !hasEnabledDirect) {
+              const decision = cloudStartDecision(entries);
+              if (decision === "start") {
                 triggerCloudStart();
-              } else if (stopLiveListener === undefined) {
+              } else if (decision === "fallback" && stopLiveListener === undefined) {
                 if (cloudFallbackTimer !== undefined) {
                   clearTimeout(cloudFallbackTimer);
                 }

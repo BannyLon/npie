@@ -3,7 +3,7 @@ import { RelayMobileClientId } from "@t3tools/contracts/relay";
 import * as Effect from "effect/Effect";
 import * as Layer from "effect/Layer";
 
-import { RELAY_URL } from "../cloud/config.ts";
+import { CONNECT_ENABLED, RELAY_URL } from "../cloud/config.ts";
 import { makeLoadOrCreateProofKey } from "../cloud/dpop.ts";
 import { t3Platform } from "../platform/native.ts";
 
@@ -13,7 +13,12 @@ const layerDpopSigner = DpopProof.layerSigner({
   loadOrCreateKey: Effect.suspend(() => makeLoadOrCreateProofKey(t3Platform())),
 });
 
-export const layer = ManagedRelay.layer({
-  relayUrl: RELAY_URL,
-  clientId: RelayMobileClientId,
-}).pipe(Layer.provideMerge(layerDpopSigner));
+// Default-off: an empty relay URL or a disabled Connect build never creates a DPoP signer or
+// a relay client that could reach a hosted service.
+export const layer =
+  CONNECT_ENABLED && RELAY_URL
+    ? ManagedRelay.layer({
+        relayUrl: RELAY_URL,
+        clientId: RelayMobileClientId,
+      }).pipe(Layer.provideMerge(layerDpopSigner))
+    : ManagedRelay.layer({ relayUrl: "", clientId: RelayMobileClientId });

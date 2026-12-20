@@ -278,12 +278,12 @@
   "82bcca755b3375da": "Tunel podglądu jest tam wyłączony, więc jego lokalne serwery otwierają się tylko w przesyłanej przeglądarce.",
   "02149a5e94cf92b9": "To urządzenie nie może otwierać stron localhost",
   "01e9eeba94f16e47": [["reason"], " Nadal możesz używać przesyłanej przeglądarki dla tej karty."],
-  "dfeb121b3d5b58c6": ["Zaktualizuj Npie na ", ["environment"]],
+  "5c56dbfe2af4c573": ["Update Npie on ", ["environment"]],
   "75468727bc97f171": ["Brak połączenia z ", ["environment"]],
   "ef0966762e0bc8a2": ["Nie można połączyć się z ", ["host"]],
-  "af5b12bdf2165f3d": [
+  "f3b56ca1560ed863": [
     ["environment"],
-    " uruchamia wersję Npie, która nie może otwierać swoich stron localhost na tym urządzeniu. Zaktualizuj ją tam, a następnie spróbuj ponownie."
+    " runs a version of Npie that can't open its localhost pages on this device. Update it there, then try again."
   ],
   "e0024a2eaf9b5531": [
     "Strony na localhoście ",
@@ -329,26 +329,24 @@
   "79be67c8885af022": "Połącz ponownie",
   "d3525873a1d4f72a": "Nowa karta",
   "25ac3bfd75b701a9": ["Nowe urządzenie zalogowało się do ", ["environment"]],
-  "dc169b011b0738a6": [
+  "af66c896c73db895": [
     ["device"],
-    " połączyło się przez ",
+    " connected through ",
     ["product"],
-    ". Jeśli to nie ty, usuń je w Ustawienia → Dostęp w Npie na tym komputerze."
+    ". If this was not you, remove it in Settings → Access in Npie on that computer."
   ],
-  "c8b9648b261cadc6": [
+  "817dfdfc8db58c6d": [
     [
       "count",
       "plural",
       {
-        "few": ["Połączono ", ["count"], " urządzenia"],
-        "many": ["Połączono ", ["count"], " urządzeń"],
-        "one": ["Połączono ", ["count"], " urządzenie"],
-        "other": ["Połączono ", ["count"], " urządzeń"]
+        "one": [["count"], " device"],
+        "other": [["count"], " devices"]
       }
     ],
-    " przez ",
+    " connected through ",
     ["product"],
-    ". Jeśli to nie ty, usuń je w Ustawienia → Dostęp w Npie na tym komputerze."
+    ". If this was not you, remove them in Settings → Access in Npie on that computer."
   ],
   "1b724aa461039271": "Odmów",
   "24cb27df6ff1c9fc": "Zatwierdź",
@@ -645,10 +643,9 @@
   "20de429f218cecde": [["name"], " jest przeciążona"],
   "cc68f10e6c5a1150": "Agenci ciągle czekają, aż system zwolni pamięć, więc mogą przestać odpowiadać. Zatrzymanie największego agenta pomoże pozostałym.",
   "86bfd4007360f1b2": "Gdy dysk się zapełni, agenci przestaną działać. Usuń niepotrzebne worktree.",
-  "54088d2b7b56b87b": [
-    "Zostało ",
+  "b776f0237c439a0c": [
     ["free"],
-    " tam, gdzie Npie trzyma dane i worktree. Gdy miejsce się skończy, agenci przestaną działać. Usuń niepotrzebne worktree."
+    " left where Npie keeps its data and worktrees. Agents fail once it is full. Remove worktrees you no longer need."
   ],
   "79c1175191d93fb9": "Praca przez większość czasu czeka na wolny procesor, więc agenci i kompilacje działają wolno.",
   "a6932d527b6e3772": "Praca przez większość czasu czeka na odczyty i zapisy dysku, więc agenci działają wolno.",
@@ -897,7 +894,7 @@
   "06f372b474ad4cc7": "Środowisko offline",
   "d499607681259951": "Połącz ponownie, aby wczytać zgłoszenia.",
   "9d4dd7d1d3c2c1bf": "Zgłoszenia niedostępne",
-  "129754340233135d": "Zaktualizuj serwer Npie środowiska, aby przeglądać zgłoszenia.",
+  "aff1f9e10d6a734b": "Update the environment's Npie server to browse issues.",
   "a20baba0c6f9c47f": "Połącz środowisko",
   "6302509a41c43566": "Dodaj środowisko w Ustawieniach, aby przeglądać jego zgłoszenia.",
   "ee07a37a7d4fa36f": "Pobranie następnej strony nie powiodło się.",
@@ -2463,7 +2460,7 @@
   "67b629d0f2dcabdb": "Gdy zapytam",
   "0c642bfe7530bfda": "Gdy zapytasz, widzisz krótki raport i wysyłasz go po zatwierdzeniu.",
   "7649181bd2173f19": "Automatycznie",
-  "1c3550ca6f3e631a": "Agenci zgłaszają też samodzielnie problemy Npie, na które trafiają.",
+  "9254345834c742d2": "Agents also report Npie problems they hit on their own.",
   "7f4410b72f4ab572": ["Beta: ", ["feature"]],
   "1c1929d5704758d3": "Powiązane środowiska",
   "c7bf5f50c9f01bd4": "Pozwól agentom na maszynie pracować na Twoich innych maszynach, a ich agentom na niej. Włącz to dla każdej maszyny. Gdy wyłączone, nic nowego nie startuje przez łącze; działające zadania się kończą.",
@@ -2897,7 +2894,7 @@
   "ed2b58aa84b4ca1c": "Nie usypiaj, gdy pracują agenci",
   "6422aaf10e826a7a": "Powstrzymuj komputer przed usypianiem, gdy pracują agenci. Zamknięcie pokrywy laptopa nadal go usypia.",
   "b35682794f0edef1": "Połączenia",
-  "e629567149ce1724": "Konto T3",
+  "484d8b8828ccfe09": "Npie Account",
   "d29aa6295b2ed960": "zaloguj się",
   "15368ca423bc9cd5": "wyloguj się",
   "d84e696bb1658803": "logowanie",
@@ -3666,7 +3663,7 @@
   "6d49600afc9dede2": "Brak wiadomości czekających w tej kolejce.",
   "509a461bc24d0107": "Załączniki",
   "7ac271fd763812bc": "Wiadomość w kolejce",
-  "202218c66cf95127": "Wysłane przez Npie",
+  "093898387c6c8d1b": "Sent by Npie",
   "79dc8f0e03d92a29": "Edytowanie",
   "a4a5a4c55a65e00d": ["Działania dla wiadomości w kolejce ", ["number"]],
   "30acc752519ca54c": "Wyślij teraz",
@@ -7942,7 +7939,7 @@
     ", który jest już zapisany. Dodaj go jako trasę w ustawieniach tego środowiska."
   ],
   "dbd54874f8c4c135": "Kolejność tras musi wymieniać każdą zapisaną trasę raz.",
-  "29c315e16c5b92cc": "Środowisk Npie Connect nie można tutaj zmienić nazwy.",
+  "61908b373d924ff8": "Npie Connect environments cannot be renamed here.",
   "35ae3cbd471897be": ["Profil połączenia ", ["connectionId"], " nie jest połączeniem bearer."],
   "da5aa1c1c5cb3638": ["Profil połączenia ", ["connectionId"], " nie jest połączeniem SSH."],
   "05d5d32d5a866e9e": "Tailscale HTTPS",
@@ -11909,11 +11906,6 @@
   "f85063dff043ecce": ["Adres ", ["url"], ". Pokaż kontrolki przeglądarki"],
   "c2e9b932ea44799a": "Wyjdź z obrazu w obrazie",
   "ae2afe28c1d8d481": "Obraz w obrazie",
-  "5c56dbfe2af4c573": ["Update Npie on ", ["environment"]],
-  "f3b56ca1560ed863": [
-    ["environment"],
-    " runs a version of Npie that can't open its localhost pages on this device. Update it there, then try again."
-  ],
   "ca6caf15eddf0fb3": "Wysyłka została odrzucona.",
   "1e1462aa94650d01": "Nie udało się zapisać pobrania",
   "e0dba26c06830eb7": "Wybierz pliki",
@@ -11991,25 +11983,6 @@
         "other": [["count"], " środowiska"]
       }
     ]
-  ],
-  "af66c896c73db895": [
-    ["device"],
-    " connected through ",
-    ["product"],
-    ". If this was not you, remove it in Settings → Access in Npie on that computer."
-  ],
-  "817dfdfc8db58c6d": [
-    [
-      "count",
-      "plural",
-      {
-        "one": [["count"], " device"],
-        "other": [["count"], " devices"]
-      }
-    ],
-    " connected through ",
-    ["product"],
-    ". If this was not you, remove them in Settings → Access in Npie on that computer."
   ],
   "efcc9af1c8a3e1f6": [
     ["device"],
@@ -12321,7 +12294,6 @@
   "6fe4f3dc8564a2e4": "Wczytywanie kolejnych zgłoszeń",
   "916ef61df1b2381a": "Ponów wczytywanie kolejnych zgłoszeń",
   "ceb3277ddbff1866": "Wczytaj więcej zgłoszeń",
-  "aff1f9e10d6a734b": "Update the environment's Npie server to browse issues.",
   "c0a2d58ea50122a3": "Tracker to odrzucił.",
   "f101ed3586e8039c": "Zamknij paletę poleceń",
   "fc080539514cc277": "Szukaj poleceń, projektów i wątków",
@@ -13048,7 +13020,6 @@
     " na stronie logowania."
   ],
   "b10ae6065e6c2f3f": "Niedostępne na tej platformie",
-  "484d8b8828ccfe09": "Npie Account",
   "2c4a1f91841daf05": "Jeden wątek, ta sama rozmowa",
   "f6073c3a3b8a7b7a": "Jeden wątek, świeża sesja",
   "767c5d67fe1a1da5": [["label"], ", ", ["value"]],
@@ -13152,7 +13123,6 @@
   "2c1b72057929c0eb": ["Usuń: ", ["item"]],
   "2dbcc454474f6e58": "On a Mac, clone new worktrees from a checkout cached in the Npie home folder instead of writing every file. Uses Git’s normal checkout when it can’t. Turning it off deletes the cache.",
   "f749cb9df69a40d6": "Agents send no feedback to the Npie team.",
-  "9254345834c742d2": "Agents also report Npie problems they hit on their own.",
   "c8c52fccfab3ed12": "Dni bezczynności",
   "bd1801b4c1402c9f": "Domyślne automatyczne dokańczanie różni się",
   "a39859173ceced06": "Składaj wątki robocze i monitorujące do Sekcji roboczej. Wracają na górę listy, gdy Cię potrzebują. Gdy to jest włączone, aktywne wątki są uporządkowane według czasu i nie można ich przenosić.",
@@ -13729,7 +13699,6 @@
   "c8b554791f39f200": [["title"], " ", ["before"], " → ", ["after"], " tokenów"],
   "a2195e7a986c1341": "Oczekujące",
   "c2cd1abeed1da46d": "Kompaktowanie kontekstu",
-  "093898387c6c8d1b": "Sent by Npie",
   "c37f986818531665": "Edytuj oczekującą wiadomość",
   "de5331276861cb54": "Kopiuj wiadomość",
   "afe99176d9110617": "Forkuj z tej odpowiedzi",
@@ -14179,7 +14148,7 @@
   ],
   "1f8486f9b5a75976": "Nie udało się zapisać dostępu do użycia",
   "411d9136c9e0dae3": "Pokazać użycie agentów?",
-  "b8621dc367f22530": "Npie odczytuje te dane z każdego agenta w całym systemie. Wybierz, którym agentom na to pozwolić.",
+  "5c67c47652f70ac7": "Npie reads these from each agent, system-wide. Pick which agents to allow.",
   "16d1331d666983ae": "Możesz to zmienić dla każdego agenta w wersji webowej lub desktopowej: Ustawienia → Dostawcy.",
   "20b2af0ee024aed5": [["environment"], " · ", ["detail"]],
   "a4620bf76d66be52": "Zezwól",

@@ -4,7 +4,6 @@ import type { DesktopUpdateState } from "@t3tools/contracts";
 import {
   getDesktopUpdateButtonTooltip,
   getDesktopUpdateIdleTooltip,
-  getDesktopUpdateReleaseHistoryUrl,
   getDesktopUpdateActionError,
   installDesktopUpdate,
   resolveDesktopUpdateButtonAction,

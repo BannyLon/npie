@@ -14,20 +14,6 @@ import * as DesktopEnvironment from "./DesktopEnvironment.ts";
 import * as DesktopAssets from "./DesktopAssets.ts";
 import * as DesktopLinuxUrlHandler from "./DesktopLinuxUrlHandler.ts";
 
-/**
- * A case-insensitive volume (the macOS default) collapses `com.t3tools.t3code.png` and
- * `com.t3tools.T3Code.png` into one file, so the two-spelling assertions only describe a
- * case-sensitive filesystem. Linux CI is case-sensitive; a developer's mac is not.
- */
-const caseSensitiveFileSystem = (() => {
-  // A fixed probe location: creating it once and leaving it behind keeps the sandbox's delete
-  // shim out of the way, and the file is a single byte in the temp directory.
-  const directory = NodePath.join(NodeOS.tmpdir(), "npie-case-probe");
-  NodeFS.mkdirSync(directory, { recursive: true });
-  NodeFS.writeFileSync(NodePath.join(directory, "probe"), "");
-  return !NodeFS.existsSync(NodePath.join(directory, "PROBE"));
-})();
-
 interface RecordedRegistration {
   readonly directories: string[];
   readonly files: Array<{ readonly path: string; readonly content: string }>;

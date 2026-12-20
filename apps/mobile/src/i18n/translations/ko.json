@@ -260,12 +260,12 @@
   "82bcca755b3375da": "그곳에서 미리보기 터널이 꺼져 있어 로컬 서버는 스트리밍 브라우저에서만 열립니다.",
   "02149a5e94cf92b9": "이 기기에서는 localhost 페이지를 열 수 없습니다",
   "01e9eeba94f16e47": [["reason"], " 이 탭에서는 스트리밍 브라우저를 계속 사용할 수 있습니다."],
-  "dfeb121b3d5b58c6": [["environment"], "의 Npie를 업데이트하세요"],
+  "5c56dbfe2af4c573": ["Update Npie on ", ["environment"]],
   "75468727bc97f171": [["environment"], "에 연결되지 않음"],
   "ef0966762e0bc8a2": [["host"], "에 연결할 수 없음"],
-  "af5b12bdf2165f3d": [
+  "f3b56ca1560ed863": [
     ["environment"],
-    "에서 실행 중인 Npie 버전은 이 기기에서 localhost 페이지를 열 수 없습니다. 그곳에서 업데이트한 후 다시 시도하세요."
+    " runs a version of Npie that can't open its localhost pages on this device. Update it there, then try again."
   ],
   "e0024a2eaf9b5531": [
     ["environment"],
@@ -309,23 +309,24 @@
   "79be67c8885af022": "다시 연결",
   "d3525873a1d4f72a": "새 탭",
   "25ac3bfd75b701a9": [["environment"], "에 새 기기가 로그인했습니다"],
-  "dc169b011b0738a6": [
+  "af66c896c73db895": [
     ["device"],
-    "이(가) ",
+    " connected through ",
     ["product"],
-    "를 통해 연결되었습니다. 본인이 아니라면 해당 컴퓨터의 Npie에서 설정 → 액세스에서 제거하세요."
+    ". If this was not you, remove it in Settings → Access in Npie on that computer."
   ],
-  "c8b9648b261cadc6": [
+  "817dfdfc8db58c6d": [
     [
       "count",
       "plural",
       {
-        "other": ["기기 ", ["count"], "대"]
+        "one": [["count"], " device"],
+        "other": [["count"], " devices"]
       }
     ],
-    "가 ",
+    " connected through ",
     ["product"],
-    "를 통해 연결되었습니다. 본인이 아니라면 해당 컴퓨터의 Npie에서 설정 → 액세스에서 제거하세요."
+    ". If this was not you, remove them in Settings → Access in Npie on that computer."
   ],
   "1b724aa461039271": "거부",
   "24cb27df6ff1c9fc": "승인",
@@ -564,10 +565,9 @@
   "20de429f218cecde": [["name"], " 과부하"],
   "cc68f10e6c5a1150": "시스템이 메모리를 확보하는 동안 에이전트가 계속 기다리므로 응답하지 않을 수 있습니다. 가장 큰 에이전트를 중지하면 나머지에 도움이 됩니다.",
   "86bfd4007360f1b2": "디스크가 가득 차면 에이전트가 실패합니다. 더 이상 필요 없는 워크트리를 삭제하세요.",
-  "54088d2b7b56b87b": [
-    "Npie가 데이터와 워크트리를 보관하는 곳에 ",
+  "b776f0237c439a0c": [
     ["free"],
-    " 남았습니다. 가득 차면 에이전트가 실패합니다. 더 이상 필요 없는 워크트리를 삭제하세요."
+    " left where Npie keeps its data and worktrees. Agents fail once it is full. Remove worktrees you no longer need."
   ],
   "79c1175191d93fb9": "작업이 대부분의 시간 동안 여유 CPU를 기다리고 있어 에이전트와 빌드가 느리게 실행됩니다.",
   "a6932d527b6e3772": "작업이 대부분의 시간 동안 디스크 읽기와 쓰기를 기다리고 있어 에이전트가 느리게 실행됩니다.",
@@ -795,7 +795,7 @@
   "06f372b474ad4cc7": "환경 오프라인",
   "d499607681259951": "이슈를 불러오려면 다시 연결하세요.",
   "9d4dd7d1d3c2c1bf": "이슈를 사용할 수 없음",
-  "129754340233135d": "이슈를 탐색하려면 환경의 Npie 서버를 업데이트하세요.",
+  "aff1f9e10d6a734b": "Update the environment's Npie server to browse issues.",
   "a20baba0c6f9c47f": "환경 연결",
   "6302509a41c43566": "이슈를 탐색하려면 설정에서 환경을 추가하세요.",
   "ee07a37a7d4fa36f": "다음 페이지를 불러오지 못했습니다.",
@@ -2284,7 +2284,7 @@
   "67b629d0f2dcabdb": "내가 요청할 때",
   "0c642bfe7530bfda": "요청하면 짧은 보고서가 표시되며, 승인하면 보냅니다.",
   "7649181bd2173f19": "자동",
-  "1c3550ca6f3e631a": "에이전트가 직접 겪은 Npie 문제도 보고합니다.",
+  "9254345834c742d2": "Agents also report Npie problems they hit on their own.",
   "7f4410b72f4ab572": ["베타: ", ["feature"]],
   "1c1929d5704758d3": "연결된 환경",
   "c7bf5f50c9f01bd4": "한 머신의 에이전트가 다른 머신에서, 다른 머신의 에이전트가 이 머신에서 작업하도록 허용합니다. 머신마다 켜세요. 꺼져 있으면 링크를 통해 새 작업이 시작되지 않으며, 실행 중인 작업은 끝까지 진행됩니다.",
@@ -2703,7 +2703,7 @@
   "ed2b58aa84b4ca1c": "에이전트 작업 중 절전 방지",
   "6422aaf10e826a7a": "에이전트가 작업하는 동안 컴퓨터가 절전 모드로 전환되지 않게 합니다. 노트북 덮개를 닫으면 여전히 절전 모드로 전환됩니다.",
   "b35682794f0edef1": "연결",
-  "e629567149ce1724": "T3 계정",
+  "484d8b8828ccfe09": "Npie Account",
   "d29aa6295b2ed960": "로그인",
   "15368ca423bc9cd5": "로그아웃",
   "d84e696bb1658803": "로그인",
@@ -3444,7 +3444,7 @@
   "6d49600afc9dede2": "이 대기열에 대기 중인 메시지가 없습니다.",
   "509a461bc24d0107": "첨부 파일",
   "7ac271fd763812bc": "대기 메시지",
-  "202218c66cf95127": "Npie에서 보냄",
+  "093898387c6c8d1b": "Sent by Npie",
   "79dc8f0e03d92a29": "편집 중",
   "a4a5a4c55a65e00d": ["대기 메시지 ", ["number"], " 작업"],
   "30acc752519ca54c": "지금 보내기",
@@ -6763,7 +6763,7 @@
     "(이)라고 응답합니다. 대신 해당 환경의 설정에서 경로로 추가하세요."
   ],
   "dbd54874f8c4c135": "경로 순서에는 저장된 모든 경로가 한 번씩 있어야 합니다.",
-  "29c315e16c5b92cc": "Npie Connect 환경은 여기에서 이름을 변경할 수 없습니다.",
+  "61908b373d924ff8": "Npie Connect environments cannot be renamed here.",
   "35ae3cbd471897be": ["연결 프로필 ", ["connectionId"], "은(는) bearer 연결이 아닙니다."],
   "da5aa1c1c5cb3638": ["연결 프로필 ", ["connectionId"], "은(는) SSH 연결이 아닙니다."],
   "05d5d32d5a866e9e": "Tailscale HTTPS",
@@ -10293,11 +10293,6 @@
   "f85063dff043ecce": ["주소 ", ["url"], ". 브라우저 컨트롤 표시"],
   "c2e9b932ea44799a": "PIP 종료",
   "ae2afe28c1d8d481": "PIP 모드",
-  "5c56dbfe2af4c573": ["Update Npie on ", ["environment"]],
-  "f3b56ca1560ed863": [
-    ["environment"],
-    " runs a version of Npie that can't open its localhost pages on this device. Update it there, then try again."
-  ],
   "ca6caf15eddf0fb3": "업로드가 거부되었습니다.",
   "1e1462aa94650d01": "다운로드를 저장할 수 없습니다",
   "e0dba26c06830eb7": "파일 선택",
@@ -10373,25 +10368,6 @@
       }
     ],
     "에 새 기기가 로그인했습니다"
-  ],
-  "af66c896c73db895": [
-    ["device"],
-    " connected through ",
-    ["product"],
-    ". If this was not you, remove it in Settings → Access in Npie on that computer."
-  ],
-  "817dfdfc8db58c6d": [
-    [
-      "count",
-      "plural",
-      {
-        "one": [["count"], " device"],
-        "other": [["count"], " devices"]
-      }
-    ],
-    " connected through ",
-    ["product"],
-    ". If this was not you, remove them in Settings → Access in Npie on that computer."
   ],
   "efcc9af1c8a3e1f6": [
     ["device"],
@@ -10687,7 +10663,6 @@
   "6fe4f3dc8564a2e4": "이슈 더 불러오는 중",
   "916ef61df1b2381a": "이슈 더 불러오기 재시도",
   "ceb3277ddbff1866": "이슈 더 불러오기",
-  "aff1f9e10d6a734b": "Update the environment's Npie server to browse issues.",
   "c0a2d58ea50122a3": "트래커가 거부했습니다.",
   "f101ed3586e8039c": "명령 팔레트 닫기",
   "fc080539514cc277": "명령, 프로젝트, 스레드 검색",
@@ -11320,7 +11295,6 @@
     "을(를) 입력하세요."
   ],
   "b10ae6065e6c2f3f": "이 플랫폼에서 사용할 수 없음",
-  "484d8b8828ccfe09": "Npie Account",
   "2c4a1f91841daf05": "스레드 하나, 같은 대화",
   "f6073c3a3b8a7b7a": "스레드 하나, 새 세션",
   "767c5d67fe1a1da5": [["label"], ", ", ["value"]],
@@ -11424,7 +11398,6 @@
   "2c1b72057929c0eb": [["item"], " 제거"],
   "2dbcc454474f6e58": "On a Mac, clone new worktrees from a checkout cached in the Npie home folder instead of writing every file. Uses Git’s normal checkout when it can’t. Turning it off deletes the cache.",
   "f749cb9df69a40d6": "Agents send no feedback to the Npie team.",
-  "9254345834c742d2": "Agents also report Npie problems they hit on their own.",
   "c8c52fccfab3ed12": "비활성 일수",
   "bd1801b4c1402c9f": "자동 정리 기본값이 서로 다릅니다",
   "a39859173ceced06": "작업 중이거나 모니터링 중인 스레드를 작업 중 섹션으로 접어 둡니다. 응답이 필요해지면 목록 맨 위로 다시 올라옵니다. 켜져 있는 동안 활성 스레드는 시간순으로 정렬되며 이동할 수 없습니다.",
@@ -11958,7 +11931,6 @@
   "c8b554791f39f200": [["title"], " ", ["before"], " → ", ["after"], " 토큰"],
   "a2195e7a986c1341": "전송 대기 중",
   "c2cd1abeed1da46d": "컨텍스트 압축",
-  "093898387c6c8d1b": "Sent by Npie",
   "c37f986818531665": "전송 대기 중인 메시지 편집",
   "de5331276861cb54": "메시지 복사",
   "afe99176d9110617": "이 응답에서 포크",
@@ -12363,7 +12335,7 @@
   ],
   "1f8486f9b5a75976": "사용량 접근 설정을 저장할 수 없습니다",
   "411d9136c9e0dae3": "에이전트 사용량을 표시할까요?",
-  "b8621dc367f22530": "Npie는 시스템 전체에서 각 에이전트의 이 정보를 읽습니다. 허용할 에이전트를 선택하세요.",
+  "5c67c47652f70ac7": "Npie reads these from each agent, system-wide. Pick which agents to allow.",
   "16d1331d666983ae": "웹 또는 데스크톱의 설정 → 제공자에서 에이전트별로 변경할 수 있습니다.",
   "20b2af0ee024aed5": [["environment"], " · ", ["detail"]],
   "a4620bf76d66be52": "허용",

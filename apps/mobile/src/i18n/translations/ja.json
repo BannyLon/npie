@@ -264,12 +264,12 @@
   "82bcca755b3375da": "そちらではプレビュートンネルがオフのため、ローカルサーバーはストリーミングブラウザでのみ開けます。",
   "02149a5e94cf92b9": "このデバイスでは localhost のページを開けません",
   "01e9eeba94f16e47": [["reason"], " このタブではストリーミングブラウザを引き続き使えます。"],
-  "dfeb121b3d5b58c6": [["environment"], " の Npie を更新してください"],
+  "5c56dbfe2af4c573": ["Update Npie on ", ["environment"]],
   "75468727bc97f171": [["environment"], " に接続されていません"],
   "ef0966762e0bc8a2": [["host"], " に到達できません"],
-  "af5b12bdf2165f3d": [
+  "f3b56ca1560ed863": [
     ["environment"],
-    " で実行中の Npie は、この端末で localhost ページを開けないバージョンです。そちらで更新してから、もう一度お試しください。"
+    " runs a version of Npie that can't open its localhost pages on this device. Update it there, then try again."
   ],
   "e0024a2eaf9b5531": [
     ["environment"],
@@ -313,23 +313,24 @@
   "79be67c8885af022": "再接続",
   "d3525873a1d4f72a": "新しいタブ",
   "25ac3bfd75b701a9": [["environment"], " に新しいデバイスがサインインしました"],
-  "dc169b011b0738a6": [
+  "af66c896c73db895": [
     ["device"],
-    " が ",
+    " connected through ",
     ["product"],
-    " 経由で接続しました。心当たりがない場合は、そのコンピューターの Npie で 設定 → アクセス から削除してください。"
+    ". If this was not you, remove it in Settings → Access in Npie on that computer."
   ],
-  "c8b9648b261cadc6": [
+  "817dfdfc8db58c6d": [
     [
       "count",
       "plural",
       {
-        "other": [["count"], " 台のデバイス"]
+        "one": [["count"], " device"],
+        "other": [["count"], " devices"]
       }
     ],
-    "が ",
+    " connected through ",
     ["product"],
-    " 経由で接続しました。心当たりがない場合は、そのコンピューターの Npie で 設定 → アクセス から削除してください。"
+    ". If this was not you, remove them in Settings → Access in Npie on that computer."
   ],
   "1b724aa461039271": "拒否",
   "24cb27df6ff1c9fc": "承認",
@@ -572,10 +573,9 @@
   "20de429f218cecde": [["name"], " が過負荷です"],
   "cc68f10e6c5a1150": "システムがメモリを解放する間、エージェントが待たされ続けるため、応答しなくなる可能性があります。最も大きいエージェントを停止すると、他のエージェントが楽になります。",
   "86bfd4007360f1b2": "ディスクがいっぱいになるとエージェントは失敗します。不要になったワークツリーを削除してください。",
-  "54088d2b7b56b87b": [
-    "Npie がデータとワークツリーを保存している場所の残りは ",
+  "b776f0237c439a0c": [
     ["free"],
-    " です。いっぱいになるとエージェントは失敗します。不要になったワークツリーを削除してください。"
+    " left where Npie keeps its data and worktrees. Agents fail once it is full. Remove worktrees you no longer need."
   ],
   "79c1175191d93fb9": "ほとんどの時間、処理が空き CPU を待っているため、エージェントとビルドの動作が遅くなっています。",
   "a6932d527b6e3772": "ほとんどの時間、処理がディスクの読み書きを待っているため、エージェントの動作が遅くなっています。",
@@ -807,7 +807,7 @@
   "06f372b474ad4cc7": "環境はオフラインです",
   "d499607681259951": "Issue を読み込むには再接続してください。",
   "9d4dd7d1d3c2c1bf": "Issue を利用できません",
-  "129754340233135d": "Issue を参照するには、環境の Npie サーバーを更新してください。",
+  "aff1f9e10d6a734b": "Update the environment's Npie server to browse issues.",
   "a20baba0c6f9c47f": "環境を接続",
   "6302509a41c43566": "Issue を参照するには、設定で環境を追加してください。",
   "ee07a37a7d4fa36f": "次のページを読み込めませんでした。",
@@ -2264,7 +2264,7 @@
   "67b629d0f2dcabdb": "依頼したとき",
   "0c642bfe7530bfda": "依頼すると短いレポートが表示され、承認した場合に送信します。",
   "7649181bd2173f19": "自動",
-  "1c3550ca6f3e631a": "エージェントが自ら遭遇した Npie の問題も報告します。",
+  "9254345834c742d2": "Agents also report Npie problems they hit on their own.",
   "7f4410b72f4ab572": ["ベータ: ", ["feature"]],
   "1c1929d5704758d3": "リンクされた環境",
   "c7bf5f50c9f01bd4": "マシン上のエージェントがあなたの他のマシンで作業し、他のマシンのエージェントがそのマシンで作業できるようにします。各マシンでオンにしてください。オフの間はリンク経由で新しい処理は開始されませんが、実行中のタスクは完了します。",
@@ -2694,7 +2694,7 @@
   "ed2b58aa84b4ca1c": "エージェントの作業中はスリープしない",
   "6422aaf10e826a7a": "エージェントの作業中はコンピューターがスリープしないようにします。ノートパソコンの蓋を閉じた場合はスリープします。",
   "b35682794f0edef1": "接続",
-  "e629567149ce1724": "T3 アカウント",
+  "484d8b8828ccfe09": "Npie Account",
   "d29aa6295b2ed960": "サインイン",
   "15368ca423bc9cd5": "サインアウト",
   "d84e696bb1658803": "ログイン",
@@ -3433,7 +3433,7 @@
   "6d49600afc9dede2": "このキューで待機中のメッセージはありません。",
   "509a461bc24d0107": "添付ファイル",
   "7ac271fd763812bc": "キュー内のメッセージ",
-  "202218c66cf95127": "Npie から送信",
+  "093898387c6c8d1b": "Sent by Npie",
   "79dc8f0e03d92a29": "編集中",
   "a4a5a4c55a65e00d": ["キュー内のメッセージ ", ["number"], " の操作"],
   "30acc752519ca54c": "今すぐ送信",
@@ -6799,7 +6799,7 @@
     " を名乗っています。代わりにその環境の設定からルートとして追加してください。"
   ],
   "dbd54874f8c4c135": "ルートの順序には、保存されたすべてのルートを 1 回ずつ含める必要があります。",
-  "29c315e16c5b92cc": "Npie Connect の環境はここでは名前を変更できません。",
+  "61908b373d924ff8": "Npie Connect environments cannot be renamed here.",
   "35ae3cbd471897be": ["接続プロファイル ", ["connectionId"], " はベアラー接続ではありません。"],
   "da5aa1c1c5cb3638": ["接続プロファイル ", ["connectionId"], " は SSH 接続ではありません。"],
   "05d5d32d5a866e9e": "Tailscale HTTPS",
@@ -10382,11 +10382,6 @@
   "f85063dff043ecce": ["アドレス ", ["url"], "。ブラウザのコントロールを表示"],
   "c2e9b932ea44799a": "ピクチャ・イン・ピクチャを終了",
   "ae2afe28c1d8d481": "ピクチャ・イン・ピクチャ",
-  "5c56dbfe2af4c573": ["Update Npie on ", ["environment"]],
-  "f3b56ca1560ed863": [
-    ["environment"],
-    " runs a version of Npie that can't open its localhost pages on this device. Update it there, then try again."
-  ],
   "ca6caf15eddf0fb3": "アップロードは拒否されました。",
   "1e1462aa94650d01": "ダウンロードを保存できませんでした",
   "e0dba26c06830eb7": "ファイルを選択",
@@ -10461,25 +10456,6 @@
       }
     ],
     "に新しいデバイスがサインインしました"
-  ],
-  "af66c896c73db895": [
-    ["device"],
-    " connected through ",
-    ["product"],
-    ". If this was not you, remove it in Settings → Access in Npie on that computer."
-  ],
-  "817dfdfc8db58c6d": [
-    [
-      "count",
-      "plural",
-      {
-        "one": [["count"], " device"],
-        "other": [["count"], " devices"]
-      }
-    ],
-    " connected through ",
-    ["product"],
-    ". If this was not you, remove them in Settings → Access in Npie on that computer."
   ],
   "efcc9af1c8a3e1f6": [
     ["device"],
@@ -10772,7 +10748,6 @@
   "6fe4f3dc8564a2e4": "さらに Issue を読み込んでいます",
   "916ef61df1b2381a": "Issue の追加読み込みを再試行",
   "ceb3277ddbff1866": "さらに Issue を読み込む",
-  "aff1f9e10d6a734b": "Update the environment's Npie server to browse issues.",
   "c0a2d58ea50122a3": "トラッカーが拒否しました。",
   "f101ed3586e8039c": "コマンドパレットを閉じる",
   "fc080539514cc277": "コマンド、プロジェクト、スレッドを検索",
@@ -11398,7 +11373,6 @@
     " を入力してください。"
   ],
   "b10ae6065e6c2f3f": "このプラットフォームでは利用できません",
-  "484d8b8828ccfe09": "Npie Account",
   "2c4a1f91841daf05": "1 つのスレッド、同じ会話",
   "f6073c3a3b8a7b7a": "1 つのスレッド、新しいセッション",
   "767c5d67fe1a1da5": [["label"], "、", ["value"]],
@@ -11502,7 +11476,6 @@
   "2c1b72057929c0eb": [["item"], "を削除"],
   "2dbcc454474f6e58": "On a Mac, clone new worktrees from a checkout cached in the Npie home folder instead of writing every file. Uses Git’s normal checkout when it can’t. Turning it off deletes the cache.",
   "f749cb9df69a40d6": "Agents send no feedback to the Npie team.",
-  "9254345834c742d2": "Agents also report Npie problems they hit on their own.",
   "c8c52fccfab3ed12": "非アクティブ日数",
   "bd1801b4c1402c9f": "自動で対応済みにするデフォルトが異なります",
   "a39859173ceced06": "作業中と監視中のスレッドを「作業中」セクションにまとめます。対応が必要になると一覧の先頭に戻ります。オンの間、アクティブなスレッドは時刻順に並び、移動できません。",
@@ -12039,7 +12012,6 @@
   "c8b554791f39f200": [["title"], " ", ["before"], " → ", ["after"], " トークン"],
   "a2195e7a986c1341": "送信待ち",
   "c2cd1abeed1da46d": "コンテキストの圧縮",
-  "093898387c6c8d1b": "Sent by Npie",
   "c37f986818531665": "送信待ちのメッセージを編集",
   "de5331276861cb54": "メッセージをコピー",
   "afe99176d9110617": "この応答からフォーク",
@@ -12444,7 +12416,7 @@
   ],
   "1f8486f9b5a75976": "使用状況へのアクセスを保存できませんでした",
   "411d9136c9e0dae3": "エージェントの使用状況を表示しますか？",
-  "b8621dc367f22530": "Npie はシステム全体から各エージェントのこれらの情報を読み取ります。許可するエージェントを選んでください。",
+  "5c67c47652f70ac7": "Npie reads these from each agent, system-wide. Pick which agents to allow.",
   "16d1331d666983ae": "エージェントごとに、Web 版またはデスクトップ版の「設定」→「プロバイダー」で変更できます。",
   "20b2af0ee024aed5": [["environment"], " · ", ["detail"]],
   "a4620bf76d66be52": "許可",

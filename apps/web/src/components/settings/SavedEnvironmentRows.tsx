@@ -518,7 +518,7 @@ export function LocalEnvironmentMcpUrlRow({ entry }: { readonly entry: Connectio
         tunnelReachability?.status === "reachable"
           ? gt`Tunnel connected. Give this URL to a hosted agent, such as ChatGPT: ${{ url: mcpUrl }}`
           : tunnelReachability?.status === "unreachable"
-            ? gt`T3 Connect is unreachable right now, so a hosted agent can use this URL after the tunnel recovers: ${{ url: mcpUrl }}`
+            ? gt`Npie Connect is unreachable right now, so a hosted agent can use this URL after the tunnel recovers: ${{ url: mcpUrl }}`
             : tunnelAvailable
               ? gt`Give this URL to a hosted agent, such as ChatGPT: ${{ url: mcpUrl }}`
               : loopback
@@ -914,7 +914,7 @@ export interface TransportSecurityControl {
   readonly canManage: boolean;
 }
 
-/** Lives outside the T3 Connect row: it must show on hosts without T3 Connect configured. */
+/** Lives outside the Npie Connect row: it must show on hosts without Npie Connect configured. */
 export function TransportSecurityRows({
   environmentId,
   transportSecurity,

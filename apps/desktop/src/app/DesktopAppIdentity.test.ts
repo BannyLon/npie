@@ -176,7 +176,6 @@ describe("DesktopAppIdentity", () => {
     ),
   );
 
-
   it.effect.each([
     { stage: "Beta", environment: {} },
     {

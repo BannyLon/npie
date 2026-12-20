@@ -194,9 +194,7 @@ export function UsagePage() {
           context: { usagePageOpen: true },
         })
       : null;
-    return shortcut
-      ? gt`${{ label: m(option.label) }} (${{ shortcut }})`
-      : m(option.label);
+    return shortcut ? gt`${{ label: m(option.label) }} (${{ shortcut }})` : m(option.label);
   };
   const [windowSelection, setWindowSelection] = useState(() => ({
     days: preferences.windowDays,

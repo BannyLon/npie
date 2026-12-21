@@ -19,8 +19,15 @@ export const readT3ProjectFile = Effect.fn("readT3ProjectFile")(function* (
   // callers do not have to thread a Path service through for it.
   const root = projectRoot.replace(/[\\/]+$/, "");
   for (const name of T3_PROJECT_FILE_NAMES) {
+    const filePath = `${root}/${name}`;
+    // Only a regular file is read: a FIFO with no writer would block forever.
+    const regular = yield* fileSystem.stat(filePath).pipe(
+      Effect.map((info) => info.type === "File"),
+      Effect.orElseSucceed(() => false),
+    );
+    if (!regular) continue;
     const contents = yield* fileSystem
-      .readFileString(`${root}/${name}`)
+      .readFileString(filePath)
       .pipe(Effect.orElseSucceed(() => null));
     if (contents !== null) return parseT3ProjectFile(contents);
   }

@@ -62,7 +62,7 @@ fi
 
 echo "== Installer and user docs =="
 # A user following the docs must never be told to run the upstream command name.
-DOC_CMD_HITS=$(grep -rnE '`t3 (serve|pair|up|status|feedback|update|auth|service|install|app|doctor)( |`)' \
+DOC_CMD_HITS=$(grep -rnE '`t3( |`)' \
   "$ROOT/docs/user" "$ROOT/README.md" "$ROOT/README.en.md" 2>/dev/null | wc -l | tr -d ' ')
 if [ "$DOC_CMD_HITS" = "0" ]; then
   pass "no upstream command name in user docs"
@@ -70,13 +70,27 @@ else
   fail "no upstream command name in user docs" "$DOC_CMD_HITS references still say t3"
 fi
 reject "install.sh banner is not upstream" scripts/install.sh 'T3 Code'
+check "install.sh reports Npie on success" scripts/install.sh 'Installed Npie'
+check "install.sh PATH hint names Npie" scripts/install.sh 'to use Npie here'
 reject "install.sh does not fetch upstream-hosted archives" scripts/install.sh 'pingdotgg/t3code'
+check "project config filename is npie.json" packages/contracts/src/t3ProjectFile.ts 'T3_PROJECT_FILE_NAME = "npie.json"'
+check "default Npie home is ~/.npie" apps/server/src/os-jank.ts 'join\(home, "\.npie"\)'
+check "home ownership marker is .npie-home" apps/server/src/os-jank.ts 'HOME_MARKER = "\.npie-home"'
 reject "npm README has no upstream command" scripts/npm-launcher/README.md '^t3 '
 reject "npm README links a stale branch" scripts/npm-launcher/README.md 'blob/npie/'
 
 echo "== Remote cache =="
 # The shared build cache belongs to upstream; a fork must not point at it.
 reject "no upstream task-cache endpoint" .task-cache.json 't3-task-cache\.pinglabs\.workers\.dev'
+
+echo "== Hosted relay default-off =="
+HOSTED_RELAY_HITS=$(grep -rnE 'relay\.t3\.codes|pk_live_Y2xlcmsudDMuY29kZXMk' "$ROOT/apps" "$ROOT/packages" \
+  --exclude='*.test.*' --exclude='*.spec.*' --exclude-dir=node_modules --exclude-dir=dist --exclude-dir=build --exclude-dir=fixtures 2>/dev/null | wc -l | tr -d ' ')
+if [ "$HOSTED_RELAY_HITS" = "0" ]; then
+  pass "no hardcoded T3 relay URL or Clerk publishable key in source"
+else
+  fail "no hardcoded T3 relay URL or Clerk publishable key in source" "$HOSTED_RELAY_HITS references found"
+fi
 
 echo "== Runtime downloads =="
 check "CLI release repository is Npie-owned" \
@@ -92,6 +106,7 @@ check "Telemetry ingest key defaults to empty" \
   'T3CODE_TELEMETRY_KEY.*withDefault\(""\)'
 reject "No PostHog dependency" package.json 'posthog'
 reject "No Sentry dependency" package.json '@sentry'
+check "feedback subject message names the npie command" apps/server/src/feedback/FeedbackReport.ts 'the npie command'
 
 echo "== Icons =="
 # Our Npie icons must exist (not the old vector placeholders).

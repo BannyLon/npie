@@ -1,3 +1,4 @@
+import { useMessages } from "gt-react";
 import { useUiText } from "~/portI18n/useUiText";
 import { useEffect, useLayoutEffect, useRef, useState } from "react";
 import { ShieldCheckIcon, FilePenIcon, TerminalIcon } from "lucide-react";
@@ -50,13 +51,16 @@ function ApprovalCard({
   input: TrailApprovalInput;
 }) {
   const uiText = useUiText();
+  const m = useMessages();
   const ref = useRef<HTMLDivElement>(null);
   const inFlight = useRef(false);
   const [pending, setPending] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [expanded, setExpanded] = useState(false);
   const info = approvalPresentation(approval);
-  const options = approval.options ?? DEFAULT_APPROVAL_OPTIONS;
+  const options =
+    approval.options ??
+    DEFAULT_APPROVAL_OPTIONS.map((option) => ({ ...option, label: m(option.label) }));
   const held = input.heldRequestIds?.has(approval.requestId) === true;
   const disabled =
     input.disabled ||

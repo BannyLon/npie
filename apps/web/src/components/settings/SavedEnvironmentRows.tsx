@@ -4,6 +4,7 @@ import {
   ChevronRightIcon,
   ChevronsLeftRightEllipsisIcon,
   EllipsisIcon,
+  PencilIcon,
   RouteIcon,
 } from "lucide-react";
 import { useAtomValue } from "@effect/atom-react";
@@ -21,9 +22,11 @@ import {
   connectionErrorText,
   connectionStatusText,
   environmentMcpUrl,
+  localEnvironmentMcpUrl,
+  type ConnectionCatalogEntry,
 } from "@t3tools/client-runtime/connection";
 import * as Option from "effect/Option";
-import { msg, T, useGT, useMessages } from "gt-react";
+import { msg, T, useGT, useMessages, plural, part } from "gt-react";
 import { m, type MessageResolver } from "../../i18n/messages";
 
 import { useCopyToClipboard } from "../../hooks/useCopyToClipboard";
@@ -32,6 +35,7 @@ import { SettingsRow } from "./settingsLayout";
 import { useSearchableSetting } from "./settingsSearch";
 import { EnvironmentIconMenu } from "./EnvironmentIconPicker";
 import { EnvironmentRoutesList } from "./EnvironmentRoutesList";
+import { RenameEnvironmentDialog } from "./RenameEnvironmentDialog";
 import {
   ConnectionDiagnosisPanel,
   ConnectionDiagnosisSummary,
@@ -54,10 +58,13 @@ import {
 import { hasCloudPublicConfig } from "~/cloud/publicConfig";
 import { useT3ConnectTurnOn } from "~/cloud/useT3ConnectTurnOn";
 import { useCloudLinkController } from "~/cloud/useCloudLinkController";
+import { usePrimaryCloudLinkState } from "~/cloud/cloudLinkState";
+import { t3ConnectMcpUrl } from "~/cloud/t3ConnectState";
 import { useManagedTunnelUsage } from "~/cloud/managedRelayState";
 import { useT3ConnectAccountPage } from "../clerk/T3ConnectAccountPages";
 import { TunnelLimitAlert, TunnelUsageMeter, TunnelUsageMeterSkeleton } from "../cloud/TunnelUsage";
 import { environmentCatalog } from "~/connection/catalog";
+import { isLoopbackHostname } from "~/environments/primary/target";
 import { readEnvironmentScope } from "~/state/session";
 import { type EnvironmentPresentation, useRelayEnvironmentDiscovery } from "~/state/environments";
 import { APP_VERSION } from "~/branding";
@@ -91,38 +98,63 @@ export function savedBackendStatus(
   readonly tone: "muted" | "error";
 } {
   if (!environment.entry.enabled && environment.connection.phase !== "unsupported")
-    return { text: resolve(msg("Off", { $context: "environment switched off" })), tone: "muted" };
+    return { text: resolve(msg({ context: "environment switched off" })`Off`), tone: "muted" };
   const { connection } = environment;
   const error = connectionErrorText(connection, resolve);
   switch (connection.phase) {
     case "connected":
-      return { text: resolve(msg("Connected")), tone: "muted" };
+      return { text: resolve(msg`Connected`), tone: "muted" };
     case "connecting":
-      return { text: resolve(msg("Connecting")), tone: "muted" };
+      return { text: resolve(msg`Connecting`), tone: "muted" };
     case "reconnecting":
       if (connection.awaitingApproval) {
-        return { text: error ?? resolve(msg("Waiting for approval")), tone: "muted" };
+        return { text: error ?? resolve(msg`Waiting for approval`), tone: "muted" };
       }
       return {
-        text: error
-          ? resolve(msg("Reconnecting: {error}", { error }))
-          : resolve(msg("Reconnecting")),
+        text: error ? resolve(msg`Reconnecting: ${{ error }}`) : resolve(msg`Reconnecting`),
         tone: "error",
       };
     case "unsupported":
-      return { text: resolve(msg("Client not supported")), tone: "muted" };
+      return { text: resolve(msg`Client not supported`), tone: "muted" };
     case "error":
       return {
         text: error
-          ? resolve(msg("Connection failed: {error}", { error }))
-          : resolve(msg("Connection failed")),
+          ? resolve(msg`Connection failed: ${{ error }}`)
+          : resolve(msg`Connection failed`),
         tone: "error",
       };
     case "offline":
-      return { text: resolve(msg("Offline")), tone: "muted" };
+      return { text: resolve(msg`Offline`), tone: "muted" };
     case "available":
-      return { text: resolve(msg("Not connected")), tone: "muted" };
+      return { text: resolve(msg`Not connected`), tone: "muted" };
   }
+}
+
+function useCopyMcpUrl() {
+  const gt = useGT();
+  return useCopyToClipboard<{ url: string }>({
+    target: {
+      target: "MCP URL",
+      unavailableMessage: msg`Clipboard API is unavailable while copying MCP URL.`,
+      failureMessage: msg`Failed to copy MCP URL to the clipboard.`,
+    },
+    onCopy: ({ url }) => {
+      toastManager.add({
+        type: "success",
+        title: gt`MCP URL copied`,
+        description: gt`Add it to an agent, e.g. claude mcp add --transport http t3 ${{ url }}`,
+      });
+    },
+    onError: (error) => {
+      toastManager.add(
+        stackedThreadToast({
+          type: "error",
+          title: gt`Could not copy MCP URL`,
+          description: error.message,
+        }),
+      );
+    },
+  });
 }
 
 export function SavedBackendListRow({
@@ -138,6 +170,7 @@ export function SavedBackendListRow({
   const [routesOpen, setRoutesOpen] = useState(initialRoutesOpen);
   const [permissionsOpen, setPermissionsOpen] = useState(false);
   const [diagnosisOpen, setDiagnosisOpen] = useState(false);
+  const [renameOpen, setRenameOpen] = useState(false);
   const environmentId = environment.environmentId;
   const unsupported = environment.connection.phase === "unsupported";
   const blocked = unsupported && !hasSavedBearerRoute(environment.entry);
@@ -148,14 +181,14 @@ export function SavedBackendListRow({
   const { copyToClipboard: copyTraceIdToClipboard } = useCopyToClipboard<{ traceId: string }>({
     target: {
       target: "trace ID",
-      unavailableMessage: msg("Clipboard API is unavailable while copying trace ID."),
-      failureMessage: msg("Failed to copy trace ID to the clipboard."),
+      unavailableMessage: msg`Clipboard API is unavailable while copying trace ID.`,
+      failureMessage: msg`Failed to copy trace ID to the clipboard.`,
     },
     onError: (error) => {
       toastManager.add(
         stackedThreadToast({
           type: "error",
-          title: gt("Could not copy trace ID"),
+          title: gt`Could not copy trace ID`,
           description: error.message,
         }),
       );
@@ -164,31 +197,7 @@ export function SavedBackendListRow({
   const copyTraceId = (traceId: string) => {
     copyTraceIdToClipboard(traceId, { traceId });
   };
-  const { copyToClipboard: copyMcpUrl } = useCopyToClipboard<{ url: string }>({
-    target: {
-      target: "MCP URL",
-      unavailableMessage: msg("Clipboard API is unavailable while copying MCP URL."),
-      failureMessage: msg("Failed to copy MCP URL to the clipboard."),
-    },
-    onCopy: ({ url }) => {
-      toastManager.add({
-        type: "success",
-        title: gt("MCP URL copied"),
-        description: gt("Add it to an agent, e.g. claude mcp add --transport http t3 {url}", {
-          url,
-        }),
-      });
-    },
-    onError: (error) => {
-      toastManager.add(
-        stackedThreadToast({
-          type: "error",
-          title: gt("Could not copy MCP URL"),
-          description: error.message,
-        }),
-      );
-    },
-  });
+  const { copyToClipboard: copyMcpUrl } = useCopyMcpUrl();
   const versionMismatch = resolveServerConfigVersionMismatch(environment.serverConfig, messages);
   const serverUpdateState = useAtomValue(serverEnvironment.updateStateAtom(environmentId));
   const resumingServerUpdate =
@@ -236,7 +245,7 @@ export function SavedBackendListRow({
   const subtitleText = [
     environmentTransportLabel(environment, connectedTarget, messages),
     // The headline below names the failure in full.
-    diagnosis ? null : resumingServerUpdate ? gt("Restarting") : status.text,
+    diagnosis ? null : resumingServerUpdate ? gt`Restarting` : status.text,
     enabled && versionMismatch ? serverVersion : null,
   ]
     .filter((value): value is string => value !== null)
@@ -254,13 +263,10 @@ export function SavedBackendListRow({
         connectionStatusText(environment.connection, messages))
       : enabled
         ? connectionStatusText(environment.connection, messages)
-        : gt("Switched off")
+        : gt`Switched off`
   }${
     versionMismatch
-      ? `\n${gt("Update available: {serverVersion} → {clientVersion}", {
-          serverVersion: versionMismatch.serverVersion,
-          clientVersion: versionMismatch.clientVersion,
-        })}`
+      ? `\n${gt`Update available: ${{ serverVersion: versionMismatch.serverVersion }} → ${{ clientVersion: versionMismatch.clientVersion }}`}`
       : ""
   }`;
 
@@ -305,10 +311,14 @@ export function SavedBackendListRow({
             className="inline-flex shrink-0 items-center gap-0.5 rounded-sm text-muted-foreground outline-none hover:text-foreground focus-visible:ring-1 focus-visible:ring-inset focus-visible:ring-ring"
           >
             {routeCount === 1
-              ? gt("Routes")
-              : gt("{count, plural, one {{count} route} other {{count} routes}}", {
-                  count: routeCount,
-                })}
+              ? gt`Routes`
+              : gt`${plural(
+                  { count: routeCount },
+                  {
+                    one: part`${{ count: routeCount }} route`,
+                    other: part`${{ count: routeCount }} routes`,
+                  },
+                )}`}
             <ChevronRightIcon
               aria-hidden
               className={cn(
@@ -392,27 +402,25 @@ export function SavedBackendListRow({
       serverUpdateState.status !== "running" ? (
         <OutdatedServerUpdateAction
           environmentId={environmentId}
-          serverLabel={gt("{label} server", {
-            label: environment.label,
-            $context: "names a T3 server inside sentences such as {serverLabel} updated",
-          })}
+          serverLabel={gt({
+            context: "names a T3 server inside sentences such as {serverLabel} updated",
+          })`${{ label: environment.label }} server`}
           fromVersion={lastDescriptor?.serverVersion}
           targetVersion={APP_VERSION}
-          label={serverUpdateState.status === "failed" ? gt("Retry update") : gt("Update")}
+          label={serverUpdateState.status === "failed" ? gt`Retry update` : gt`Update`}
         />
       ) : null}
       {showUpdateAction ? (
         <ServerUpdateAction
           environmentId={environmentId}
-          serverLabel={gt("{label} server", {
-            label: environment.label,
-            $context: "names a T3 server inside sentences such as {serverLabel} updated",
-          })}
+          serverLabel={gt({
+            context: "names a T3 server inside sentences such as {serverLabel} updated",
+          })`${{ label: environment.label }} server`}
           selfUpdate={resolveServerSelfUpdateCapability(environment.serverConfig)}
           installation={environment.serverConfig?.environment.capabilities.serverInstallation}
           desktopAppUpdate={supportsDesktopAppUpdate(environment.serverConfig)}
           targetVersion={versionMismatch.clientVersion}
-          label={serverUpdateState.status === "failed" ? gt("Retry update") : gt("Update")}
+          label={serverUpdateState.status === "failed" ? gt`Retry update` : gt`Update`}
           appearance="icon"
         />
       ) : null}
@@ -424,13 +432,13 @@ export function SavedBackendListRow({
             disabled={isRemoving || blocked}
             aria-label={
               enabled
-                ? gt("Switch off {label}", { label: environment.label })
-                : gt("Switch on {label}", { label: environment.label })
+                ? gt`Switch off ${{ label: environment.label }}`
+                : gt`Switch on ${{ label: environment.label }}`
             }
             onCheckedChange={(checked) => onSetEnabled(environmentId, checked)}
           />
         }
-        label={blocked ? gt("Client not supported") : enabled ? gt("Switch off") : gt("Switch on")}
+        label={blocked ? gt`Client not supported` : enabled ? gt`Switch off` : gt`Switch on`}
       />
       <Menu>
         <MenuTrigger
@@ -440,7 +448,7 @@ export function SavedBackendListRow({
               variant="ghost-muted"
               size="icon-xs"
               disabled={isRemoving}
-              aria-label={gt("More actions for {label}", { label: environment.label })}
+              aria-label={gt`More actions for ${{ label: environment.label }}`}
             />
           }
         >
@@ -451,9 +459,15 @@ export function SavedBackendListRow({
             environmentId={environmentId}
             serverConfig={environment.serverConfig}
           />
+          {environment.relayManaged ? null : (
+            <MenuItem onClick={() => setRenameOpen(true)}>
+              <PencilIcon />
+              <T>Rename…</T>
+            </MenuItem>
+          )}
           <MenuItem onClick={() => setRoutesOpen((open) => !open)}>
             <RouteIcon />
-            {routesOpen ? gt("Hide routes") : gt("Routes")}
+            {routesOpen ? gt`Hide routes` : gt`Routes`}
           </MenuItem>
           {mcpUrl ? (
             <MenuItem onClick={() => copyMcpUrl(mcpUrl, { url: mcpUrl })}>
@@ -467,11 +481,56 @@ export function SavedBackendListRow({
           ) : null}
           <MenuSeparator />
           <MenuItem variant="destructive" onClick={() => onRemove(environment)}>
-            {isRemoving ? gt("Removing…") : gt("Remove from this device…")}
+            {isRemoving ? gt`Removing…` : gt`Remove from this device…`}
           </MenuItem>
         </MenuPopup>
       </Menu>
+      <RenameEnvironmentDialog
+        open={renameOpen}
+        onOpenChange={setRenameOpen}
+        environmentId={environmentId}
+        label={environment.label}
+      />
     </EnvironmentRow>
+  );
+}
+
+/** Copying the host's own MCP address, for hosted agents or agents on this machine. */
+export function LocalEnvironmentMcpUrlRow({ entry }: { readonly entry: ConnectionCatalogEntry }) {
+  const cloudLink = usePrimaryCloudLinkState();
+  const setting = useSearchableSetting();
+  const gt = useGT();
+  const { copyToClipboard: copyMcpUrl } = useCopyMcpUrl();
+  const tunnelMcpUrl = t3ConnectMcpUrl({
+    thisMachine: true,
+    tunnelHostname: cloudLink.data?.tunnelHostname,
+    relayEndpoint: undefined,
+  });
+  const mcpUrl = tunnelMcpUrl ?? localEnvironmentMcpUrl({ entry });
+  if (mcpUrl === null) return null;
+  const tunnelAvailable = tunnelMcpUrl !== null;
+  const tunnelReachability = tunnelAvailable ? cloudLink.data?.reachability : undefined;
+  const loopback = isLoopbackHostname(new URL(mcpUrl).hostname);
+  return (
+    <SettingsRow
+      {...setting("mcp-url")}
+      description={
+        tunnelReachability?.status === "reachable"
+          ? gt`Tunnel connected. Give this URL to a hosted agent, such as ChatGPT: ${{ url: mcpUrl }}`
+          : tunnelReachability?.status === "unreachable"
+            ? gt`Npie Connect is unreachable right now, so a hosted agent can use this URL after the tunnel recovers: ${{ url: mcpUrl }}`
+            : tunnelAvailable
+              ? gt`Give this URL to a hosted agent, such as ChatGPT: ${{ url: mcpUrl }}`
+              : loopback
+                ? gt`Give this URL to an agent running on this machine: ${{ url: mcpUrl }}`
+                : gt`Give this URL to an agent that can reach this environment: ${{ url: mcpUrl }}`
+      }
+      control={
+        <Button size="sm" variant="outline" onClick={() => copyMcpUrl(mcpUrl, { url: mcpUrl })}>
+          <T>Copy</T>
+        </Button>
+      }
+    />
   );
 }
 
@@ -491,7 +550,7 @@ function CloudLinkSwitch({
   const gt = useGT();
   const control = (
     <Switch
-      aria-label={ariaLabel ?? gt("Enable Npie Connect")}
+      aria-label={ariaLabel ?? gt`Enable Npie Connect`}
       checked={checked}
       disabled={disabled}
       {...(onCheckedChange ? { onCheckedChange } : {})}
@@ -606,7 +665,7 @@ function ConfiguredCloudLinkRow({
 
   const disabledReason = canManageRelay
     ? null
-    : gt("Your session does not have permission to manage Npie Connect access.");
+    : gt`Your session does not have permission to manage Npie Connect access.`;
   const isBusy = isUpdating || isUpdatingPreference;
   const switchDisabled =
     !canManageRelay ||
@@ -614,9 +673,7 @@ function ConfiguredCloudLinkRow({
     cloudLinkState.data === null ||
     cloudLinkState.isPending ||
     isBusy;
-  const configureReason = gt(
-    "This connection needs the relay configuration permission to configure Npie Connect.",
-  );
+  const configureReason = gt`This connection needs the relay configuration permission to configure Npie Connect.`;
   const tunnelNeedsConfigure = needsRelayConfiguration({
     managedTunnel: !managedTunnelActive,
     publish: publishAgentActivity,
@@ -635,10 +692,16 @@ function ConfiguredCloudLinkRow({
     </Button>
   );
   const refreshLinkState = useEffectEvent(cloudLinkState.refresh);
+  // The onboarding dialog keeps this atom mounted from app start, so its revalidate-on-mount never
+  // fires for this row. Refresh on open, but leave a read that is still running to answer.
+  const refreshOnOpen = useEffectEvent(() => {
+    if (!cloudLinkState.isPending) cloudLinkState.refresh();
+  });
   // The server rechecks reachability when the tunnel's 30 s readiness poll changes.
   // Poll while mounted, so a failed read does not stop later ones.
-  // oxlint-disable-next-line t3code/no-unreasoned-state-sync -- 30 s interval that refreshes the cloud link reachability while mounted
+  // oxlint-disable-next-line t3code/no-unreasoned-state-sync -- refreshes the cloud link state on open and every 30 s while mounted
   useEffect(() => {
+    refreshOnOpen();
     const interval = window.setInterval(() => refreshLinkState(), 30_000);
     return () => window.clearInterval(interval);
   }, []);
@@ -648,7 +711,7 @@ function ConfiguredCloudLinkRow({
       formatConnectReachable(reachability)
     ) : reachability?.status === "unreachable" ? (
       <span className="block text-destructive">
-        {[reachability.reason, reachability.hint, gt("Fix: {fix}", { fix: reachability.fix })]
+        {[reachability.reason, reachability.hint, gt`Fix: ${{ fix: reachability.fix }}`]
           .filter(Boolean)
           .join(" ")}{" "}
         <a
@@ -670,15 +733,15 @@ function ConfiguredCloudLinkRow({
       toastManager.add({
         type: "success",
         title: enabled
-          ? gt("Npie Connect linked")
+          ? gt`Npie Connect linked`
           : publishAgentActivity
-            ? gt("Npie Connect tunnel disabled")
-            : gt("Npie Connect unlinked"),
+            ? gt`Npie Connect tunnel disabled`
+            : gt`Npie Connect unlinked`,
         description: enabled
-          ? gt("This environment is available through Npie Connect.")
+          ? gt`This environment is available through Npie Connect.`
           : publishAgentActivity
-            ? gt("The managed tunnel was removed. Agent activity publishing stays on.")
-            : gt("This environment is no longer available through Npie Connect."),
+            ? gt`The managed tunnel was removed. Agent activity publishing stays on.`
+            : gt`This environment is no longer available through Npie Connect.`,
       });
     }
     setIsUpdating(false);
@@ -691,10 +754,10 @@ function ConfiguredCloudLinkRow({
     if (ok) {
       toastManager.add({
         type: "success",
-        title: enabled ? gt("Agent activity enabled") : gt("Agent activity disabled"),
+        title: enabled ? gt`Agent activity enabled` : gt`Agent activity disabled`,
         description: enabled
-          ? gt("This environment publishes agent activity to your mobile clients.")
-          : gt("This environment will stop publishing agent activity."),
+          ? gt`This environment publishes agent activity to your mobile clients.`
+          : gt`This environment will stop publishing agent activity.`,
       });
     }
     setIsUpdatingPreference(false);
@@ -710,14 +773,10 @@ function ConfiguredCloudLinkRow({
     if (ok) {
       toastManager.add({
         type: "success",
-        title: enabled ? gt("Webhooks held while offline") : gt("Webhooks no longer held"),
+        title: enabled ? gt`Webhooks held while offline` : gt`Webhooks no longer held`,
         description: enabled
-          ? gt(
-              "Npie Connect keeps webhook requests for up to 24 hours while this environment is offline.",
-            )
-          : gt(
-              "Requests to an offline environment now fail. Anything already held is still delivered.",
-            ),
+          ? gt`Npie Connect keeps webhook requests for up to 24 hours while this environment is offline.`
+          : gt`Requests to an offline environment now fail. Anything already held is still delivered.`,
       });
     }
     setIsUpdatingPreference(false);
@@ -732,28 +791,18 @@ function ConfiguredCloudLinkRow({
             connectDenial !== undefined && !managedTunnelActive
               ? connectDenial
               : signedOut
-                ? gt(
-                    "Sign in to make this environment available to your other devices through Npie Connect.",
-                  )
+                ? gt`Sign in to make this environment available to your other devices through Npie Connect.`
                 : linkRevoked
-                  ? gt(
-                      "This environment was removed from Npie Connect. Turn it on to link it again.",
-                    )
+                  ? gt`This environment was removed from Npie Connect. Turn it on to link it again.`
                   : managedTunnelActive
                     ? reachability?.status === "unreachable"
-                      ? gt("Npie Connect is on, but other devices cannot reach this environment.")
+                      ? gt`Npie Connect is on, but other devices cannot reach this environment.`
                       : reachability?.status === "reachable"
-                        ? gt(
-                            "This environment is available to your other devices through Npie Connect.",
-                          )
-                        : gt("Npie Connect is on. Reachability has not been checked yet.")
+                        ? gt`This environment is available to your other devices through Npie Connect.`
+                        : gt`Npie Connect is on. Reachability has not been checked yet.`
                     : managedTunnelOutOfSync
-                      ? gt(
-                          "Npie Connect is out of sync. This environment is linked only to publish agent activity, so other devices cannot connect. Turn Npie Connect on to repair it.",
-                        )
-                      : gt(
-                          "Make this environment available to your other devices through Npie Connect.",
-                        )
+                      ? gt`Npie Connect is out of sync. This environment is linked only to publish agent activity, so other devices cannot connect. Turn Npie Connect on to repair it.`
+                      : gt`Make this environment available to your other devices through Npie Connect.`
           }
           status={operationError ?? cloudLinkState.error ?? reachabilityStatus}
           managed={managedTunnelActive ? undefined : connectDenial}
@@ -777,14 +826,12 @@ function ConfiguredCloudLinkRow({
       ) : linkRevoked ? (
         <SettingsRow
           title={setting("t3-connect").title}
-          description={gt(
-            "This environment was removed from Npie Connect. Run `t3 connect link` on the host to link it again.",
-          )}
+          description={gt`This environment was removed from Npie Connect. Run \`t3 connect link\` on the host to link it again.`}
         />
       ) : (
         <SettingsRow
           title={setting("t3-connect").title}
-          description={gt("Run `t3 connect link` on the host, then restart Npie there.")}
+          description={gt`Run \`t3 connect link\` on the host, then restart Npie there.`}
         />
       )}
       {signedOut && showSwitch ? null : (
@@ -792,10 +839,8 @@ function ConfiguredCloudLinkRow({
           title={setting("publish-agent-activity").title}
           description={
             signedOut
-              ? gt("Sign in to send activity to mobile notifications and Live Activities.")
-              : gt(
-                  "Send activity to mobile notifications and Live Activities without Npie Connect.",
-                )
+              ? gt`Sign in to send activity to mobile notifications and Live Activities.`
+              : gt`Send activity to mobile notifications and Live Activities without Npie Connect.`
           }
           managed={connectDenial}
           control={
@@ -803,7 +848,7 @@ function ConfiguredCloudLinkRow({
               signInButton
             ) : (
               <CloudLinkSwitch
-                ariaLabel={gt("Publish agent activity to mobile clients")}
+                ariaLabel={gt`Publish agent activity to mobile clients`}
                 checked={publishAgentActivity}
                 disabled={switchDisabled || publishNeedsConfigure}
                 disabledReason={disabledReason ?? (publishNeedsConfigure ? configureReason : null)}
@@ -816,13 +861,11 @@ function ConfiguredCloudLinkRow({
       {managedTunnelActive && !signedOut ? (
         <SettingsRow
           title={setting("hold-webhooks-while-offline").title}
-          description={gt(
-            "Keep webhook requests for up to 24 hours while this environment is offline, then deliver them. Off: Npie Connect only forwards requests and stores nothing.",
-          )}
+          description={gt`Keep webhook requests for up to 24 hours while this environment is offline, then deliver them. Off: Npie Connect only forwards requests and stores nothing.`}
           managed={connectDenial}
           control={
             <CloudLinkSwitch
-              ariaLabel={gt("Hold webhook requests while this environment is offline")}
+              ariaLabel={gt`Hold webhook requests while this environment is offline`}
               checked={holdWebhooksWhileOffline}
               disabled={switchDisabled}
               disabledReason={disabledReason}
@@ -834,19 +877,17 @@ function ConfiguredCloudLinkRow({
       {managedTunnelActive && connectDeviceApproval ? (
         <SettingsRow
           title={setting("connect-device-approval").title}
-          description={gt(
-            "Devices that sign in to your Npie Connect account wait until someone already connected here approves them.",
-          )}
+          description={gt`Devices that sign in to your Npie Connect account wait until someone already connected here approves them.`}
           managed={connectDenial}
           control={
             <CloudLinkSwitch
-              ariaLabel={gt("Require approval for new Npie Connect devices")}
+              ariaLabel={gt`Require approval for new Npie Connect devices`}
               checked={connectDeviceApproval.required}
               disabled={!connectDeviceApproval.canManage}
               disabledReason={
                 connectDeviceApproval.canManage
                   ? null
-                  : gt("Your session does not have permission to manage access.")
+                  : gt`Your session does not have permission to manage access.`
               }
               onCheckedChange={(enabled) =>
                 updateEnvironmentSettings({ requireConnectDeviceApproval: enabled })
@@ -873,7 +914,7 @@ export interface TransportSecurityControl {
   readonly canManage: boolean;
 }
 
-/** Lives outside the T3 Connect row: it must show on hosts without T3 Connect configured. */
+/** Lives outside the Npie Connect row: it must show on hosts without Npie Connect configured. */
 export function TransportSecurityRows({
   environmentId,
   transportSecurity,
@@ -887,19 +928,17 @@ export function TransportSecurityRows({
     <>
       {transportSecurity ? (
         <SettingsRow
-          title={gt("Only private transports")}
-          description={gt(
-            "Only accept remote connections over private transports: this machine, Tailscale, or SSH. Tunnels, proxies, and plain LAN addresses are refused.",
-          )}
+          title={gt`Only private transports`}
+          description={gt`Only accept remote connections over private transports: this machine, Tailscale, or SSH. Tunnels, proxies, and plain LAN addresses are refused.`}
           control={
             <CloudLinkSwitch
-              ariaLabel={gt("Only accept private transports")}
+              ariaLabel={gt`Only accept private transports`}
               checked={transportSecurity.policy === "private-e2ee-only"}
               disabled={!transportSecurity.canManage}
               disabledReason={
                 transportSecurity.canManage
                   ? null
-                  : gt("Your session does not have permission to manage access.")
+                  : gt`Your session does not have permission to manage access.`
               }
               onCheckedChange={(enabled) =>
                 updateEnvironmentSettings({
@@ -912,41 +951,31 @@ export function TransportSecurityRows({
       ) : null}
       {transportSecurity && transportSecurity.fingerprint ? (
         <SettingsRow
-          title={gt("End-to-end encryption")}
+          title={gt`End-to-end encryption`}
           description={
             transportSecurity.e2eeMode === "off"
-              ? gt(
-                  "Remote sessions are protected by their transport. This host can also encrypt the stream itself (Tailscale, SSH, tunnels alike).",
-                )
+              ? gt`Remote sessions are protected by their transport. This host can also encrypt the stream itself (Tailscale, SSH, tunnels alike).`
               : transportSecurity.e2eeMode === "prefer"
-                ? gt(
-                    "Updated clients encrypt the session and verify this fingerprint: {fingerprint}. Clients without E2EE support still connect without it.",
-                    { fingerprint: transportSecurity.fingerprint },
-                  )
-                : gt(
-                    "Every remote session is encrypted and verifies this fingerprint: {fingerprint}. Clients without E2EE support are refused.",
-                    { fingerprint: transportSecurity.fingerprint },
-                  )
+                ? gt`Updated clients encrypt the session and verify this fingerprint: ${{ fingerprint: transportSecurity.fingerprint }}. Clients without E2EE support still connect without it.`
+                : gt`Every remote session is encrypted and verifies this fingerprint: ${{ fingerprint: transportSecurity.fingerprint }}. Clients without E2EE support are refused.`
           }
           control={
             <CloudLinkSwitch
-              ariaLabel={gt("Encrypt remote sessions end to end")}
+              ariaLabel={gt`Encrypt remote sessions end to end`}
               checked={transportSecurity.e2eeMode !== "off"}
               disabled={!transportSecurity.canManage}
               disabledReason={
                 transportSecurity.canManage
                   ? null
-                  : gt("Your session does not have permission to manage access.")
+                  : gt`Your session does not have permission to manage access.`
               }
               onCheckedChange={(enabled) => {
                 updateEnvironmentSettings({ e2eeMode: enabled ? "prefer" : "off" });
                 if (!enabled) {
                   toastManager.add({
                     type: "warning",
-                    title: gt("End-to-end encryption is off"),
-                    description: gt(
-                      "Devices paired while it was on will not connect until you pair them again.",
-                    ),
+                    title: gt`End-to-end encryption is off`,
+                    description: gt`Devices paired while it was on will not connect until you pair them again.`,
                   });
                 }
               }}
@@ -974,10 +1003,8 @@ export function CloudLinkRow({
   if (!canReadRelay) {
     return (
       <SettingsRow
-        title={gt("Npie Connect")}
-        description={gt(
-          "To edit these settings, pair this connection with both View relay and Manage relay permissions.",
-        )}
+        title={gt`Npie Connect`}
+        description={gt`To edit these settings, pair this connection with both View relay and Manage relay permissions.`}
       />
     );
   }
@@ -1003,10 +1030,8 @@ function EmptyRemoteEnvironments({ cloudEnabled = true }: { readonly cloudEnable
         </EmptyTitle>
         <EmptyDescription>
           {cloudEnabled
-            ? gt(
-                "Click “Add environment” to pair another environment, or connect one from Npie Connect.",
-              )
-            : gt("Click “Add environment” to pair another environment.")}
+            ? gt`Click “Add environment” to pair another environment, or connect one from Npie Connect.`
+            : gt`Click “Add environment” to pair another environment.`}
         </EmptyDescription>
       </EmptyHeader>
     </Empty>

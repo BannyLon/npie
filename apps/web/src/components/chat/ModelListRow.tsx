@@ -45,7 +45,7 @@ function ModelQuotaBadge({
               tone,
               critical && "motion-safe:animate-status-pulse",
             )}
-            aria-label={gt("{percent}% remaining", { percent: remaining })}
+            aria-label={gt`${{ percent: remaining }}% remaining`}
           >
             {compact ? null : (
               <span className="relative block h-1 w-5 overflow-hidden rounded-full bg-muted-foreground/25">
@@ -61,14 +61,11 @@ function ModelQuotaBadge({
       />
       <TooltipPopup side="top" align="center">
         <span className="block text-xs">
-          {gt("{percent}% remaining · {label}", {
-            percent: remaining,
-            label: quota.windowLabel,
-          })}
+          {gt`${{ percent: remaining }}% remaining · ${{ label: quota.windowLabel }}`}
         </span>
         {reset ? (
           <span className="mt-0.5 block text-3xs text-muted-foreground">
-            {gt("Resets {when}", { when: reset })}
+            {gt`Resets ${{ when: reset }}`}
           </span>
         ) : null}
       </TooltipPopup>
@@ -178,9 +175,9 @@ export const ModelListRow = memo(function ModelListRow(props: {
         {props.showNewBadge ? (
           <span
             className="shrink-0 rounded border border-update/35 bg-update/15 px-0.5 py-px text-3xs font-bold uppercase leading-none tracking-wide text-update-foreground"
-            aria-label={gt("New model")}
+            aria-label={gt`New model`}
           >
-            {gt("New", { $context: "badge on a newly added model" })}
+            {gt({ context: "badge on a newly added model" })`New`}
           </span>
         ) : null}
         {props.unavailable ? (
@@ -204,7 +201,7 @@ export const ModelListRow = memo(function ModelListRow(props: {
                 event.stopPropagation();
               }}
               disabled={Boolean(props.disabledReason)}
-              aria-label={props.isFavorite ? gt("Remove from favorites") : gt("Add to favorites")}
+              aria-label={props.isFavorite ? gt`Remove from favorites` : gt`Add to favorites`}
             >
               <StarIcon
                 className={cn(
@@ -216,7 +213,7 @@ export const ModelListRow = memo(function ModelListRow(props: {
               />
             </Button>
           }
-          label={props.isFavorite ? gt("Remove from favorites") : gt("Add to favorites")}
+          label={props.isFavorite ? gt`Remove from favorites` : gt`Add to favorites`}
           align="center"
         />
         {props.jumpLabel ? <Kbd>{props.jumpLabel}</Kbd> : null}

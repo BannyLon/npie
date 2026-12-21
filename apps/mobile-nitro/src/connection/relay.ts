@@ -13,12 +13,9 @@ const layerDpopSigner = DpopProof.layerSigner({
   loadOrCreateKey: Effect.suspend(() => makeLoadOrCreateProofKey(t3Platform())),
 });
 
-// Default-off: an empty relay URL or a disabled Connect build never creates a DPoP signer or
-// a relay client that could reach a hosted service.
-export const layer =
-  CONNECT_ENABLED && RELAY_URL
-    ? ManagedRelay.layer({
-        relayUrl: RELAY_URL,
-        clientId: RelayMobileClientId,
-      }).pipe(Layer.provideMerge(layerDpopSigner))
-    : ManagedRelay.layer({ relayUrl: "", clientId: RelayMobileClientId });
+// Default-off: the web Connect switch gates the relay URL; an empty URL makes ManagedRelay
+// return its disabled client, so no HTTP client or hosted relay connection is created.
+export const layer = ManagedRelay.layer({
+  relayUrl: CONNECT_ENABLED && RELAY_URL ? RELAY_URL : "",
+  clientId: RelayMobileClientId,
+}).pipe(Layer.provideMerge(layerDpopSigner));

@@ -6,6 +6,7 @@ import {
   requiresDefaultBranchConfirmation,
   resolveLiveThreadBranchUpdate,
   resolveQuickAction,
+  resolveChangesTotals,
   getMenuActionDisabledReason,
 } from "./GitActionsControl.logic";
 

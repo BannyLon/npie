@@ -128,6 +128,7 @@
   "9ba0f04ba1b436de": "Npie {version} is available.",
   "36e7c576c7d0cb9e": "Run git pull in your checkout when you choose to. This build never overwrites your local changes.",
   "ba2270ab275cac9a": "This build is compiled from source, so automatic updates are disabled. Update manually.",
+  "4a0341b7f2b22cf6": "Open commits",
   "e821adbeb7085e2f": "Позже",
   "de349c32246fa33b": ["Npie ", ["version"], " is currently the newest version available."],
   "873702fd1c84280c": "A new version of Npie is available.",

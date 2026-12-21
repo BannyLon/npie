@@ -6787,6 +6787,7 @@
   "9dbe8b76006179c9": "接続に失敗しました",
   "d6cc08524015978e": "承認を待っています",
   "1519e7e4a83d00bb": "接続に失敗しました。再接続しています...",
+  "e32a3dd1ec59600f": "Local",
   "a10a87ca3bd42ff9": "E2EE (Tailscale / SSH)",
   "722309259539cfec": "E2EE",
   "ecbb436b81c64c60": "TLS only",
@@ -7017,6 +7018,11 @@
   "b98f498706dbc6e7": [["host"], " は ", ["seconds"], " 秒間応答していません。"],
   "6fe3385a8943d5ae": [["host"], " の接続が切断されました。"],
   "594e3e094d916069": "The saved end-to-end encryption key is invalid. Re-pair this environment.",
+  "2c542f83e504057d": [
+    "This app build cannot run end-to-end encryption. Update the app to connect to ",
+    ["host"],
+    "."
+  ],
   "7998b80e7bd5c098": [
     ["host"],
     " から、このクライアントで読み取れないサーバー設定の更新が送信されました。"

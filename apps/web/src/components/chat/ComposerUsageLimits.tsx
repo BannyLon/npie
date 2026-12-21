@@ -75,9 +75,9 @@ export function usageLimitsBannerItem(
     id,
     variant: "info",
     icon: <GaugeIcon />,
-    title: resolve(msg("Usage limits")),
+    title: resolve(msg`Usage limits`),
     description: summary,
-    dismissLabel: resolve(msg("Dismiss usage limits")),
+    dismissLabel: resolve(msg`Dismiss usage limits`),
     onDismiss,
     children: <UsageLimitsBannerBody report={report} environmentId={environmentId} />,
   };
@@ -126,7 +126,7 @@ export function modelFallbackBannerItem(
         {resolve(msg`Use ${{ model: defaultModelName }}`)}
       </Button>
     ),
-    dismissLabel: resolve(msg("Dismiss fallback model notice")),
+    dismissLabel: resolve(msg`Dismiss fallback model notice`),
     onDismiss,
   };
 }
@@ -212,10 +212,8 @@ export function modelQuotaWarningBannerItem(
     id,
     variant: critical ? "error" : "warning",
     icon: <TriangleAlertIcon />,
-    title: resolve(msg("Model quota running low")),
-    description: resolve(
-      msg("{model} · {percent}% remaining", { model: modelName, percent: remaining }),
-    ),
+    title: resolve(msg`Model quota running low`),
+    description: resolve(msg`${{ model: modelName }} · ${{ percent: remaining }}% remaining`),
     children: (
       <div className="flex flex-wrap items-center gap-x-3 gap-y-1">
         <div className="flex min-w-24 flex-1 items-center gap-2">
@@ -229,7 +227,7 @@ export function modelQuotaWarningBannerItem(
         </div>
         {reset ? (
           <span className="text-3xs text-muted-foreground">
-            {resolve(msg("Resets {when}", { when: reset }))}
+            {resolve(msg`Resets ${{ when: reset }}`)}
           </span>
         ) : null}
       </div>

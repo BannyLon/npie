@@ -40,7 +40,7 @@ const DEFAULT_APPROVAL_OPTIONS_INTERNAL = [
   },
 ] satisfies ReadonlyArray<Unresolved<ProviderApprovalOption>>;
 
-export const DEFAULT_APPROVAL_OPTIONS: ReadonlyArray<ProviderApprovalOption> =
+export const DEFAULT_APPROVAL_OPTIONS: ReadonlyArray<Unresolved<ProviderApprovalOption>> =
   DEFAULT_APPROVAL_OPTIONS_INTERNAL;
 
 export const ComposerPendingApprovalActions = memo(function ComposerPendingApprovalActions({

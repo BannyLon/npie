@@ -1,6 +1,6 @@
 import { thrownErrorMessage } from "@t3tools/client-runtime/errors";
 import { sourceControlInstallHintText } from "@t3tools/client-runtime/contract-labels";
-import { msg, T, useGT, useMessages, Var, select } from "gt-react";
+import { msg, T, useGT, useMessages, Var, plural, select } from "gt-react";
 import { m, type MessageResolver } from "../i18n/messages";
 import { changeRequestTermKind } from "./pullRequest/changeRequestTerm";
 import { ThreadDetailsControl } from "./chat/ThreadDetailsControl";
@@ -260,7 +260,7 @@ function getPublishProviderReadiness(
     return {
       ready: false,
       hint: resolve(
-        msg("Provider status unavailable. Open Settings -> Source control & issues and rescan."),
+        msg`Provider status unavailable. Open Settings -> Source control & issues and rescan.`,
       ),
     };
   }
@@ -280,7 +280,7 @@ function getPublishProviderReadiness(
   return { ready: true, hint: null };
 }
 
-const COMMIT_DIALOG_TITLE = msg("Commit changes");
+const COMMIT_DIALOG_TITLE = msg`Commit changes`;
 const COMMIT_DIALOG_DESCRIPTION = msg(
   "Review and confirm your commit. Leave the message blank to auto-generate one.",
 );
@@ -1763,9 +1763,10 @@ function CheckoutGitActionsControl({
                   whatever was merged in, which says nothing about this work. */}
               {changesCommitCount !== null ? (
                 <span className="ml-auto shrink-0 ps-2 font-mono tabular-nums text-muted-foreground">
-                  {gt("{count, plural, one {# commit} other {# commits}}", {
-                    count: String(changesCommitCount),
-                  })}
+                  {gt`${plural(
+                    { count: changesCommitCount },
+                    { one: "commit", other: "commits" },
+                  )}`}
                 </span>
               ) : (
                 <span className="ml-auto flex shrink-0 items-baseline gap-2 ps-2 font-mono tabular-nums">

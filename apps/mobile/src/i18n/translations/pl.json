@@ -7927,6 +7927,7 @@
   "9dbe8b76006179c9": "Połączenie nie powiodło się",
   "d6cc08524015978e": "Oczekiwanie na zatwierdzenie",
   "1519e7e4a83d00bb": "Nie udało się połączyć. Łączenie ponownie...",
+  "e32a3dd1ec59600f": "Local",
   "a10a87ca3bd42ff9": "E2EE (Tailscale / SSH)",
   "722309259539cfec": "E2EE",
   "ecbb436b81c64c60": "TLS only",
@@ -8153,6 +8154,11 @@
   "b98f498706dbc6e7": [["host"], " przestał odpowiadać na ", ["seconds"], " s."],
   "6fe3385a8943d5ae": [["host"], " rozłączył się."],
   "594e3e094d916069": "The saved end-to-end encryption key is invalid. Re-pair this environment.",
+  "2c542f83e504057d": [
+    "This app build cannot run end-to-end encryption. Update the app to connect to ",
+    ["host"],
+    "."
+  ],
   "7998b80e7bd5c098": [
     ["host"],
     " wysłał aktualizację konfiguracji serwera, której ten klient nie potrafi odczytać."

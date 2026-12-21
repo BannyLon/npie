@@ -170,7 +170,7 @@ const checkCommunityReleaseFromMenu = Effect.fn("desktop.menu.checkCommunityRele
           ),
         ),
     buttons: [
-      m(msg("Open commits", { $context: "button, opens the upstream commit list" })),
+      m(msg({ context: "button, opens the upstream commit list" })`Open commits`),
       m(msg("Later")),
     ],
     defaultId: 0,

@@ -103,30 +103,30 @@ export function savedBackendStatus(
   const error = connectionErrorText(connection, resolve);
   switch (connection.phase) {
     case "connected":
-      return { text: resolve(msg("Connected")), tone: "muted" };
+      return { text: resolve(msg`Connected`), tone: "muted" };
     case "connecting":
-      return { text: resolve(msg("Connecting")), tone: "muted" };
+      return { text: resolve(msg`Connecting`), tone: "muted" };
     case "reconnecting":
       if (connection.awaitingApproval) {
-        return { text: error ?? resolve(msg("Waiting for approval")), tone: "muted" };
+        return { text: error ?? resolve(msg`Waiting for approval`), tone: "muted" };
       }
       return {
-        text: error ? resolve(msg`Reconnecting: ${{ error }}`) : resolve(msg("Reconnecting")),
+        text: error ? resolve(msg`Reconnecting: ${{ error }}`) : resolve(msg`Reconnecting`),
         tone: "error",
       };
     case "unsupported":
-      return { text: resolve(msg("Client not supported")), tone: "muted" };
+      return { text: resolve(msg`Client not supported`), tone: "muted" };
     case "error":
       return {
         text: error
           ? resolve(msg`Connection failed: ${{ error }}`)
-          : resolve(msg("Connection failed")),
+          : resolve(msg`Connection failed`),
         tone: "error",
       };
     case "offline":
-      return { text: resolve(msg("Offline")), tone: "muted" };
+      return { text: resolve(msg`Offline`), tone: "muted" };
     case "available":
-      return { text: resolve(msg("Not connected")), tone: "muted" };
+      return { text: resolve(msg`Not connected`), tone: "muted" };
   }
 }
 
@@ -135,8 +135,8 @@ function useCopyMcpUrl() {
   return useCopyToClipboard<{ url: string }>({
     target: {
       target: "MCP URL",
-      unavailableMessage: msg("Clipboard API is unavailable while copying MCP URL."),
-      failureMessage: msg("Failed to copy MCP URL to the clipboard."),
+      unavailableMessage: msg`Clipboard API is unavailable while copying MCP URL.`,
+      failureMessage: msg`Failed to copy MCP URL to the clipboard.`,
     },
     onCopy: ({ url }) => {
       toastManager.add({
@@ -181,8 +181,8 @@ export function SavedBackendListRow({
   const { copyToClipboard: copyTraceIdToClipboard } = useCopyToClipboard<{ traceId: string }>({
     target: {
       target: "trace ID",
-      unavailableMessage: msg("Clipboard API is unavailable while copying trace ID."),
-      failureMessage: msg("Failed to copy trace ID to the clipboard."),
+      unavailableMessage: msg`Clipboard API is unavailable while copying trace ID.`,
+      failureMessage: msg`Failed to copy trace ID to the clipboard.`,
     },
     onError: (error) => {
       toastManager.add(
@@ -928,19 +928,17 @@ export function TransportSecurityRows({
     <>
       {transportSecurity ? (
         <SettingsRow
-          title={gt("Only private transports")}
-          description={gt(
-            "Only accept remote connections over private transports: this machine, Tailscale, or SSH. Tunnels, proxies, and plain LAN addresses are refused.",
-          )}
+          title={gt`Only private transports`}
+          description={gt`Only accept remote connections over private transports: this machine, Tailscale, or SSH. Tunnels, proxies, and plain LAN addresses are refused.`}
           control={
             <CloudLinkSwitch
-              ariaLabel={gt("Only accept private transports")}
+              ariaLabel={gt`Only accept private transports`}
               checked={transportSecurity.policy === "private-e2ee-only"}
               disabled={!transportSecurity.canManage}
               disabledReason={
                 transportSecurity.canManage
                   ? null
-                  : gt("Your session does not have permission to manage access.")
+                  : gt`Your session does not have permission to manage access.`
               }
               onCheckedChange={(enabled) =>
                 updateEnvironmentSettings({
@@ -953,41 +951,31 @@ export function TransportSecurityRows({
       ) : null}
       {transportSecurity && transportSecurity.fingerprint ? (
         <SettingsRow
-          title={gt("End-to-end encryption")}
+          title={gt`End-to-end encryption`}
           description={
             transportSecurity.e2eeMode === "off"
-              ? gt(
-                  "Remote sessions are protected by their transport. This host can also encrypt the stream itself (Tailscale, SSH, tunnels alike).",
-                )
+              ? gt`Remote sessions are protected by their transport. This host can also encrypt the stream itself (Tailscale, SSH, tunnels alike).`
               : transportSecurity.e2eeMode === "prefer"
-                ? gt(
-                    "Updated clients encrypt the session and verify this fingerprint: {fingerprint}. Clients without E2EE support still connect without it.",
-                    { fingerprint: transportSecurity.fingerprint },
-                  )
-                : gt(
-                    "Every remote session is encrypted and verifies this fingerprint: {fingerprint}. Clients without E2EE support are refused.",
-                    { fingerprint: transportSecurity.fingerprint },
-                  )
+                ? gt`Updated clients encrypt the session and verify this fingerprint: ${{ fingerprint: transportSecurity.fingerprint }}. Clients without E2EE support still connect without it.`
+                : gt`Every remote session is encrypted and verifies this fingerprint: ${{ fingerprint: transportSecurity.fingerprint }}. Clients without E2EE support are refused.`
           }
           control={
             <CloudLinkSwitch
-              ariaLabel={gt("Encrypt remote sessions end to end")}
+              ariaLabel={gt`Encrypt remote sessions end to end`}
               checked={transportSecurity.e2eeMode !== "off"}
               disabled={!transportSecurity.canManage}
               disabledReason={
                 transportSecurity.canManage
                   ? null
-                  : gt("Your session does not have permission to manage access.")
+                  : gt`Your session does not have permission to manage access.`
               }
               onCheckedChange={(enabled) => {
                 updateEnvironmentSettings({ e2eeMode: enabled ? "prefer" : "off" });
                 if (!enabled) {
                   toastManager.add({
                     type: "warning",
-                    title: gt("End-to-end encryption is off"),
-                    description: gt(
-                      "Devices paired while it was on will not connect until you pair them again.",
-                    ),
+                    title: gt`End-to-end encryption is off`,
+                    description: gt`Devices paired while it was on will not connect until you pair them again.`,
                   });
                 }
               }}

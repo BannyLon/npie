@@ -109,7 +109,7 @@ describe("provider compatibility", () => {
   });
 
   it("marks Antigravity below 1.5 broken and recommends 1.5.22 in the bundled manifest", () => {
-    const policies = ModelManifest.BUNDLED_MODEL_MANIFEST.compatibility;
+    const policies = ModelManifest.BUNDLED_MODEL_MANIFEST.compatibility ?? [];
     const antigravity = ProviderDriverKind.make("antigravity");
     for (const version of [
       "1.1.1",
@@ -134,7 +134,7 @@ describe("provider compatibility", () => {
   });
 
   it("matches an active bundled manifest policy for every driver at this npie version", () => {
-    const policies = ModelManifest.BUNDLED_MODEL_MANIFEST.compatibility;
+    const policies = ModelManifest.BUNDLED_MODEL_MANIFEST.compatibility ?? [];
     for (const driverName of new Set(policies.map((entry) => entry.driver))) {
       const advisory = resolveProviderCompatibility(
         policies,

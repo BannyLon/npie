@@ -2878,6 +2878,7 @@
   "9dbe8b76006179c9": "Anslutningen misslyckades",
   "d6cc08524015978e": "Väntar på godkännande",
   "1519e7e4a83d00bb": "Det gick inte att ansluta. Återansluter...",
+  "e32a3dd1ec59600f": "Local",
   "a10a87ca3bd42ff9": "E2EE (Tailscale / SSH)",
   "722309259539cfec": "E2EE",
   "ecbb436b81c64c60": "TLS only",
@@ -3084,6 +3085,11 @@
   "b98f498706dbc6e7": [["host"], " slutade svara i ", ["seconds"], " s."],
   "6fe3385a8943d5ae": [["host"], " kopplades från."],
   "594e3e094d916069": "The saved end-to-end encryption key is invalid. Re-pair this environment.",
+  "2c542f83e504057d": [
+    "This app build cannot run end-to-end encryption. Update the app to connect to ",
+    ["host"],
+    "."
+  ],
   "7998b80e7bd5c098": [
     ["host"],
     " skickade en uppdatering av serverkonfigurationen som den här klienten inte kunde läsa."
@@ -7212,6 +7218,16 @@
   "dd0d376a9100cb49": ["Git-åtgärder för ", ["name"]],
   "2baafdd458681dbe": "Git-åtgärder",
   "ef55448144914e38": "Alternativ för Git-åtgärder",
+  "ccf31c2f20a8563e": [
+    [
+      "count",
+      "plural",
+      {
+        "one": "commit",
+        "other": "commits"
+      }
+    ]
+  ],
   "8f4547d7366e4b98": "(frånkopplat HEAD)",
   "3e3cc42a6d8bb601": "Ta med alla filer",
   "0e45d94d1401d20c": ["(", ["selected"], " av ", ["total"], ")"],
@@ -9705,6 +9721,8 @@
   "8e06c110d8bdbf7b": ["Använd ", ["model"]],
   "2609a5de095121e5": "Stäng meddelandet om reservmodell",
   "288da549aa0326ec": "Model quota running low",
+  "835f8e18f659c4e0": [["model"], " · ", ["percent"], "% remaining"],
+  "f02d6c84daf6ee84": ["Resets ", ["when"]],
   "5050d02bde9c371f": "Växla synlighet för kontoetikett",
   "5c40f1cc9782862d": "Klicka för att visa kontot",
   "e8077c880effb48e": "Klicka för att dölja kontot",
@@ -10061,6 +10079,8 @@
     " token"
   ],
   "5e304d3afa0b58f1": "Avbröts av en omstyrning",
+  "a442d81d9c50941e": [["percent"], "% remaining"],
+  "e7260bc87d304b62": [["percent"], "% remaining · ", ["label"]],
   "a060187e70ab99ff": "Ny modell",
   "9c02cb24883723b8": "Ny",
   "6be60e9733a1cef6": "Ta bort från favoriter",
@@ -10076,6 +10096,9 @@
     " är inte tillgänglig i den här tråden. Starta en ny tråd för att byta leverantör."
   ],
   "23272f8283b03525": "Sök modeller...",
+  "c77fb2068a5a56ec": "Leverantörer",
+  "9f57dfe74ce0b8bd": [["name"], " · ", ["percent"], "% left"],
+  "3416620ac8caa14e": [" +", ["count"], " more"],
   "7c8d8879807f87f4": "Visa färre",
   "31339673e5f0d894": "Visa fler",
   "15d6b137becbec62": "Inte tillgänglig",
@@ -10100,7 +10123,6 @@
   "cb675b95853cbb90": [["label"], ": Inte tillgänglig."],
   "81665d075454d4f3": [["label"], ": Begränsad."],
   "c4c0a9a5a182aa6b": [["label"], ": Inte redo."],
-  "c77fb2068a5a56ec": "Leverantörer",
   "3b205a1c17c06fbd": "Favoriter",
   "d567966a45ff32be": "Subagentarbete",
   "4740c38b2edd194d": "Endast läsning. De här subagenterna kan inte ta emot meddelanden.",
@@ -10199,6 +10221,7 @@
       }
     ]
   ],
+  "988c50e4064bcff2": ["Konto ", ["number"]],
   "95fcf13ff18f4fd5": "Modellväljaren är inaktiverad",
   "3c51037d13118ac9": [
     "Öppna leverantörskonfigurationen för att installera ",
@@ -17853,6 +17876,28 @@
   ],
   "a11d2816a2b3106c": "Läser in inloggningsterminalen…",
   "b2f7638eb3def111": "Om den sista localhost-sidan inte laddas klistrar du in dess fullständiga URL här.",
+  "93dcc7b2f362504a": "Switch providers when quota runs out",
+  "b447d6cc43e835b5": "On",
+  "30744965b7824336": "Av",
+  "7ccd51f6264585e0": "Retries the current message only on quota or rate limits, then stays on the new provider. The handoff uses existing history, subject to context limits.",
+  "c5defbb5048ec0f2": "Current provider",
+  "3049814a9b050eb9": "Set a fallback order for each provider. If the same model is unavailable, use the fallback provider's default.",
+  "a5dcf4b58b1556b9": "Source for fallback providers",
+  "1362ba2679397c77": " · Usage-based billing",
+  "989f206e4842d03e": "Usage-based billing",
+  "24a646f251b5176e": [
+    "Mark ",
+    ["label"],
+    " as a paid API to show billing information when choosing a fallback."
+  ],
+  "2bec48f9972ade7d": [["label"], " usage-based billing"],
+  "fc11bcad4956d83b": ["Move ", ["count"], " up"],
+  "c10ab457c29118f6": ["Move ", ["count"], " down"],
+  "9aed4547a0dc039e": ["Remove ", ["count"]],
+  "485ed6b179fd5ad2": "No fallback providers configured",
+  "7b6d821f1f38d247": "Add fallback provider",
+  "ad08e817e72e6fbd": "Tries each provider once per turn in order. If all fail, the original error is kept.",
+  "7c8e694654c9e606": "Select fallback provider",
   "c47139011d99f0e2": "Uppdaterar",
   "3cc17a9a8be985ae": ["Installera ", ["version"]],
   "a4678daede86a9b0": "Installera om",
@@ -18382,6 +18427,24 @@
   "5f669fd5872b89f4": "Håll kvar webhook-begäranden medan miljön är offline",
   "319d028b6b01662a": "Require approval for new Npie Connect devices",
   "3bcb3fc1a1c35db7": "Din session har inte behörighet att hantera åtkomst.",
+  "521051d13b0649f3": "Only private transports",
+  "59302d4211372a83": "Only accept remote connections over private transports: this machine, Tailscale, or SSH. Tunnels, proxies, and plain LAN addresses are refused.",
+  "dad08b681746e39a": "Only accept private transports",
+  "d65d90c7dfcf4309": "End-to-end encryption",
+  "49db3dc2f025c427": "Remote sessions are protected by their transport. This host can also encrypt the stream itself (Tailscale, SSH, tunnels alike).",
+  "7863190289632038": [
+    "Updated clients encrypt the session and verify this fingerprint: ",
+    ["fingerprint"],
+    ". Clients without E2EE support still connect without it."
+  ],
+  "5437d7f5037d2f84": [
+    "Every remote session is encrypted and verifies this fingerprint: ",
+    ["fingerprint"],
+    ". Clients without E2EE support are refused."
+  ],
+  "3420c199d6be2758": "Encrypt remote sessions end to end",
+  "8a1ca8dc61edbebb": "End-to-end encryption is off",
+  "37d3b56bc58cc35f": "Devices paired while it was on will not connect until you pair them again.",
   "0de24834ecee045d": "Npie Connect",
   "74e07ef595e2da40": "Parkoppla den här anslutningen med både behörigheterna Visa relä och Hantera relä för att redigera de här inställningarna.",
   "f189c228f4acc942": "Click “Add environment” to pair another environment, or connect one from Npie Connect.",
@@ -19478,7 +19541,6 @@
   "469be3e7bdb53dde": ["Visa ", ["label"], "-konton"],
   "ca77d995e6f1d5a0": ["Använd ", ["label"], " på ", ["host"]],
   "c8725cc6e6144255": [["label"], "-konto för ", ["host"]],
-  "988c50e4064bcff2": ["Konto ", ["number"]],
   "b3951900097e0820": [
     "Logga in med",
     " ",
@@ -19911,7 +19973,6 @@
   "a086e2c3cf2cb8b4": "Behåll projektets worktrees tills du tar bort dem manuellt.",
   "aefb897336d83a00": "Använd de här reglerna för projektet.",
   "4b79ca149209a529": "Använd varje dators inställningar för rensning av worktrees.",
-  "30744965b7824336": "Av",
   "7d8ffe2859155d11": "Anpassat",
   "152b32038c047f5d": "Ta bort worktrees med borttagna trådar",
   "b56e53355a6f79d5": "Ta bort oanvända worktrees när aktiva eller arkiverade trådar tas bort. Worktrees med lokala ändringar behålls.",
@@ -20785,6 +20846,7 @@
   "5145e5f0cbd6a98b": "Utcheckningen är inte längre tillgänglig i det valda projektet och den valda miljön.",
   "a1b1741582304d10": "Projektet har ingen utcheckning i den här miljön.",
   "0ece23c84a555473": "Utcheckningens miljö är inte längre tillgänglig.",
+  "6ce3fed566726bef": "Memory",
   "236a3358c0e50ed0": "Allmänt",
   "009cca2f3dd7fb4d": "Chatt",
   "057b5e3a90013be0": "Diffar och pull requests",

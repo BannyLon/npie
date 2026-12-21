@@ -7252,6 +7252,7 @@
   "9dbe8b76006179c9": "Échec de la connexion",
   "d6cc08524015978e": "En attente d’approbation",
   "1519e7e4a83d00bb": "Échec de la connexion. Reconnexion...",
+  "e32a3dd1ec59600f": "Local",
   "a10a87ca3bd42ff9": "E2EE (Tailscale / SSH)",
   "722309259539cfec": "E2EE",
   "ecbb436b81c64c60": "TLS only",
@@ -7494,6 +7495,11 @@
   "b98f498706dbc6e7": [["host"], " ne répond plus depuis ", ["seconds"], " s."],
   "6fe3385a8943d5ae": [["host"], " est déconnecté."],
   "594e3e094d916069": "The saved end-to-end encryption key is invalid. Re-pair this environment.",
+  "2c542f83e504057d": [
+    "This app build cannot run end-to-end encryption. Update the app to connect to ",
+    ["host"],
+    "."
+  ],
   "7998b80e7bd5c098": [
     ["host"],
     " a envoyé une mise à jour de la configuration du serveur que ce client n’a pas pu lire."

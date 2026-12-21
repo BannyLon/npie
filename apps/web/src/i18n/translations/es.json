@@ -2873,6 +2873,7 @@
   "9dbe8b76006179c9": "Falló la conexión",
   "d6cc08524015978e": "Esperando aprobación",
   "1519e7e4a83d00bb": "No se pudo conectar. Reconectando...",
+  "e32a3dd1ec59600f": "Local",
   "a10a87ca3bd42ff9": "E2EE (Tailscale / SSH)",
   "722309259539cfec": "E2EE",
   "ecbb436b81c64c60": "TLS only",
@@ -3101,6 +3102,11 @@
   "b98f498706dbc6e7": [["host"], " dejó de responder durante ", ["seconds"], " s."],
   "6fe3385a8943d5ae": [["host"], " se desconectó."],
   "594e3e094d916069": "The saved end-to-end encryption key is invalid. Re-pair this environment.",
+  "2c542f83e504057d": [
+    "This app build cannot run end-to-end encryption. Update the app to connect to ",
+    ["host"],
+    "."
+  ],
   "7998b80e7bd5c098": [
     ["host"],
     " envió una actualización de la configuración del servidor que este cliente no pudo leer."
@@ -7273,6 +7279,16 @@
   "dd0d376a9100cb49": ["Acciones de Git para ", ["name"]],
   "2baafdd458681dbe": "Acciones de Git",
   "ef55448144914e38": "Opciones de acciones de Git",
+  "ccf31c2f20a8563e": [
+    [
+      "count",
+      "plural",
+      {
+        "one": "commit",
+        "other": "commits"
+      }
+    ]
+  ],
   "8f4547d7366e4b98": "(HEAD desacoplado)",
   "3e3cc42a6d8bb601": "Incluir todos los archivos",
   "0e45d94d1401d20c": ["(", ["selected"], " de ", ["total"], ")"],
@@ -9749,6 +9765,8 @@
   "8e06c110d8bdbf7b": ["Usar ", ["model"]],
   "2609a5de095121e5": "Descartar el aviso de modelo alternativo",
   "288da549aa0326ec": "Model quota running low",
+  "835f8e18f659c4e0": [["model"], " · ", ["percent"], "% remaining"],
+  "f02d6c84daf6ee84": ["Resets ", ["when"]],
   "5050d02bde9c371f": "Mostrar u ocultar el nombre de la cuenta",
   "5c40f1cc9782862d": "Clic para mostrar la cuenta",
   "e8077c880effb48e": "Clic para ocultar la cuenta",
@@ -10100,6 +10118,8 @@
     " tokens"
   ],
   "5e304d3afa0b58f1": "Cortado por una redirección",
+  "a442d81d9c50941e": [["percent"], "% remaining"],
+  "e7260bc87d304b62": [["percent"], "% remaining · ", ["label"]],
   "a060187e70ab99ff": "Modelo nuevo",
   "9c02cb24883723b8": "Nuevo",
   "6be60e9733a1cef6": "Quitar de favoritos",
@@ -10115,6 +10135,9 @@
     " no está disponible en este hilo. Inicia un hilo nuevo para cambiar de proveedor."
   ],
   "23272f8283b03525": "Buscar modelos...",
+  "c77fb2068a5a56ec": "Proveedores",
+  "9f57dfe74ce0b8bd": [["name"], " · ", ["percent"], "% left"],
+  "3416620ac8caa14e": [" +", ["count"], " more"],
   "7c8d8879807f87f4": "Mostrar menos",
   "31339673e5f0d894": "Mostrar más",
   "15d6b137becbec62": "No disponible",
@@ -10139,7 +10162,6 @@
   "cb675b95853cbb90": [["label"], ": no disponible."],
   "81665d075454d4f3": [["label"], ": limitado."],
   "c4c0a9a5a182aa6b": [["label"], ": no está listo."],
-  "c77fb2068a5a56ec": "Proveedores",
   "3b205a1c17c06fbd": "Favoritos",
   "d567966a45ff32be": "Trabajo del subagente",
   "4740c38b2edd194d": "Solo lectura. Estos subagentes no pueden recibir mensajes.",
@@ -10238,6 +10260,7 @@
       }
     ]
   ],
+  "988c50e4064bcff2": ["Cuenta ", ["number"]],
   "95fcf13ff18f4fd5": "El selector de modelos está desactivado",
   "3c51037d13118ac9": [
     "Abre la configuración del proveedor para instalar ",
@@ -17945,6 +17968,28 @@
   ],
   "a11d2816a2b3106c": "Cargando la terminal de inicio de sesión…",
   "b2f7638eb3def111": "Si la última página de localhost no carga, pega aquí su URL completa.",
+  "93dcc7b2f362504a": "Switch providers when quota runs out",
+  "b447d6cc43e835b5": "On",
+  "30744965b7824336": "Desactivado",
+  "7ccd51f6264585e0": "Retries the current message only on quota or rate limits, then stays on the new provider. The handoff uses existing history, subject to context limits.",
+  "c5defbb5048ec0f2": "Current provider",
+  "3049814a9b050eb9": "Set a fallback order for each provider. If the same model is unavailable, use the fallback provider's default.",
+  "a5dcf4b58b1556b9": "Source for fallback providers",
+  "1362ba2679397c77": " · Usage-based billing",
+  "989f206e4842d03e": "Usage-based billing",
+  "24a646f251b5176e": [
+    "Mark ",
+    ["label"],
+    " as a paid API to show billing information when choosing a fallback."
+  ],
+  "2bec48f9972ade7d": [["label"], " usage-based billing"],
+  "fc11bcad4956d83b": ["Move ", ["count"], " up"],
+  "c10ab457c29118f6": ["Move ", ["count"], " down"],
+  "9aed4547a0dc039e": ["Remove ", ["count"]],
+  "485ed6b179fd5ad2": "No fallback providers configured",
+  "7b6d821f1f38d247": "Add fallback provider",
+  "ad08e817e72e6fbd": "Tries each provider once per turn in order. If all fail, the original error is kept.",
+  "7c8e694654c9e606": "Select fallback provider",
   "c47139011d99f0e2": "Actualizando",
   "3cc17a9a8be985ae": ["Instalar ", ["version"]],
   "a4678daede86a9b0": "Reinstalar",
@@ -18483,6 +18528,24 @@
   "5f669fd5872b89f4": "Retener las solicitudes de webhook mientras este entorno está sin conexión",
   "319d028b6b01662a": "Require approval for new Npie Connect devices",
   "3bcb3fc1a1c35db7": "Tu sesión no tiene permiso para gestionar el acceso.",
+  "521051d13b0649f3": "Only private transports",
+  "59302d4211372a83": "Only accept remote connections over private transports: this machine, Tailscale, or SSH. Tunnels, proxies, and plain LAN addresses are refused.",
+  "dad08b681746e39a": "Only accept private transports",
+  "d65d90c7dfcf4309": "End-to-end encryption",
+  "49db3dc2f025c427": "Remote sessions are protected by their transport. This host can also encrypt the stream itself (Tailscale, SSH, tunnels alike).",
+  "7863190289632038": [
+    "Updated clients encrypt the session and verify this fingerprint: ",
+    ["fingerprint"],
+    ". Clients without E2EE support still connect without it."
+  ],
+  "5437d7f5037d2f84": [
+    "Every remote session is encrypted and verifies this fingerprint: ",
+    ["fingerprint"],
+    ". Clients without E2EE support are refused."
+  ],
+  "3420c199d6be2758": "Encrypt remote sessions end to end",
+  "8a1ca8dc61edbebb": "End-to-end encryption is off",
+  "37d3b56bc58cc35f": "Devices paired while it was on will not connect until you pair them again.",
   "0de24834ecee045d": "Npie Connect",
   "74e07ef595e2da40": "Para editar estos ajustes, empareja esta conexión con los permisos Ver relay y Gestionar relay.",
   "f189c228f4acc942": "Click “Add environment” to pair another environment, or connect one from Npie Connect.",
@@ -19579,7 +19642,6 @@
   "469be3e7bdb53dde": ["Mostrar cuentas de ", ["label"]],
   "ca77d995e6f1d5a0": ["Usar ", ["label"], " en ", ["host"]],
   "c8725cc6e6144255": ["Cuenta de ", ["label"], " para ", ["host"]],
-  "988c50e4064bcff2": ["Cuenta ", ["number"]],
   "b3951900097e0820": [
     "Inicia sesión con",
     " ",
@@ -20009,7 +20071,6 @@
   "a086e2c3cf2cb8b4": "Conserva los worktrees de este proyecto hasta que los elimines manualmente.",
   "aefb897336d83a00": "Usa estas reglas para este proyecto.",
   "4b79ca149209a529": "Usa los ajustes de limpieza de worktrees de cada máquina.",
-  "30744965b7824336": "Desactivado",
   "7d8ffe2859155d11": "Personalizado",
   "152b32038c047f5d": "Eliminar los worktrees de hilos eliminados",
   "b56e53355a6f79d5": "Quita los worktrees sin uso cuando se eliminan hilos activos o archivados. Se conservan los worktrees con cambios locales.",
@@ -20876,6 +20937,7 @@
   "5145e5f0cbd6a98b": "Este checkout ya no está disponible en el proyecto y entorno seleccionados.",
   "a1b1741582304d10": "Este proyecto no tiene checkout en este entorno.",
   "0ece23c84a555473": "El entorno de este checkout ya no está disponible.",
+  "6ce3fed566726bef": "Memory",
   "236a3358c0e50ed0": "General",
   "009cca2f3dd7fb4d": "Chat",
   "057b5e3a90013be0": "Diffs y pull requests",

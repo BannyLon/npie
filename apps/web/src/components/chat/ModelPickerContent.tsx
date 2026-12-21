@@ -1183,7 +1183,7 @@ export const ModelPickerContent = memo(function ModelPickerContent(props: {
               <div
                 data-npie-provider-pills
                 role="tablist"
-                aria-label={gt("Providers")}
+                aria-label={gt`Providers`}
                 // The row scrolls horizontally; the wheel should scroll it, not the list behind it.
                 onWheel={(e) => {
                   if (Math.abs(e.deltaY) <= Math.abs(e.deltaX)) return;
@@ -1234,8 +1234,7 @@ export const ModelPickerContent = memo(function ModelPickerContent(props: {
               >
                 <TriangleAlertIcon className="size-3 shrink-0" aria-hidden="true" />
                 <span className="min-w-0 flex-1 truncate">
-                  {gt("{name} · {percent}% left", {
-                    name: getDisplayModelName(lowQuotaModels[0]!),
+                  {gt`${{ name: getDisplayModelName(lowQuotaModels[0]!) }} · ${{
                     percent: Math.round(
                       resolveModelQuota(
                         modelQuotas,
@@ -1243,9 +1242,9 @@ export const ModelPickerContent = memo(function ModelPickerContent(props: {
                         lowQuotaModels[0]!.slug,
                       )?.remainingPercent ?? 0,
                     ),
-                  })}
+                  }}% left`}
                   {lowQuotaModels.length > 1
-                    ? gt(" +{count} more", { count: lowQuotaModels.length - 1 })
+                    ? gt` +${{ count: lowQuotaModels.length - 1 }} more`
                     : ""}
                 </span>
               </button>

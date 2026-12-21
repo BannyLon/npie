@@ -45,7 +45,7 @@ function ModelQuotaBadge({
               tone,
               critical && "motion-safe:animate-status-pulse",
             )}
-            aria-label={gt("{percent}% remaining", { percent: remaining })}
+            aria-label={gt`${{ percent: remaining }}% remaining`}
           >
             {compact ? null : (
               <span className="relative block h-1 w-5 overflow-hidden rounded-full bg-muted-foreground/25">
@@ -61,14 +61,11 @@ function ModelQuotaBadge({
       />
       <TooltipPopup side="top" align="center">
         <span className="block text-xs">
-          {gt("{percent}% remaining · {label}", {
-            percent: remaining,
-            label: quota.windowLabel,
-          })}
+          {gt`${{ percent: remaining }}% remaining · ${{ label: quota.windowLabel }}`}
         </span>
         {reset ? (
           <span className="mt-0.5 block text-3xs text-muted-foreground">
-            {gt("Resets {when}", { when: reset })}
+            {gt`Resets ${{ when: reset }}`}
           </span>
         ) : null}
       </TooltipPopup>

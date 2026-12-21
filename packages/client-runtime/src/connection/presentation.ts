@@ -290,14 +290,14 @@ export function connectionSecurityBadgeText(
 ): string {
   switch (badge.kind) {
     case "local":
-      return resolve(msg("Local", { $context: "connection security" }));
+      return resolve(msg({ context: "connection security" })`Local`);
     case "e2ee-transport":
-      return resolve(msg("E2EE (Tailscale / SSH)"));
+      return resolve(msg`E2EE (Tailscale / SSH)`);
     case "e2ee-app":
-      return resolve(msg("E2EE"));
+      return resolve(msg`E2EE`);
     case "tls-tunnel":
-      return resolve(msg("TLS only"));
+      return resolve(msg`TLS only`);
     case "unencrypted":
-      return resolve(msg("Unencrypted"));
+      return resolve(msg`Unencrypted`);
   }
 }

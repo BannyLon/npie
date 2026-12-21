@@ -3458,6 +3458,7 @@
   "9dbe8b76006179c9": "Ошибка подключения",
   "d6cc08524015978e": "Ожидание подтверждения",
   "1519e7e4a83d00bb": "Не удалось подключиться. Переподключение...",
+  "e32a3dd1ec59600f": "Local",
   "a10a87ca3bd42ff9": "E2EE (Tailscale / SSH)",
   "722309259539cfec": "E2EE",
   "ecbb436b81c64c60": "TLS only",
@@ -3678,6 +3679,11 @@
   "b98f498706dbc6e7": [["host"], " не отвечает уже ", ["seconds"], " с."],
   "6fe3385a8943d5ae": [["host"], " отключён."],
   "594e3e094d916069": "The saved end-to-end encryption key is invalid. Re-pair this environment.",
+  "2c542f83e504057d": [
+    "This app build cannot run end-to-end encryption. Update the app to connect to ",
+    ["host"],
+    "."
+  ],
   "7998b80e7bd5c098": [
     ["host"],
     " отправил обновление конфигурации сервера, которое этот клиент не смог прочитать."
@@ -7953,6 +7959,16 @@
   "dd0d376a9100cb49": ["Действия Git для ", ["name"]],
   "2baafdd458681dbe": "Действия Git",
   "ef55448144914e38": "Параметры действия Git",
+  "ccf31c2f20a8563e": [
+    [
+      "count",
+      "plural",
+      {
+        "one": "commit",
+        "other": "commits"
+      }
+    ]
+  ],
   "8f4547d7366e4b98": "(detached HEAD)",
   "3e3cc42a6d8bb601": "Включить все файлы",
   "0e45d94d1401d20c": ["(", ["selected"], " из ", ["total"], ")"],
@@ -10654,6 +10670,8 @@
   "8e06c110d8bdbf7b": ["Использовать ", ["model"]],
   "2609a5de095121e5": "Закрыть уведомление о запасной модели",
   "288da549aa0326ec": "Model quota running low",
+  "835f8e18f659c4e0": [["model"], " · ", ["percent"], "% remaining"],
+  "f02d6c84daf6ee84": ["Resets ", ["when"]],
   "5050d02bde9c371f": "Показать/скрыть имя аккаунта",
   "5c40f1cc9782862d": "Нажмите, чтобы показать аккаунт",
   "e8077c880effb48e": "Нажмите, чтобы скрыть аккаунт",
@@ -11016,6 +11034,8 @@
     " токенов"
   ],
   "5e304d3afa0b58f1": "Прервано корректировкой",
+  "a442d81d9c50941e": [["percent"], "% remaining"],
+  "e7260bc87d304b62": [["percent"], "% remaining · ", ["label"]],
   "a060187e70ab99ff": "Новая модель",
   "9c02cb24883723b8": "Новая",
   "6be60e9733a1cef6": "Убрать из избранного",
@@ -11031,6 +11051,9 @@
     " недоступен в этом треде. Начните новый тред, чтобы сменить провайдера."
   ],
   "23272f8283b03525": "Поиск моделей...",
+  "c77fb2068a5a56ec": "Провайдеры",
+  "9f57dfe74ce0b8bd": [["name"], " · ", ["percent"], "% left"],
+  "3416620ac8caa14e": [" +", ["count"], " more"],
   "7c8d8879807f87f4": "Свернуть",
   "31339673e5f0d894": "Показать ещё",
   "15d6b137becbec62": "Недоступно",
@@ -11057,7 +11080,6 @@
   "cb675b95853cbb90": [["label"], ": недоступен."],
   "81665d075454d4f3": [["label"], ": ограничен."],
   "c4c0a9a5a182aa6b": [["label"], ": не готов."],
-  "c77fb2068a5a56ec": "Провайдеры",
   "3b205a1c17c06fbd": "Избранное",
   "d567966a45ff32be": "Работа субагентов",
   "4740c38b2edd194d": "Только чтение. Этим субагентам нельзя отправлять сообщения.",
@@ -11158,6 +11180,7 @@
       }
     ]
   ],
+  "988c50e4064bcff2": ["Аккаунт ", ["number"]],
   "95fcf13ff18f4fd5": "Выбор модели отключён",
   "3c51037d13118ac9": [
     "Откройте настройку провайдера, чтобы установить ",
@@ -19163,6 +19186,28 @@
   ],
   "a11d2816a2b3106c": "Загрузка терминала входа…",
   "b2f7638eb3def111": "Если последняя страница localhost не загрузится, вставьте сюда её полный URL.",
+  "93dcc7b2f362504a": "Switch providers when quota runs out",
+  "b447d6cc43e835b5": "On",
+  "30744965b7824336": "Выкл.",
+  "7ccd51f6264585e0": "Retries the current message only on quota or rate limits, then stays on the new provider. The handoff uses existing history, subject to context limits.",
+  "c5defbb5048ec0f2": "Current provider",
+  "3049814a9b050eb9": "Set a fallback order for each provider. If the same model is unavailable, use the fallback provider's default.",
+  "a5dcf4b58b1556b9": "Source for fallback providers",
+  "1362ba2679397c77": " · Usage-based billing",
+  "989f206e4842d03e": "Usage-based billing",
+  "24a646f251b5176e": [
+    "Mark ",
+    ["label"],
+    " as a paid API to show billing information when choosing a fallback."
+  ],
+  "2bec48f9972ade7d": [["label"], " usage-based billing"],
+  "fc11bcad4956d83b": ["Move ", ["count"], " up"],
+  "c10ab457c29118f6": ["Move ", ["count"], " down"],
+  "9aed4547a0dc039e": ["Remove ", ["count"]],
+  "485ed6b179fd5ad2": "No fallback providers configured",
+  "7b6d821f1f38d247": "Add fallback provider",
+  "ad08e817e72e6fbd": "Tries each provider once per turn in order. If all fail, the original error is kept.",
+  "7c8e694654c9e606": "Select fallback provider",
   "c47139011d99f0e2": "Обновление",
   "3cc17a9a8be985ae": ["Установить ", ["version"]],
   "a4678daede86a9b0": "Переустановить",
@@ -19712,6 +19757,24 @@
   "5f669fd5872b89f4": "Удерживать запросы вебхуков, пока окружение офлайн",
   "319d028b6b01662a": "Require approval for new Npie Connect devices",
   "3bcb3fc1a1c35db7": "У вашего сеанса нет прав на управление доступом.",
+  "521051d13b0649f3": "Only private transports",
+  "59302d4211372a83": "Only accept remote connections over private transports: this machine, Tailscale, or SSH. Tunnels, proxies, and plain LAN addresses are refused.",
+  "dad08b681746e39a": "Only accept private transports",
+  "d65d90c7dfcf4309": "End-to-end encryption",
+  "49db3dc2f025c427": "Remote sessions are protected by their transport. This host can also encrypt the stream itself (Tailscale, SSH, tunnels alike).",
+  "7863190289632038": [
+    "Updated clients encrypt the session and verify this fingerprint: ",
+    ["fingerprint"],
+    ". Clients without E2EE support still connect without it."
+  ],
+  "5437d7f5037d2f84": [
+    "Every remote session is encrypted and verifies this fingerprint: ",
+    ["fingerprint"],
+    ". Clients without E2EE support are refused."
+  ],
+  "3420c199d6be2758": "Encrypt remote sessions end to end",
+  "8a1ca8dc61edbebb": "End-to-end encryption is off",
+  "37d3b56bc58cc35f": "Devices paired while it was on will not connect until you pair them again.",
   "0de24834ecee045d": "Npie Connect",
   "74e07ef595e2da40": "Чтобы менять эти настройки, выполните сопряжение этого подключения с разрешениями View relay и Manage relay.",
   "f189c228f4acc942": "Click “Add environment” to pair another environment, or connect one from Npie Connect.",
@@ -20824,7 +20887,6 @@
   "469be3e7bdb53dde": ["Показать аккаунты ", ["label"]],
   "ca77d995e6f1d5a0": ["Использовать ", ["label"], " на ", ["host"]],
   "c8725cc6e6144255": ["Аккаунт ", ["label"], " для ", ["host"]],
-  "988c50e4064bcff2": ["Аккаунт ", ["number"]],
   "b3951900097e0820": [
     "Войдите с помощью",
     " ",
@@ -21275,7 +21337,6 @@
   "a086e2c3cf2cb8b4": "Хранить рабочие деревья этого проекта, пока вы не удалите их вручную.",
   "aefb897336d83a00": "Использовать эти правила для этого проекта.",
   "4b79ca149209a529": "Использовать настройки очистки рабочих деревьев каждой машины.",
-  "30744965b7824336": "Выкл.",
   "7d8ffe2859155d11": "Свои",
   "152b32038c047f5d": "Удалять рабочие деревья вместе с удалёнными тредами",
   "b56e53355a6f79d5": "Удалять неиспользуемые рабочие деревья при удалении активных или архивных тредов. Рабочие деревья с локальными изменениями сохраняются.",
@@ -22190,6 +22251,7 @@
   "5145e5f0cbd6a98b": "Эта копия больше недоступна в выбранном проекте и окружении.",
   "a1b1741582304d10": "У этого проекта нет копии в этом окружении.",
   "0ece23c84a555473": "Окружение этой копии больше недоступно.",
+  "6ce3fed566726bef": "Memory",
   "236a3358c0e50ed0": "Основные",
   "009cca2f3dd7fb4d": "Чат",
   "057b5e3a90013be0": "Диффы и пул-реквесты",

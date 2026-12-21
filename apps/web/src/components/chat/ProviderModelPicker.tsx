@@ -311,7 +311,7 @@ export const ProviderModelPicker = memo(function ProviderModelPicker(props: {
     : undefined;
   const triggerTooltipContent = [
     useChip ? activeEntry?.displayName : null,
-    accountNumber > 0 ? gt("Account {number}", { number: accountNumber }) : null,
+    accountNumber > 0 ? gt`Account ${{ number: accountNumber }}` : null,
     props.triggerLabel ?? allModelNames ?? (useChip ? selectedModel?.name : null) ?? triggerLabel,
     props.triggerDetail,
     shortcutLabel,

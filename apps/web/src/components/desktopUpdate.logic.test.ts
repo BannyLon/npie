@@ -108,8 +108,7 @@ describe("community-only build", () => {
       detail: null,
     });
     // Reverse control: the same state without the flag keeps the unavailable wording.
-    expect(getDesktopUpdateIdleTooltip({ ...state, communityOnly: undefined }).title).toBe(
-      "Updates unavailable",
-    );
+    const { communityOnly: _communityOnly, ...withoutCommunityOnly } = state;
+    expect(getDesktopUpdateIdleTooltip(withoutCommunityOnly).title).toBe("Updates unavailable");
   });
 });

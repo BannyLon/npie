@@ -10,37 +10,34 @@ description: 安全地把上游 pingdotgg/t3code 的新版本合并进本机 for
 
 **唯一正确做法**：在隔离分支上重放本地提交，冲突逐个解决，全绿后才切换。
 
-## 先搞清楚分支拓扑（2026-12-06 实测，别照旧印象）
+## 先搞清楚分支拓扑（2026-12-21 起按快照提交与同步 tag）
 
 ```
 upstream  https://github.com/pingdotgg/t3code.git   ← 上游，只读
 origin    https://github.com/BannyLon/npie.git      ← 你自己的仓库
 
-main      ← 默认分支，也是实际在发版的分支。npm 上 npie.6~npie.10 全在这里
+main      ← 默认分支，也是实际在发版的分支
 npie      ← 同步上游用的工作分支
+npie-sync/<版本> ← 附注 tag，指向上次同步完整 rebase 结果的 tip
 ```
 
-`main` 的根提交 `Npie v0.1.0-npie.5` 的树 == `npie` 当时的 tip，
-也就是说 **`main` 是接在 `npie` 之后的线性补丁系列**，不是「只有一个初始提交」。
+每次同步完成后的三个对象：
 
-所以两个分支会分叉，而分叉会丢东西：如果只从 `npie` 跟上游，
-`main` 上那些真实修复（`~/.npie` 数据目录、`npie.json` 配置改名、发版门禁等
-229 个文件）不会被带过去。**动手前先把两边对齐**：
+- `update/<stamp>`：完整 rebase 结果；`npie-sync/<版本>` 附注 tag 打在它的 tip。
+- `npie`：`git commit-tree "update/<stamp>^{tree}" -p origin/npie -m "chore: 同步到上游 <tag>"` 生成的快照提交。
+- `main`：`git commit-tree "npie^{tree}" -p origin/main -m "chore: 同步到上游 <tag>"` 生成的快照提交。
 
-```bash
-# main 唯一的父是快照点，把 main 的补丁重放到 npie 上（实测零冲突）
-MAIN_ROOT=$(git rev-list --max-parents=0 main)
-git rebase --onto npie "$MAIN_ROOT" main
-git diff npie main --stat     # 必须为空
-git branch -f npie main       # 两边内容一致后，npie 指向同一个提交
-```
+`npie` 和 `main` 的内容一致，但提交历史没有共同祖先；**不要 `git branch -f npie main`，
+也不要用 `git merge --ff-only update/<stamp>` 落 npie**。同步只带上游和同步 tag 上的完整历史，
+main 上后来合入的 PR 要先按第 0 步补到 `npie`；动手前 `git diff npie main --stat` 必须为空。
 
-## 本仓库的历史被重写过，没有共同祖先
+## 本仓库的历史被重写过，不能直接按 upstream 历史 rebase
 
 这是最容易踩的坑。本地历史剥掉了 GPG 签名，所以**同一个内容对应不同的 SHA**：
 
 - 抽样 300 条上游提交，300 条带 `gpgsig`；本地对应提交 0 条带
-- `git merge-base npie upstream/main` **返回空，退出码 1**
+- `main` 与 `npie` 是两份独立快照提交历史，**没有共同祖先**；`npie` 只通过旧同步基点
+  与上游共享历史，不能据此把整条重写过的历史直接 rebase 到 `upstream/main`。
 
 后果：
 
@@ -49,15 +46,17 @@ git rebase upstream/main                  # ✗ 从头回放 14001 条，必炸
 git rebase --onto <上游tag> <本地基点>     # ✓ 必须显式给基点
 ```
 
-**本地基点**是「本地历史里最后一个与上游某提交内容相同的提交」。用远端干净的
-tag 反推，不要用本地 tag：
+**下次同步的本地提交**来自上一轮完整 rebase 的同步 tag（见第 0 步的两个来源）：
 
 ```bash
-# 本地 tag 指向重写前的旧历史，不能当基准；用 fetch 下来的干净 tag
-git rev-parse --short v0.1.13 v0.1.14     # 干净
-# 找本地基点：本地历史里最新一条提交信息带上游 PR 号的那个
-git log npie --format='%h %s' | grep -m1 '#[0-9]\{5\}'
+# 上一轮同步的完整本地重放提交（例如 v0.1.14）
+git log --reverse v0.1.14..npie-sync/v0.1.14
+# 快照提交之后 npie 上新补的提交（按补丁内容判断，只补标 + 的）
+LAST_SYNC=$(git log origin/main --grep='^chore: 同步到上游' -1 --format=%H)
+git cherry -v npie origin/main "$LAST_SYNC"
 ```
+
+旧流程（没有 `npie-sync/*` tag 的历史同步）才需要从 npie 历史上找「本地基点」。
 
 确认基点的办法（树的哈希必须完全相等）：
 
@@ -99,6 +98,16 @@ git -c http.proxy=socks5h://127.0.0.1:10807 fetch upstream main --tags
 同步只跟上游走，**不会**把 main 上的改动带过去。PR 合进 main 之后、
 开始 rebase 之前，必须先让 npie 与 origin/main 内容一致，否则同步收尾时
 `git diff npie main --stat` 不为空，而且 main 上的改动会被直接覆盖掉。
+
+下次同步要重放的本地提交由两部分组成：
+
+1. **上一次同步的完整重放结果**：`git log --reverse <上一个 upstream tag>..npie-sync/<版本>`
+   （例如 `git log --reverse v0.1.14..npie-sync/v0.1.14`）。`npie-sync/<版本>` 打在完整
+   rebase 结果上，不是打在快照提交上。
+2. **快照提交之后 npie 上新补的提交**：先取 main 上最后一个快照提交
+   `LAST_SYNC=$(git log origin/main --grep='^chore: 同步到上游' -1 --format=%H)`，再用
+   `git cherry -v npie origin/main "$LAST_SYNC"` 按补丁内容判断哪些还没补到 npie；
+   只处理标 `+` 的。
 
 **不能用 `npie..origin/main` 当范围。** npie 和 main 没有共同祖先，
 这个写法会把 main 的全部历史（约 59 条）都列出来，不是「自上次同步以来」。
@@ -179,13 +188,18 @@ git rev-list --count <本地基点>..<上游tag> --no-merges
 ### 第 3 步：在临时分支上重放
 
 ```bash
-git switch -c "update/$STAMP" npie
-git rebase --onto <上游tag> <本地基点>
+# 从上一个同步 tag 的完整 rebase 结果开工，而不是从 npie 的快照提交历史重放
+git switch -c "update/$STAMP" "npie-sync/<上一个版本>"
+git rebase --onto <新上游tag> <上一个上游tag>
+# 再按固定顺序 cherry-pick -x 第 0 步列出的「快照提交之后 npie 上新补的提交」
 ```
 
 **分步走，别一口气跳到最新版。** 实测：从同一个基点出发，
 先到 `v0.1.13` 只有 6 个冲突文件，直接到 `v0.1.14` 有 344 个。
 先跟最近的一个稳定版，验证通过、全绿、能跑起来，再推下一个。
+
+历史上第一次还没有 `npie-sync/*` tag 的同步使用旧方式：
+`git switch -c "update/$STAMP" npie && git rebase --onto <上游tag> <本地基点>`。
 
 ### 第 4 步：解决冲突
 
@@ -301,7 +315,9 @@ env LANG=en_US.UTF-8 LC_ALL=en_US.UTF-8 vp test run <失败的测试文件>
 ### 第 6 步：落到两个分支
 
 两个分支在跟之前已经对齐（见开头「分支拓扑」），所以同步做完后**两边内容应该一致**。
-先把临时分支落到 npie 上（普通快进），再在 main 上**新建一个内容相同的提交**。
+**npie 和 main 都改用 `commit-tree` 在各自远端父提交上生成内容相同的快照提交，再普通快进。**
+不要对 npie 用 `git merge --ff-only update/$STAMP`：rebase 后的临时分支不是 `origin/npie`
+的后代（它们的 merge-base 是更早的 upstream tag），那样无法普通快进。
 
 **不要 `git branch -f main npie`。** main 是发版分支，它必须始终是 `origin/main`
 的快进，指针一挪就会让 main 和远端分叉，之后只能 force push——那是禁止的。
@@ -310,10 +326,16 @@ env LANG=en_US.UTF-8 LC_ALL=en_US.UTF-8 vp test run <失败的测试文件>
 # 冲突解决和验证产生的改动，单独落一个提交，别混进 rebase 历史
 git add -A && git commit -m "chore: 同步上游 <版本>，修复合并后遗留的品牌与预算"
 
-# npie 走普通快进
-git switch npie && git merge --ff-only "update/$STAMP" && git branch -d "update/$STAMP"
+# 保存完整 rebase 历史：附注 tag 指向临时分支的 tip，供下次同步重放本地提交
+git tag -a "npie-sync/<版本>" "update/$STAMP" \
+  -m "v<版本> + npie 本地提交的完整 rebase 结果，下次同步以此为起点"
 
-# main 用 commit-tree 造一个新提交：树取自 npie，父是 origin/main
+# npie 用 commit-tree 在 origin/npie 上生成快照提交，树取自 update
+NEW_NPIE=$(git commit-tree "update/$STAMP^{tree}" -p origin/npie \
+  -m "chore: 同步到上游 <tag>")
+git switch npie && git merge --ff-only "$NEW_NPIE"
+
+# main 用 commit-tree 在 origin/main 上生成快照提交，树取自 npie
 NEW=$(git commit-tree "npie^{tree}" -p origin/main -m "chore: 同步到上游 <tag>")
 git switch main && git merge --ff-only "$NEW"
 ```
@@ -327,12 +349,20 @@ git switch main && git merge --ff-only "$NEW"
 ```bash
 git diff npie "$NEW" --stat     # 必须为空：两边内容一致
 git log --format='%H %P' -1 "$NEW"   # 必须只有一个父：origin/main
+git log --format='%H %P' -1 "$NEW_NPIE"  # 必须只有一个父：origin/npie
+git diff "update/$STAMP" npie --stat    # 必须为空：npie 与完整 rebase 结果内容一致
+git merge-base --is-ancestor origin/npie npie
+git merge-base --is-ancestor origin/main main
+git merge-base --is-ancestor "$NEW_NPIE" npie
+git merge-base --is-ancestor "$NEW" main
 ```
 
-推送（两个分支都是普通推送，远端是祖先，不需要 force）：
+推送前确认远端没有同名同步 tag，然后普通推送（远端是祖先，不需要 force）：
 
 ```bash
+git ls-remote --tags origin "refs/tags/npie-sync/<版本>*"   # 必须无输出
 git push origin npie main
+git push origin "refs/tags/npie-sync/<版本>"
 ```
 
 **禁止 force push。如果 `git push` 被拒**，说明远端有本地没有的提交，

@@ -51,7 +51,7 @@ export function RemoveT3ConnectEnvironmentDialog({
       <T>Npie Connect settings</T>
     </InlineButton>
   ) : (
-    gt("Npie Connect settings")
+    gt`Npie Connect settings`
   );
 
   return (
@@ -79,7 +79,7 @@ export function RemoveT3ConnectEnvironmentDialog({
                   <Var>{accountPageLink}</Var> to free it.
                 </T>
               ) : shown.registration === "unregistered" ? (
-                gt("It's no longer on your Npie Connect account.")
+                gt`It's no longer on your Npie Connect account.`
               ) : (
                 <T>
                   This doesn't change your Npie Connect account. To deregister it there, use{" "}

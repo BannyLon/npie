@@ -9,6 +9,8 @@ import { useState } from "react";
 import { expect, it } from "vite-plus/test";
 import { page, userEvent } from "vite-plus/test/browser";
 
+import "~/index.css";
+
 import { render } from "../../../test/render";
 import { ComposerEffortColumn, describeComposerEffort } from "./ComposerModelEffort";
 import type { TraitsSelectionInput } from "./TraitsPicker";
@@ -122,7 +124,6 @@ it("draws an agent's reasoning as bars and keeps its mode out of the levels", as
     .toBeInTheDocument();
   await expect.element(page.getByRole("menuitemradio")).not.toBeInTheDocument();
 });
-
 // Shaped like the five-step Claude ladder: the longest label is "Extra High".
 const fiveLevelModels: ReadonlyArray<ServerProviderModel> = [
   {

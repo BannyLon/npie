@@ -1,20 +1,20 @@
 # CLI reference (`npie`)
 
-The `npie` command runs and manages Npie servers, background services, remote access, threads, workflows, and diagnostics. Run `t3 --help` or `t3 <command> --help` for full flags.
+The `npie` command runs and manages Npie servers, background services, remote access, threads, workflows, and diagnostics. Run `npie --help` or `npie <command> --help` for full flags.
 
 See [Install Npie](./install.md#command-line) for installation (run `scripts/install.sh` or `scripts/install.ps1` from a release, or build from source).
 
 ## Running and connecting
 
-| Command                  | Description                                                                                                                        |
-| ------------------------ | ---------------------------------------------------------------------------------------------------------------------------------- |
-| `t3 [path]` / `t3 start` | Start a foreground server and open the web app (optionally in a project directory).                                                |
-| `npie serve`             | Start the server without opening a browser (`--lan`, `--tailscale-serve`, `--host`, `--port`, `--base-dir`).                       |
-| `npie app [path]`        | Open a directory as a project/thread in the running desktop app.                                                                   |
-| `npie up`                | Interactive setup for remote access (Npie Connect and/or LAN) plus background service (`--connect`, `--lan`, `--no-lan`, `--yes`). |
-| `npie connect`           | Manage Npie Connect (`npie connect`, `status`, `login`, `logout`, `link`, `unlink`).                                               |
-| `npie status`            | Show how other devices can reach this host (`--json`).                                                                             |
-| `npie pair`              | Generate a one-time pairing URL / QR code (`--tailscale`, `--scope <scope>`).                                                      |
+| Command                      | Description                                                                                                                        |
+| ---------------------------- | ---------------------------------------------------------------------------------------------------------------------------------- |
+| `npie [path]` / `npie start` | Start a foreground server and open the web app (optionally in a project directory).                                                |
+| `npie serve`                 | Start the server without opening a browser (`--lan`, `--tailscale-serve`, `--host`, `--port`, `--base-dir`).                       |
+| `npie app [path]`            | Open a directory as a project/thread in the running desktop app.                                                                   |
+| `npie up`                    | Interactive setup for remote access (Npie Connect and/or LAN) plus background service (`--connect`, `--lan`, `--no-lan`, `--yes`). |
+| `npie connect`               | Manage Npie Connect (`npie connect`, `status`, `login`, `logout`, `link`, `unlink`).                                               |
+| `npie status`                | Show how other devices can reach this host (`--json`).                                                                             |
+| `npie pair`                  | Generate a one-time pairing URL / QR code (`--tailscale`, `--scope <scope>`).                                                      |
 
 ## Background service and updates
 

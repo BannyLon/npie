@@ -5,8 +5,9 @@ export const ko: Messages = {
     defaultTitle: "Npie",
     defaultDescription: "Npie. 코딩 에이전트를 위한 오픈 소스 컨트롤 플레인.",
     socialImageAlt:
-      "Npie: 코딩 에이전트를 위한 오픈 소스 컨트롤 플레인. Claude Code, Codex, Cursor, OpenCode, Grok, Antigravity 지원.",
+      "Npie: 코딩 에이전트를 위한 오픈 소스 컨트롤 플레인. Claude Code, Codex, OpenCode, Grok Build, Muse Code, Antigravity 지원.",
     homeLabel: "Npie 홈",
+    docs: "문서",
     download: "다운로드",
     starsLabel: "GitHub에서 Npie에 스타 주기, 현재 스타 {stars}",
     githubStars: "GitHub 스타 {stars}",
@@ -22,7 +23,7 @@ export const ko: Messages = {
     description: "Npie. 코딩 에이전트를 위한 오픈 소스 컨트롤 플레인.",
     heroTitle: ["코딩 에이전트를 위한", "오픈 소스", "컨트롤 플레인."],
     heroSub:
-      "Claude Code, Codex, Antigravity, OpenCode, Cursor, Grok을 한 화면에서 오케스트레이션하세요. 구독은 쓰던 그대로. 통째로 포크하세요.",
+      "Claude Code, Codex, Antigravity, OpenCode, Grok Build, Muse Code를 한 화면에서 오케스트레이션하세요. 구독은 쓰던 그대로. 통째로 포크하세요.",
     downloadForMac: "macOS용 다운로드",
     downloadForWindows: "Windows용 다운로드",
     downloadForLinux: "Linux용 다운로드",
@@ -36,7 +37,7 @@ export const ko: Messages = {
     readPost: "X에서 {handle}님의 게시물 읽기",
     harnessTitle: "쓰던 구독 그대로",
     harnessBody:
-      "Npie는 토큰을 재판매하지 않습니다. 이미 쓰고 있는 계정으로 Claude Code, Codex, Antigravity, OpenCode, Cursor, Grok을 연결하세요. 오케스트레이션은 저희가, 요금제는 그대로.",
+      "Npie는 토큰을 재판매하지 않습니다. 이미 쓰고 있는 계정으로 Claude Code, Codex, Antigravity, OpenCode, Grok Build, Muse Code를 연결하세요. 오케스트레이션은 저희가, 요금제는 그대로.",
     googleSignIn: "Google 로그인",
     harnessPoints: [
       "키 재판매 없음. 사용량 한도 없음.",

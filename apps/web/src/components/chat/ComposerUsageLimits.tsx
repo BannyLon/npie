@@ -1,7 +1,7 @@
 import type { EnvironmentId, UsageLimitsReport } from "@t3tools/contracts";
 import type { TimestampFormat } from "@t3tools/contracts/settings";
 import { limitsNotice } from "@t3tools/shared/usageLimitsCopy";
-import { msg, T, useGT, useMessages } from "gt-react";
+import { msg, T, useGT, useMessages, plural, part } from "gt-react";
 import { GaugeIcon, TriangleAlertIcon } from "lucide-react";
 import { cn } from "~/lib/utils";
 
@@ -36,9 +36,9 @@ function AccountSummary({ account }: { readonly account: UsageLimitsReport["acco
         <RedactedSensitiveText
           key={label}
           value={label}
-          ariaLabel={gt("Toggle account label visibility")}
-          revealTooltip={gt("Click to reveal account")}
-          hideTooltip={gt("Click to hide account")}
+          ariaLabel={gt`Toggle account label visibility`}
+          revealTooltip={gt`Click to reveal account`}
+          hideTooltip={gt`Click to hide account`}
           className="max-w-full truncate align-bottom font-sans text-xs leading-normal"
         />
       ) : (
@@ -62,18 +62,22 @@ export function usageLimitsBannerItem(
     <AccountSummary account={single} />
   ) : (
     resolve(
-      msg("{count, plural, one {{count} account} other {{count} accounts}}", {
-        count: report.accounts.length,
-      }),
+      msg`${plural(
+        { count: report.accounts.length },
+        {
+          one: part`${{ count: report.accounts.length }} account`,
+          other: part`${{ count: report.accounts.length }} accounts`,
+        },
+      )}`,
     )
   );
   return {
     id,
     variant: "info",
     icon: <GaugeIcon />,
-    title: resolve(msg("Usage limits")),
+    title: resolve(msg`Usage limits`),
     description: summary,
-    dismissLabel: resolve(msg("Dismiss usage limits")),
+    dismissLabel: resolve(msg`Dismiss usage limits`),
     onDismiss,
     children: <UsageLimitsBannerBody report={report} environmentId={environmentId} />,
   };
@@ -103,11 +107,10 @@ export function modelFallbackBannerItem(
     id: "fallback-model",
     variant: "info",
     icon: <GaugeIcon />,
-    title: resolve(msg("Using {model}", { model: fallbackModelName })),
+    title: resolve(msg`Using ${{ model: fallbackModelName }}`),
     description: resetsAt
       ? resolve(
-          msg("{provider} is out of usage · resets {time}", {
-            provider: defaultProviderName,
+          msg`${{ provider: defaultProviderName }} is out of usage · resets ${{
             time: formatUpcomingTimestamp(
               resetsAt,
               timestampFormat,
@@ -115,15 +118,15 @@ export function modelFallbackBannerItem(
               undefined,
               resolve,
             ),
-          }),
+          }}`,
         )
-      : resolve(msg("{provider} is out of usage", { provider: defaultProviderName })),
+      : resolve(msg`${{ provider: defaultProviderName }} is out of usage`),
     actions: (
       <Button size="xs" variant="ghost" onClick={onUseDefault}>
-        {resolve(msg("Use {model}", { model: defaultModelName }))}
+        {resolve(msg`Use ${{ model: defaultModelName }}`)}
       </Button>
     ),
-    dismissLabel: resolve(msg("Dismiss fallback model notice")),
+    dismissLabel: resolve(msg`Dismiss fallback model notice`),
     onDismiss,
   };
 }
@@ -209,10 +212,8 @@ export function modelQuotaWarningBannerItem(
     id,
     variant: critical ? "error" : "warning",
     icon: <TriangleAlertIcon />,
-    title: resolve(msg("Model quota running low")),
-    description: resolve(
-      msg("{model} · {percent}% remaining", { model: modelName, percent: remaining }),
-    ),
+    title: resolve(msg`Model quota running low`),
+    description: resolve(msg`${{ model: modelName }} · ${{ percent: remaining }}% remaining`),
     children: (
       <div className="flex flex-wrap items-center gap-x-3 gap-y-1">
         <div className="flex min-w-24 flex-1 items-center gap-2">
@@ -226,7 +227,7 @@ export function modelQuotaWarningBannerItem(
         </div>
         {reset ? (
           <span className="text-3xs text-muted-foreground">
-            {resolve(msg("Resets {when}", { when: reset }))}
+            {resolve(msg`Resets ${{ when: reset }}`)}
           </span>
         ) : null}
       </div>

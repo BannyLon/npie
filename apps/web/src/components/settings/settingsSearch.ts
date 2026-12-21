@@ -110,7 +110,7 @@ export const SETTINGS_SECTION_LABELS: Readonly<Record<SettingsPath, string>> = {
   "/settings/projects": msg("Projects"),
   get "/settings/memory"() {
     // A context keeps this apart from the diagnostics "Memory" (RAM) label in the catalogs.
-    return msg({ context: "settings navigation item" })`Memory` as string;
+    return mFallback(msg({ context: "settings navigation item" })`Memory`);
   },
   "/settings/general": msg("General"),
   "/settings/appearance": msg("Appearance"),

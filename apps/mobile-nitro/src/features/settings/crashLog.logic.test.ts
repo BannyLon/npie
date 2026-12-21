@@ -43,7 +43,7 @@ describe("crashLog.logic", () => {
     );
     expect(record.frames).toContain("Screen (Screen.tsx:10:2)");
     const report = formatStartupCrashReport([record], { version: "1.0 (34)" });
-    expect(report).toContain("T3 Code 1.0 (34)");
+    expect(report).toContain("Npie 1.0 (34)");
     expect(report).toContain("2026-12-01T12:00:00.000Z");
     expect(report).toContain("TypeError: cannot read x");
   });

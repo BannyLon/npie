@@ -34,7 +34,7 @@ describe("crashLog.logic", () => {
 
   it("formats empty and populated crash reports", () => {
     expect(formatStartupCrashReport([], { version: "1.0 (34)" })).toBe(
-      "T3 Code 1.0 (34)\nNo startup crashes recorded.",
+      "Npie 1.0 (34)\nNo startup crashes recorded.",
     );
     const record = createStartupCrashRecord(
       new TypeError("cannot read x"),

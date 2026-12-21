@@ -593,7 +593,7 @@ describe("withMessageSenderNote", () => {
         },
       },
       "Hi",
-      '[Npie: the agent in T3 thread "r" on linked environment "e" sent this message, not the user.]\n\nHi',
+      '[Npie: the agent in Npie thread "r" on linked environment "e" sent this message, not the user.]\n\nHi',
     ],
     [
       { createdBy: "user", creationSource: "web", scheduledTaskId: ScheduledTaskId.make("s") },

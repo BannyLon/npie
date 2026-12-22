@@ -39,6 +39,17 @@ check "desktop brand ZH is 嗯哌" apps/desktop/src/app/DesktopAppIdentity.ts 'A
 check "productName is 嗯哌" apps/desktop/package.json '"productName": "嗯哌 \(Beta\)"'
 check "launcher brand is Npie/嗯哌" apps/desktop/scripts/electron-launcher.mjs 'appBaseName = .*"嗯哌" : "Npie"'
 
+echo "== Provider source branding =="
+# Provider driver copy is plain TypeScript (not i18n catalogs); upstream merges can
+# reintroduce old brand names into user-visible errors without touching catalogs.
+PROVIDER_BRAND_HITS=$(grep -rnE 'T3 (Code|Connect|Chat)' "$ROOT/apps/server/src/provider/Drivers" \
+  --include='*.ts' --exclude='*.test.ts' --exclude='*.spec.ts' 2>/dev/null | wc -l | tr -d ' ')
+if [ "$PROVIDER_BRAND_HITS" = "0" ]; then
+  pass "no upstream T3 brand names in provider driver source"
+else
+  fail "no upstream T3 brand names in provider driver source" "$PROVIDER_BRAND_HITS references found"
+fi
+
 echo "== README =="
 # Chinese and English are separate files; each must carry its own brand name.
 check "README (zh) has Chinese name" README.md '<h1 align="center">嗯哌 · Npie</h1>'

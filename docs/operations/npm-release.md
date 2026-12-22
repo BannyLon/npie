@@ -80,6 +80,8 @@ tar -xzOf npm-packages/npie-cli.tgz package/package.json
 npm publish --access public --tag next ./npm-packages/npie-cli.tgz
 ```
 
+如果 npm 账号开启了 2FA，`npm publish` 和 `npm dist-tag add` 都需要追加 `--otp=<验证码>`。
+
 ## 验证
 
 确认 npm 上的版本、engines 和 dist-tags：
@@ -88,10 +90,11 @@ npm publish --access public --tag next ./npm-packages/npie-cli.tgz
 npm view @npie/cli@0.1.0-npie.11 version engines dist-tags --json
 ```
 
-用真实用户入口做一次快速验证（首次会下载对应源码并构建，需要几分钟）：
+用真实用户入口做一次快速验证，并在临时 HOME 下运行，避免污染真实数据目录（首次会下载对应源码并构建，需要几分钟）：
 
 ```bash
-npx -y @npie/cli@0.1.0-npie.11 --help
+TMP=$(mktemp -d) && HOME=$TMP T3CODE_HOME=$TMP/.npie npx -y @npie/cli@0.1.0-npie.11 --help
+rm -rf "$TMP"
 ```
 
 验证通过后，把 `latest` 和 `next` 都指向新版本：

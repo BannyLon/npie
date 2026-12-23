@@ -89,6 +89,9 @@ jobs:
             exit 1
           fi
 
+      - name: Check Npie fork invariants
+        run: bash scripts/check-fork-invariants.sh
+
       - name: Setup Vite+
         uses: ./.github/actions/setup-ci-deps
         with:

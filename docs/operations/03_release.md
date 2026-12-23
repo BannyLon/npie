@@ -17,6 +17,19 @@
 - **Smoke fixture:** `scripts/fixtures/desktop-launch` is intentionally an old SQLite snapshot to verify forward migrations on packaged builds—never regenerate it on schema changes.
 - **Hosted web & marketing:** Vercel Git auto-deployments stay disabled (`apps/{web,marketing}/vercel.ts`). Releases build with `--skip-domain` and alias `app.t3.codes` / `latest.app.t3.codes` (stable) or `nightly.app.t3.codes` + marketing (nightly) only after publication.
 
+## 打 tag 前：源码包检查
+
+推 `v*` tag 会直接触发发布。打 tag 前，先在要发布的提交（例如 `HEAD`）上用与 `source-archive` 作业相同的 `git archive` 生成源码包，确认本机私人文件没有混进去：
+
+```bash
+tag="v0.1.0-npie.12"
+git archive --format=tar.gz --prefix="npie-${tag}/" -o "/tmp/npie-${tag}-source.tar.gz" HEAD
+tar -tzf "/tmp/npie-${tag}-source.tar.gz" | grep -E '(^|/)(\.viwork|\.eval|\.session-[^/]*|\.backup|\.plans|\.repos|\.t3|\.diag|\.workbuddy|npm-packages)(/|$)|\.bundle$|(^|/)\.npie-[^/]*\.md$'
+ls -lh "/tmp/npie-${tag}-source.tar.gz"
+```
+
+上面的 `grep` 必须没有任何输出（退出码为 1）；有输出说明源码包里出现了本机私人目录或文件，先查清再打 tag。同时确认包大小没有异常增大：v0.1.0-npie.10 的源码包约 247 MB，若明显超过这个量级或比上一版突然变大，先查明原因。
+
 ## Update feed
 
 Nightly installs check `releases.atom` (the 10 newest git tags), then the `update-feed` release's `nightly.json` pointer, then the GitHub API as fallback. **Never delete the `update-feed` release.**

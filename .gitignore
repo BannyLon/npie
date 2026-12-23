@@ -67,3 +67,22 @@ upgrade.sh
 # Vendored reference checkouts (Effect, Alchemy). Populated on demand by
 # `vp run sync:repos`; never part of a clone or a source archive.
 .repos/
+
+# 本机私人文件（仅属于当前机器，绝不提交，也不进源码包）
+# 会话/评测数据、备份、计划、本地参考仓库与个人笔记：
+.viwork/
+.eval/
+.session-*/
+.backup/
+.plans/
+.repos/
+.t3/
+.diag/
+.workbuddy/
+# 本地构建产物（例如 npm launcher 的暂存目录）：
+npm-packages/
+*.bundle
+# 个人笔记：
+.npie-*.md
+# 说明：`.repos/` 由 `vp run sync:repos` 按需拉取参考仓库；
+# 即使被 `git add -f` 强行加入索引，scripts/check-fork-invariants.sh 也会失败。

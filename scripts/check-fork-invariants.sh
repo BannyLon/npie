@@ -129,6 +129,25 @@ for icon in assets/prod/black-macos-1024.png assets/dev/blueprint-macos-1024.png
   fi
 done
 
+echo "== Local private files =="
+# These machine-local paths are ignored in .gitignore. `git add -f` can still
+# stage them, so fail loudly and name every tracked file if any slips in.
+PRIVATE_TRACKED_PATTERN='(^|/)\.(viwork|eval|backup|plans|repos|t3|diag|workbuddy)(/|$)|(^|/)\.session-[^/]*(/|$)|(^|/)npm-packages(/|$)|\.bundle$|(^|/)\.npie-[^/]*\.md$'
+PRIVATE_TRACKED=()
+while IFS= read -r -d '' file; do
+  if [[ "$file" =~ $PRIVATE_TRACKED_PATTERN ]]; then
+    PRIVATE_TRACKED+=("$file")
+  fi
+done < <(git -C "$ROOT" ls-files -z)
+if [ "${#PRIVATE_TRACKED[@]}" -eq 0 ]; then
+  pass "no local private files are tracked"
+else
+  fail "no local private files are tracked" "${#PRIVATE_TRACKED[@]} tracked file(s) match .gitignore's local-private block"
+  for file in "${PRIVATE_TRACKED[@]}"; do
+    printf '     %s\n' "$file"
+  done
+fi
+
 if [ "$FAILED" -ne 0 ]; then
   echo ""
   echo "Npie invariants violated -- fix before continuing."
